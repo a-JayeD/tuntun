@@ -23,12 +23,15 @@
     "audio:build": "python3 tools/audio/build.py",
     "build:web": "pnpm --filter @tuntun/game build:web",
     "deploy": "pnpm build:web && pnpm --filter @tuntun/server run deploy",
-    "build:web:test": "TEST=1 pnpm build:web"
+    "build:web:test": "TEST=1 pnpm build:web",
+    "assets": "node tools/assets.mjs",
+    "icons": "node tools/icons.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@tuntun/content": "workspace:*",
+    "@tuntun/db": "workspace:*",
     "@tuntun/engine": "workspace:*",
     "@tuntun/testkit": "workspace:*",
     "eslint": "^10.17.0",

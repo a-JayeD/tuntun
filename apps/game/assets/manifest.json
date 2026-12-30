@@ -1,0 +1,1508 @@
+{
+ "note": "Written by tools/assets.mjs. Do not edit by hand.",
+ "assets": [
+  {
+   "id": "ambience/cave",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/cave.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "8727827f6ac2184b0a9bd4a902d701125012cee718f3c3eb19acb0cfb13cfc54"
+  },
+  {
+   "id": "ambience/clock",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/clock.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "acfa978ae3a77211c11ecbc1221266848c4b78df01b10039b86c166a187c507e"
+  },
+  {
+   "id": "ambience/engine",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/engine.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "a5f23d71da585e5cc03e6f8124a716e706ef740c2a6421ea524837b2b232b9fd"
+  },
+  {
+   "id": "ambience/hotel",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/hotel.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "38ef75d84ff2901b8d4d94ee3747e8a92ba813b3523786729883b26a90d487f4"
+  },
+  {
+   "id": "ambience/jungle",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/jungle.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "8bf8d6f5fd30d482d282b67a9a6708076b9fa500fc070b70307bfa375dddf1e3"
+  },
+  {
+   "id": "ambience/kitchen",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/kitchen.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "7f1d6d2de03db619d1dec621456b28b76039d4cafe6cf3ba0969b351bae799b6"
+  },
+  {
+   "id": "ambience/night",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/night.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "29074653a960844751fcb93e29cf8881d91fcd2494d89dbd9bd9d9f6a8cbfc3b"
+  },
+  {
+   "id": "ambience/sea",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/sea.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "c477b2c71e3c7d736da407de1269886a87bd54845a3beb16444e080436424eb7"
+  },
+  {
+   "id": "ambience/shore",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/shore.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "08e5bdb46c530597547605bafd94d1239ed7ca340a6e98d252c521463931b78e"
+  },
+  {
+   "id": "ambience/square",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/square.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "519eda4978eaba5fa1a882055b13c4c8054e1cd8a763849f29acde052cd7422e"
+  },
+  {
+   "id": "ambience/storm",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/storm.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "d572f62c088b4dc9709b41b4e5fbd3a4422d61dfde29aa70451519784fc7712b"
+  },
+  {
+   "id": "ambience/tower",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/tower.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "b6afd5b43dcc6ab7c4d4a2fa14a0887ba5e6748a109e65cb7a74a63dca82b75e"
+  },
+  {
+   "id": "ambience/town",
+   "kind": "ambience",
+   "path": "apps/game/assets/audio/ambience/town.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 170145,
+   "sha256": "b4e90a0404a43ae41ff407d9534329920ba31299217ebf44842ff0b0c3c7fe8d"
+  },
+  {
+   "id": "music/ch1-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "87995dc5fa0339b35a630f10817eafba08b937895821a71fa959c7bc53037e9e"
+  },
+  {
+   "id": "music/ch1-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "513a9c7b0ddf70496321f810a84dfe6708a852fad5f74e2ec78b87459c36c239"
+  },
+  {
+   "id": "music/ch1-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "2ec61dcc3b889c8d78ca81ef663a76e47fe71d27cb03ff4cf4a27e4fd2913bae"
+  },
+  {
+   "id": "music/ch1-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "8ddca3499c64ceb7e387146aa6425a61ccbcf68267229e9ff2186a52ab102f64"
+  },
+  {
+   "id": "music/ch1-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "34b24c8a2b1340a4f8bd51bbdc10b337dfeec9dbe1ea3fbfcbd5378bbc5c32c7"
+  },
+  {
+   "id": "music/ch1-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch1-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 341325,
+   "sha256": "697d4095c52f5a1f774069e16ea827905124ff539cd2883cadd8c90b54741099"
+  },
+  {
+   "id": "music/ch2-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "985d558f1c370826cfe4f40c4f19e1b20e44889625ef6f9fc11ebbf6996ace8a"
+  },
+  {
+   "id": "music/ch2-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "f6f395f2dcd9c067fb2d82f817f761ff6929ce4193bf8d24067c20f790722091"
+  },
+  {
+   "id": "music/ch2-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "270e22da869157e3afd5a79a1f6eb64abbae196e2c07869bf2ce1687d5b4b126"
+  },
+  {
+   "id": "music/ch2-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "8746bfdaf6452ec7a1ed9b149e850a4d7e621a3ce7e9598f3f7464e8f1ca3328"
+  },
+  {
+   "id": "music/ch2-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "14e3fa7c36543a8134fa97888ac807bfd2c0a73a4435b838264c3c1acdf62158"
+  },
+  {
+   "id": "music/ch2-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch2-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 309645,
+   "sha256": "706859270219c04f5dd46a8aee3004f29405492eff2dde2543ab8587ebe21dfb"
+  },
+  {
+   "id": "music/ch3-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "5a3f7ed4c1b3e00f02492e22c2274c85fd4356af3df59e919057e858b6a11475"
+  },
+  {
+   "id": "music/ch3-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "80c8a5cc5913538397d6f015280600545dd36f61e3f8c6f7d521c8bd82eea14b"
+  },
+  {
+   "id": "music/ch3-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "11e556a9318a95cfcd7277c99923080195fff7405c6350f7803f4d423b9e4a74"
+  },
+  {
+   "id": "music/ch3-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "078d8e8ab6382a0d99b4bce8e9ff5f5fbf7c962aaef888b72a6ba16cc03d28d7"
+  },
+  {
+   "id": "music/ch3-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "cb314bc205cd4e16d19be919fd9734bbe6ade6fe1e6d990f8686ac5c1ca19243"
+  },
+  {
+   "id": "music/ch3-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch3-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 305613,
+   "sha256": "7813762f124b1dcb4cd45ef88c458e3af36db3c27b0473b925b20ab894b6acd3"
+  },
+  {
+   "id": "music/ch4-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "f0eefaee1d0c79abf9995d4eec1a18da57c1b382a6ffbc741517901655520430"
+  },
+  {
+   "id": "music/ch4-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "c3ee3189c3d19d37bedf6033a252b5a612cd0e1a276b9d66cb4ee96ff248499a"
+  },
+  {
+   "id": "music/ch4-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "d5c63fede41266bd5970afdd676328896093cb86ec86107286df0bc30ee5ce28"
+  },
+  {
+   "id": "music/ch4-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "261ad2ffe6a3bf57eedf551700c2b52367b570f997476b80af635595f7aefd21"
+  },
+  {
+   "id": "music/ch4-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "c3a11f60314b117e29e777380d375137fab33d2342283ab681ec16ec38481c20"
+  },
+  {
+   "id": "music/ch4-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch4-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 292077,
+   "sha256": "14a83514234a9b504526114bd852b30c980be09dbacc1e37911bad615ace0fbd"
+  },
+  {
+   "id": "music/ch5-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "c15eb443679ed5b17613d792150c251a0b28cb0c1c9915178fa69770b066454b"
+  },
+  {
+   "id": "music/ch5-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "b3db9533f15d73bc2cef6970176f0e6582a454cd73861d5dcb60cba9576cf611"
+  },
+  {
+   "id": "music/ch5-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "be5e23e17cee9539782757775241f347ae5002ce8985241de64b0b414bae5742"
+  },
+  {
+   "id": "music/ch5-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "841333bd1d94d1aaaa8a29c67656e15f187a4fc29e5144ef9888dfe7c05868d2"
+  },
+  {
+   "id": "music/ch5-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "b6c9f3b646fd30a2009f48a7be78b1bfa87546506d6365ee7d8376e3c3b0582e"
+  },
+  {
+   "id": "music/ch5-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/ch5-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 355149,
+   "sha256": "bc4f4749cabfd472e4b1776b9b30836a0ddb1a6ccc414486a4ab39714a640b6f"
+  },
+  {
+   "id": "music/theme-dark",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-dark.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "f58d54369fcd5a49f025348c800a9e8fd95b93ab64506f69c7ea44b3ead315a5"
+  },
+  {
+   "id": "music/theme-drums",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-drums.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "f875338eaf9343a92d5fe03ddf840789757d16a872e8ca66b908ef24e5517a74"
+  },
+  {
+   "id": "music/theme-lead",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-lead.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "546b099f680572376f48d7e42ba503c19b02b1f4b824a4ff291dd54a1e8e3193"
+  },
+  {
+   "id": "music/theme-pad",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-pad.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "60cdfac47fbc0c32d09b39c5f7fc1bbcae530af8fd1f5b9e206f206534a6708b"
+  },
+  {
+   "id": "music/theme-pulse",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-pulse.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "f41fa39fb245c0e5fec7c8c929d5bc4649aec32e4f3812ee5b0cd8355513a2e7"
+  },
+  {
+   "id": "music/theme-soft",
+   "kind": "music",
+   "path": "apps/game/assets/audio/music/theme-soft.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 406701,
+   "sha256": "4ab3b452e1cd4f256440481814cb2a60643aa53ff1b5a8c3df1ca2ae1f8fa7a6"
+  },
+  {
+   "id": "sfx/beacon-full",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/beacon-full.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 25749,
+   "sha256": "4417097c6e925946de06fd59ff05d0f2e9d79d78787bee2635a4f8552a8ea169"
+  },
+  {
+   "id": "sfx/beacon",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/beacon.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10881,
+   "sha256": "b3690b14de1bf17f16608e2a8d4c2219eb8205356aaa297b73c31783466f2aff"
+  },
+  {
+   "id": "sfx/bell",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/bell.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 22977,
+   "sha256": "903965458c39df07a555d6045ad58a37628458a96068b97afeaab6e49f1e10fc"
+  },
+  {
+   "id": "sfx/build",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/build.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 12897,
+   "sha256": "6e61c53ae0d91d5323d54b6aac6d94ebfc7f3cbe167c36855028a4ab15066f8e"
+  },
+  {
+   "id": "sfx/cart",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/cart.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6849,
+   "sha256": "0b1d1ce0bfe333d31983cdfae078e23dc7aaf55dbd84ea241cd8c4fc19b5a8b2"
+  },
+  {
+   "id": "sfx/chapter",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/chapter.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 22977,
+   "sha256": "21de5f6b66c756cbb4cec6c8baf58644004a80cd146969a9dd409c9a749cacc4"
+  },
+  {
+   "id": "sfx/chat",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/chat.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3825,
+   "sha256": "f4e4b805259ede49a85a21066311029c080d826b0a55400df244fa80315d656a"
+  },
+  {
+   "id": "sfx/chirp-hi",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/chirp-hi.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1809,
+   "sha256": "04cc18a4931790abecb7c6cf27ced9c4d286b50aa72fe1fe007564d4b489dc2a"
+  },
+  {
+   "id": "sfx/chirp-lo",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/chirp-lo.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1809,
+   "sha256": "03d74011ac5837bbf0f3cce257fbb62ec39a291a057b579054a69f0144ca0bb4"
+  },
+  {
+   "id": "sfx/chop",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/chop.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1809,
+   "sha256": "1800378f0b3219605ad3ce2099e3dd7df24e4744653551f0f3216c5b043bca48"
+  },
+  {
+   "id": "sfx/clatter",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/clatter.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5589,
+   "sha256": "8455651e211447fde9e95962d25a5a83485d19e697c02ff0665d4d80c3c747f5"
+  },
+  {
+   "id": "sfx/click",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/click.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1809,
+   "sha256": "c04687dbd9f337dc9c3d3e597b526e662736b79efc1ebddae04d634db0229865"
+  },
+  {
+   "id": "sfx/clock-stop",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/clock-stop.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 24489,
+   "sha256": "368dbe12db5b3b12cffb35ca39f46f8655eabe616d49528d03ae2169595c3fbf"
+  },
+  {
+   "id": "sfx/clunk",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/clunk.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2817,
+   "sha256": "8675f75a3f39a487da25e33c748552b01d9d08deb59a59fd5d7921ad692d9e95"
+  },
+  {
+   "id": "sfx/coin",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/coin.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5337,
+   "sha256": "2c15eedd8c1ebdcb90dc00c61f4323c1682db50eb5f1a8958387bbac7c8c2f69"
+  },
+  {
+   "id": "sfx/crab",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/crab.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3825,
+   "sha256": "b34dcde221637990e4f81f3ceb55fc1c17398efc9d53f1270555dbe2727454ec"
+  },
+  {
+   "id": "sfx/creak",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/creak.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5589,
+   "sha256": "26b888d4ce7d453b7154ba8f3726a1115aafacbd6455303eece9016b8e7b0ea7"
+  },
+  {
+   "id": "sfx/desk-bell",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/desk-bell.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 13149,
+   "sha256": "b4cbd81c5e84d6b23cadd7020df510df4f877d29ee24ecc0e083988049df62b2"
+  },
+  {
+   "id": "sfx/discover",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/discover.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 14913,
+   "sha256": "700f9fb2d9ad33b95ce164df5cb8210e19a72003f23dcfe67973c718fec41154"
+  },
+  {
+   "id": "sfx/door",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/door.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 7353,
+   "sha256": "15b533c323aae565216b2e89d4ead5fd721b32ada05f57c63acace5378a09831"
+  },
+  {
+   "id": "sfx/doorbell",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/doorbell.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 9369,
+   "sha256": "ad16a780a7cb41b8d6551c0b5d510e792c728a8f314d01f01b8525d5aa7aa21f"
+  },
+  {
+   "id": "sfx/drawer",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/drawer.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4329,
+   "sha256": "75a3d249193bb930d1c915996ae03fe2420d2197aaad7c0c411fe0fcad32eece"
+  },
+  {
+   "id": "sfx/drip",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/drip.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1305,
+   "sha256": "37b33b4097e01fd8ec648770a214c642768bbdb68b83208529765d29f5c1e0a0"
+  },
+  {
+   "id": "sfx/echo",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/echo.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10377,
+   "sha256": "548535e5bf1acb915e0f15907fced0f4da0e3db3d678292dedbab2d1c6d0284c"
+  },
+  {
+   "id": "sfx/fire",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/fire.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 9117,
+   "sha256": "cd0f754db839d5a923966655a96d8d3b91f10c996f8e5de959cd7e46e254f622"
+  },
+  {
+   "id": "sfx/gear",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/gear.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4329,
+   "sha256": "1fcd833fe0682126c65f728b5fe0371781cce6d53cca4866b569aa3146ae8d23"
+  },
+  {
+   "id": "sfx/glass",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/glass.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6597,
+   "sha256": "d7ec22ef45dc77c0868cfb21c2bb5a3b4d1adacbcf74ac59a6ee408f6e3fbe08"
+  },
+  {
+   "id": "sfx/goat",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/goat.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5841,
+   "sha256": "b69c0cbb2b5692c6a3ca4417ef1679605f0767fe2f473b115f72f3278098b967"
+  },
+  {
+   "id": "sfx/gust",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/gust.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10377,
+   "sha256": "35c482922bed6b3396550a5bfea0ac1a8b8fc4dde48231ebbc9e07324e6e4b2b"
+  },
+  {
+   "id": "sfx/heart-hi",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/heart-hi.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10377,
+   "sha256": "75dc3bf0b030ab5ad72c926c0d5f7bc17ba6dd1f05fad3ce7230b50008f51850"
+  },
+  {
+   "id": "sfx/heart-lo",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/heart-lo.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10377,
+   "sha256": "67a9a1f74bc3b51c1581c6bf35239cbb8151638cc3f63a600721e6d54815b065"
+  },
+  {
+   "id": "sfx/heartbeat",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/heartbeat.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4329,
+   "sha256": "0ecb95641811882e21577ec6b1d716152531e28e5b76c572d8ea9c805f1ff1ea"
+  },
+  {
+   "id": "sfx/hint",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/hint.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 8109,
+   "sha256": "bf9548470601c3b8815f159283303283f62ac4ca6a315e4c21d8fc4215f88bf4"
+  },
+  {
+   "id": "sfx/join",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/join.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 10881,
+   "sha256": "06d9d395b183b6b02815dc46ecc72b579b239e46c40c0ffb7028f4087ac6fac3"
+  },
+  {
+   "id": "sfx/keepsake",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/keepsake.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 13149,
+   "sha256": "0ca3e2c8f40030c922642ffe35abb859ee1bb51189f560dc5140ded3b0f04b1d"
+  },
+  {
+   "id": "sfx/leave",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/leave.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 9369,
+   "sha256": "f783122ad828a435446b1f2e2f6b2007f9a7ceaecf4e670812111cdcbb7f6390"
+  },
+  {
+   "id": "sfx/lift",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/lift.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 16425,
+   "sha256": "2ef89d01056ebdd55a6d7d61c9a2c35b0ee8fd30bbf3e9c55558171cf798ba62"
+  },
+  {
+   "id": "sfx/map",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/map.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 22977,
+   "sha256": "b1ba85375ccd6c8003ad921b0cdacd9fcaee5adcda3dfb5a7e69458f3313d1e9"
+  },
+  {
+   "id": "sfx/munch",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/munch.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4077,
+   "sha256": "76b36c4d13a71ec67514a5fae691863ee4d6907507a76587363af96510cc3c3d"
+  },
+  {
+   "id": "sfx/night",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/night.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 24237,
+   "sha256": "435bd955705d775a8388fcad6508a239a82382ef25e2b58b25bec74276da6061"
+  },
+  {
+   "id": "sfx/no",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/no.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3825,
+   "sha256": "537844ff5569b5a80883e8e7bd36d0eb878f668d581aae69445ae43e30dcb011"
+  },
+  {
+   "id": "sfx/open",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/open.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5337,
+   "sha256": "0374a266d488cb4036c073e461a5d493145cb18d5ecaca81d484441ff8d9625f"
+  },
+  {
+   "id": "sfx/paper",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/paper.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2817,
+   "sha256": "e3e28ede917b23f964217dde3d907f7a69636e9fad0110ddee51c8b0f54cad97"
+  },
+  {
+   "id": "sfx/ping",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/ping.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6093,
+   "sha256": "050eca789b6c033480a5e92b4c40d050713f24096a482f155902a197b4aa8df2"
+  },
+  {
+   "id": "sfx/plank",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/plank.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3069,
+   "sha256": "80351ddc47254d1e3927111604bf74ecd66f397aa4afc7878993e615b1b0cb77"
+  },
+  {
+   "id": "sfx/plate",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/plate.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4077,
+   "sha256": "db762bdb0b6bc47c4d00a09a60ff2d9b7a0646092e7e3d583bd09d3ae495a8b2"
+  },
+  {
+   "id": "sfx/pot-hi",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/pot-hi.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6849,
+   "sha256": "8704decf0346357b75aab2946017294617c49ffa0a5d127d6fb2da13f1221ccb"
+  },
+  {
+   "id": "sfx/pot-lo",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/pot-lo.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6849,
+   "sha256": "4531da0625d3caa996f6a28e1695b9404ccd8022fac9fd95ae2c76265b8a8364"
+  },
+  {
+   "id": "sfx/power-down",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/power-down.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 12645,
+   "sha256": "0a1b3c977b2798319c1ba36efefd2755ed867c6e5ac702b9774ca3010eea2180"
+  },
+  {
+   "id": "sfx/pump",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/pump.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3573,
+   "sha256": "67bda6f82cd5e5a1712534c272c552eaa126c699a6baf143fc925fcfa2cc0c56"
+  },
+  {
+   "id": "sfx/radio",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/radio.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6849,
+   "sha256": "8a215e418e558a23610b2ada73c2598e9004332bae1c5a822eb3568783284fc9"
+  },
+  {
+   "id": "sfx/ratchet",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/ratchet.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2817,
+   "sha256": "7e7d645bb71213b5a05c2ffc79b29063579177e825f02d21380ed7c66b5531df"
+  },
+  {
+   "id": "sfx/rustle",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/rustle.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4077,
+   "sha256": "aee203e6ca6a7c4e0f4b4ab2dacfe31f2d47a614d30407f6e609a9dc8c3aa2e8"
+  },
+  {
+   "id": "sfx/shoe",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/shoe.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2313,
+   "sha256": "a6e7a7b5b9c1371c63c4b7417b880efa80d1a2aaccd74d91008c4999f9c1e087"
+  },
+  {
+   "id": "sfx/shutter",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/shutter.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2565,
+   "sha256": "54760d25fc7ea41faee2af9bc05c472779eb1cced995003016e0c6f55ba93f07"
+  },
+  {
+   "id": "sfx/sizzle",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/sizzle.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 7605,
+   "sha256": "53c57cc6aa33fdc8c462ab2ebdfa5b76511d088e9f2bba31a5c8b42c28fc6ccb"
+  },
+  {
+   "id": "sfx/solve",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/solve.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 13149,
+   "sha256": "d12d1c902d0e519e820a22d93957b44cd3387f4d9f9c5d35c391a0f8df06200a"
+  },
+  {
+   "id": "sfx/splash",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/splash.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5841,
+   "sha256": "bd8f4c9abc964083dd90fc85f7ce780504e0416fcaf8a74bf94779eb03e33a65"
+  },
+  {
+   "id": "sfx/spring",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/spring.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3573,
+   "sha256": "d9e146ae840f724cd586cf0397e9150f2b13b79445b982b0d1e5b71346ea91e6"
+  },
+  {
+   "id": "sfx/sproing",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/sproing.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4581,
+   "sha256": "b478367a0a7e5336d267c2acc8016c69a825f57f838527ad77d061267f001420"
+  },
+  {
+   "id": "sfx/stamp",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/stamp.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2313,
+   "sha256": "cf41edda5294538d068cbe808d5d175db5b33d9a6e23688951f260bc800c9cb5"
+  },
+  {
+   "id": "sfx/steam",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/steam.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6849,
+   "sha256": "33c00d483dc51251e024012dda053e5618ebaf237102e390b9ece23388fd5463"
+  },
+  {
+   "id": "sfx/step-run",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/step-run.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1305,
+   "sha256": "54ad35b2039831bcc1953a2bfe1a5eb72a909c0278abcd67d45ca824ee0c901b"
+  },
+  {
+   "id": "sfx/step-stone",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/step-stone.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1557,
+   "sha256": "944ebe6cf20e4e29ef9864bd91fc2e79131adb9eda1b1c568c75d46763407e2c"
+  },
+  {
+   "id": "sfx/step",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/step.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1305,
+   "sha256": "2f5dedd88d52e9a28e8a9f80bb0384e7956f5dc1d387c617153736396b3e3180"
+  },
+  {
+   "id": "sfx/stone-door",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/stone-door.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 14661,
+   "sha256": "50903abed383db6199c6ff4289b75d066b1b6397d8feb4a7abef27e2096b639a"
+  },
+  {
+   "id": "sfx/stone",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/stone.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2061,
+   "sha256": "c0b54d80ada5ac50aff0d01fa353f23a07af240a24813e917c06c5e17e3cc031"
+  },
+  {
+   "id": "sfx/switch",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/switch.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1809,
+   "sha256": "dbaaaea0b8e010b3e86a492ab10b500d2ebd603da87ebc2651971812ba5e70f6"
+  },
+  {
+   "id": "sfx/tap",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/tap.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1557,
+   "sha256": "51b411ade707ec34c644f4cba055cc591923de831dad185fa4d6d599647f3b26"
+  },
+  {
+   "id": "sfx/thud",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/thud.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3573,
+   "sha256": "265bad0d071b71e86c2a584d56602aa6489f276881553ad658176f3df83935c5"
+  },
+  {
+   "id": "sfx/thunder-far",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/thunder-far.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 21717,
+   "sha256": "68650455eca3ea18824323a8143e554a2abcdbc7aa4322e1a7d5cb7cee8d7dfc"
+  },
+  {
+   "id": "sfx/thunder",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/thunder.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 22977,
+   "sha256": "4180138555fef0b450b7551ec05e743886b5d5259037216601be518e02dfe4a0"
+  },
+  {
+   "id": "sfx/tuntun-sleepy",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/tuntun-sleepy.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6597,
+   "sha256": "ea0da41b6cc40263cddbc50e8ec37c6da4592da9f0d2a497478796df81c3b0c2"
+  },
+  {
+   "id": "sfx/tuntun",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/tuntun.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3069,
+   "sha256": "327f9516c6ff62642621f7fb3aad6914453602cc78cb9a78f1b36349e5dbf45e"
+  },
+  {
+   "id": "sfx/typewriter",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/typewriter.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 1557,
+   "sha256": "3a99b4748581df72ddd2675fd5440f7c0e4793198d84b0b2968305dcf9fb3bb1"
+  },
+  {
+   "id": "sfx/unlock",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/unlock.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3573,
+   "sha256": "fab2d13fd5dfaf3cca864b5a0fc4637fd896a9896e1083ba1441b778ad10df5c"
+  },
+  {
+   "id": "sfx/valve",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/valve.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4077,
+   "sha256": "cd39e4f83002a7455d278b52e8441c969a38cc7c8d123472fd0ffdafdfdee93e"
+  },
+  {
+   "id": "sfx/waltz",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/waltz.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 12393,
+   "sha256": "bf20f5d01e518c32ac7efaac45d6bade04e1aa6c74c0c460fc543340d438cb44"
+  },
+  {
+   "id": "sfx/wave",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/wave.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 18945,
+   "sha256": "75fe94446975ff4cbf46ca3ac914f4b048e2e5f69ed7e6449f040020305bfaa1"
+  },
+  {
+   "id": "sfx/wood",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/wood.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2061,
+   "sha256": "2c375defe088b7233f0ca599db04938e1fcf741344a273c63e30a3745571e3c1"
+  },
+  {
+   "id": "sfx/yelp",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/yelp.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3069,
+   "sha256": "ff0844fcc5f0b713583ff4d66c6591f0cd001e902aa12540ce7b621908b06ee4"
+  },
+  {
+   "id": "sfx/zap",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/zap.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3069,
+   "sha256": "0a9035988b6910236f2ff5fb8e9b6e8b78c97bdbe28895a3d23a939b6815fc01"
+  },
+  {
+   "id": "brand/adaptive-background",
+   "kind": "icon",
+   "path": "apps/game/assets/brand/adaptive-background.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 834352,
+   "sha256": "c8da8650f384e8ddf0729298e77f1833bb205ec1836e6ce2cc930690f1c32e30"
+  },
+  {
+   "id": "brand/adaptive-foreground",
+   "kind": "icon",
+   "path": "apps/game/assets/brand/adaptive-foreground.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 154137,
+   "sha256": "08a879593b0e3bc588d5728a148ea5c4fe2e18e74a5e76e941aaaeb1992680fa"
+  },
+  {
+   "id": "brand/favicon",
+   "kind": "icon",
+   "path": "apps/game/assets/brand/favicon.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 6041,
+   "sha256": "34b9c2aa5e84e945499704002d16d50d9e3460a3d6de803d219bac00ddba1a75"
+  },
+  {
+   "id": "brand/icon",
+   "kind": "icon",
+   "path": "apps/game/assets/brand/icon.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 820731,
+   "sha256": "a2231b011a3ccedb862b63c384b623c4490bb4f25f1ace582434d0785135873b"
+  },
+  {
+   "id": "brand/monochrome",
+   "kind": "icon",
+   "path": "apps/game/assets/brand/monochrome.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 41597,
+   "sha256": "383323d31ad12d1dbb7af53b76ae58da4f0f7b0cb4b8b685e28ffe1d734d2167"
+  },
+  {
+   "id": "brand/share",
+   "kind": "image",
+   "path": "apps/game/assets/brand/share.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 223327,
+   "sha256": "c45b362297aa71259bc29814bec81bc6268a368683f2078064ac31531671370b"
+  },
+  {
+   "id": "brand/splash",
+   "kind": "image",
+   "path": "apps/game/assets/brand/splash.png",
+   "source": "Drawn by tools/icons.mjs, written for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 91629,
+   "sha256": "2c0f16976aecc8f245b58091ab5496c56d604fc88d0d786f183c9951fd349932"
+  },
+  {
+   "id": "vector/ui-icons",
+   "kind": "icon",
+   "path": "apps/game/src/ui/icons.tsx",
+   "source": "Vector drawings written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5808,
+   "sha256": "e82fef8ce92253cf201b37cf35163a82febc9f5fa7202f20639f611f8bf398b1"
+  },
+  {
+   "id": "vector/portraits",
+   "kind": "icon",
+   "path": "apps/game/src/ui/portrait.tsx",
+   "source": "Vector drawings written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4273,
+   "sha256": "26961c16fbe9d182584a6ce24c014052b1dda15441e7b0d0be02c2eb2f5e4c24"
+  },
+  {
+   "id": "vector/signs",
+   "kind": "icon",
+   "path": "apps/game/src/ui/signs.tsx",
+   "source": "Vector drawings written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 8852,
+   "sha256": "ccedb8b5c82c884ab62a881564472d44e942c48860ce83e836c34942b75069e1"
+  },
+  {
+   "id": "model/actors/cast",
+   "kind": "model",
+   "path": "apps/game/src/world/actors/cast.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3047,
+   "sha256": "0faf8edb9c80b61ff57116d0c9e13c3708d5e5174eee2a4dbc4b3f95a045ea90"
+  },
+  {
+   "id": "model/actors/creatures",
+   "kind": "model",
+   "path": "apps/game/src/world/actors/creatures.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 15288,
+   "sha256": "551696213dfe2a8710acf5f19d888ab6619d552d7016ff61e8f0b5c5a41f1368"
+  },
+  {
+   "id": "model/actors/person",
+   "kind": "model",
+   "path": "apps/game/src/world/actors/person.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 20024,
+   "sha256": "b675033499047da80d131a5a2f8edba2851b8a69797fb52a5b647f0481ba4632"
+  },
+  {
+   "id": "model/atlas",
+   "kind": "model",
+   "path": "apps/game/src/world/atlas.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 14341,
+   "sha256": "e1d730f852f4357874ace8884490b60d555e64b1d0e29b403b2c2144ae9d1b65"
+  },
+  {
+   "id": "model/materials",
+   "kind": "model",
+   "path": "apps/game/src/world/materials.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 5271,
+   "sha256": "cdc1dcb5e921dea5c6b697679014a4e593dff100c8adcf19f9585f6218f9d4bc"
+  },
+  {
+   "id": "model/paintings",
+   "kind": "model",
+   "path": "apps/game/src/world/paintings.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 3065,
+   "sha256": "c4dee7253e69cf47edff67313ddcfd1c27d522b2ba3fc36fd81dba8266d4d12e"
+  },
+  {
+   "id": "model/props/ch1",
+   "kind": "model",
+   "path": "apps/game/src/world/props/ch1.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 16470,
+   "sha256": "93ccfd6a1ea6e6dc73bd984f961640f52aedac2db993e01c1d3c9e8ed8d450d5"
+  },
+  {
+   "id": "model/props/ch2",
+   "kind": "model",
+   "path": "apps/game/src/world/props/ch2.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 17164,
+   "sha256": "f7e241f21393aca049a608d668186981789258b232d65720bacf2ee5b956706d"
+  },
+  {
+   "id": "model/props/ch3",
+   "kind": "model",
+   "path": "apps/game/src/world/props/ch3.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 15181,
+   "sha256": "42282779eebbb4b56570a3975fb0371bc70be9b67619b828232604a6d16ac6f7"
+  },
+  {
+   "id": "model/props/ch4",
+   "kind": "model",
+   "path": "apps/game/src/world/props/ch4.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 12558,
+   "sha256": "3b0a44002138528e3481df859234f4a8bb96e4c35f9bb7f80797d7dd113b53ae"
+  },
+  {
+   "id": "model/props/ch5",
+   "kind": "model",
+   "path": "apps/game/src/world/props/ch5.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 12285,
+   "sha256": "f838b2974f5b01874875ea225316d783d0318a06b69d033721e65ce99c877dc9"
+  },
+  {
+   "id": "model/props/index",
+   "kind": "model",
+   "path": "apps/game/src/world/props/index.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 2854,
+   "sha256": "5fe101a6763ab94863c0a1ed6a49020b8edbddb4daf5a9e4f8a5804331d5398b"
+  },
+  {
+   "id": "model/scenes/ab",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/ab.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 31489,
+   "sha256": "75e87294e1654acc687860d9f831a00fe38ef2cfeefb928a0e8d42c76620c571"
+  },
+  {
+   "id": "model/scenes/ct",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/ct.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 14080,
+   "sha256": "54e1bb460be538177155a921e8271bb63f719574743ad3c7bdbec786504d89da"
+  },
+  {
+   "id": "model/scenes/ht",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/ht.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 27874,
+   "sha256": "afef071009ed3adf5fcae3baa3e476ce9bd7330d7e80a45c32567b9c8d39c75e"
+  },
+  {
+   "id": "model/scenes/index",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/index.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 270,
+   "sha256": "932c06f1dfb40a790cee8e72302ed9d5f5cadc14aa9ba76b63d424aa9a832bf3"
+  },
+  {
+   "id": "model/scenes/isl",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/isl.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 26491,
+   "sha256": "f583029861b20778785766917b0249f1c01608127525f6d68415c1219c038f4e"
+  },
+  {
+   "id": "model/scenes/pt",
+   "kind": "model",
+   "path": "apps/game/src/world/scenes/pt.ts",
+   "source": "Geometry, materials, textures and movement written as code for this game.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 13127,
+   "sha256": "4a89917b304c5f3b7901bf39b90c867d3f25763e7f41ce81a7af141462f81924"
+  },
+  {
+   "id": "font/alegreya-sans/400Regular",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/alegreya-sans/400Regular/AlegreyaSans_400Regular.ttf",
+   "source": "Google Fonts. Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 246240,
+   "sha256": "9baa653a3d8a210a7d5b9e8ee7db678daf61aad37fcf05e2c8c531aff7133489"
+  },
+  {
+   "id": "font/alegreya-sans/500Medium",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/alegreya-sans/500Medium/AlegreyaSans_500Medium.ttf",
+   "source": "Google Fonts. Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 247164,
+   "sha256": "67a4004ccd7c6061beb015465cd59d66035ccf4cf56aa3d99f254f207a3a2fea"
+  },
+  {
+   "id": "font/alegreya-sans/700Bold",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/alegreya-sans/700Bold/AlegreyaSans_700Bold.ttf",
+   "source": "Google Fonts. Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 249504,
+   "sha256": "13883398da53d847135a21b2ba9b8982143bb1d393a88e3b18912d0fdba673f8"
+  },
+  {
+   "id": "font/alegreya-sans/800ExtraBold",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/alegreya-sans/800ExtraBold/AlegreyaSans_800ExtraBold.ttf",
+   "source": "Google Fonts. Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 250556,
+   "sha256": "260d5d5741cf9dab349de9cf6ad2b4f809dcf9932d8af2a60e4d6c3dff61684b"
+  },
+  {
+   "id": "font/im-fell-english/400Regular",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/im-fell-english/400Regular/IMFellEnglish_400Regular.ttf",
+   "source": "Google Fonts. Copyright (c) 2010, Igino Marini",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 191256,
+   "sha256": "ac506157d2920e96b9f95297207b439cb707fcaff9fb22ecefd23e40e5c338c9"
+  },
+  {
+   "id": "font/im-fell-english/400Regular_Italic",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/im-fell-english/400Regular_Italic/IMFellEnglish_400Regular_Italic.ttf",
+   "source": "Google Fonts. Copyright (c) 2010, Igino Marini",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 198756,
+   "sha256": "542953606df87ff01db1eab9c70a8cc7834f92b3eb2072c2cd00e16e0f82a43a"
+  },
+  {
+   "id": "font/kalam/400Regular",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/kalam/400Regular/Kalam_400Regular.ttf",
+   "source": "Google Fonts. Copyright (c) 2014, Indian Type Foundry.",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 427336,
+   "sha256": "c2a5822e35bd9826735baf8cea549534fd300c979129299d327a155ed9ef667f"
+  },
+  {
+   "id": "font/young-serif/400Regular",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/young-serif/400Regular/YoungSerif_400Regular.ttf",
+   "source": "Google Fonts. Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 105136,
+   "sha256": "f8dc08f77abad753a00670af70756a8ace938e5c3f0b770f4f4c2071c4bd8fc6"
+  }
+ ]
+}

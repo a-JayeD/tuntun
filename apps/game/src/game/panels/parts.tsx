@@ -11,7 +11,7 @@ import { act } from "../live";
 export interface PanelProps<V = any> { v: V; role: Role; prop: Prop | null; mate: string }
 /** A stable name for a button that sends an action, so tests press what players press. */
 export const actionId = (a: Action) => `do-${a.type}${Object.entries(a).filter(([k]) => k !== "type").map(([, v]) => `-${Array.isArray(v) ? v.join("_") : v}`).join("")}`;
-export const Do = ({ a, ...p }: Omit<BtnProps, "onPress"> & { a: Action }) => <Btn {...p} testID={actionId(a)} onPress={() => void act(a)} />;
+export const Do = ({ a, ...p }: Omit<BtnProps, "onPress"> & { a: Action }) => <Btn testID={actionId(a)} {...p} onPress={() => void act(a)} />;
 /** A square you can press, with a picture in it. */
 export function Tile({ a, onPress, label, children, on, tone = C.brass, disabled, size = 62, style, testID, dim }: { a?: Action; onPress?(): void; label: string; children: ReactNode; on?: boolean; tone?: string; disabled?: boolean; size?: number; style?: StyleProp<ViewStyle>; testID?: string; dim?: boolean }) {
   const s = useSkin();

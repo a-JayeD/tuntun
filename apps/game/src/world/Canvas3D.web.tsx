@@ -19,10 +19,10 @@ export function Canvas3D<T extends Stage3D>({ make, quality, active = true, onRe
     try { gl = new THREE.WebGLRenderer({ canvas, antialias: q !== "low", powerPreference: "high-performance" }); } catch { cb.current.onFail?.(); return; }
     const stage = make(gl, q), pace = new Pace(Math.min(window.devicePixelRatio || 1, q === "high" ? 2 : q === "medium" ? 1.5 : 1));
     const size = () => { const b = canvas.parentElement!.getBoundingClientRect(); if (!b.width || !b.height) return; gl.setPixelRatio(pace.ratio); gl.setSize(b.width, b.height, false); stage.resize(b.width, b.height); };
-    size(); const ro = new ResizeObserver(size); ro.observe(canvas.parentElement!);
+    size(); let first = true; const ro = new ResizeObserver(() => { if (first) { first = false; return; } size(); stage.render(); }); ro.observe(canvas.parentElement!);
     cb.current.onReady?.(stage);
     let raf = 0, last = performance.now(), lost = false;
-    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost || !awake.current) { last = now; return; } const dt = (now - last) / 1000; last = now; stage.update(dt); if (!TEST || drawNow()) stage.render(); cb.current.onFrame?.(stage, dt); if (pace.frame(dt)) size(); };
+    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost || !awake.current) { last = now; return; } const dt = (now - last) / 1000; last = now; /* Resizing wipes the picture, so it always comes before the drawing. */ if (pace.frame(dt)) size(); stage.update(dt); if (!TEST || drawNow()) stage.render(); cb.current.onFrame?.(stage, dt); };
     raf = requestAnimationFrame(frame);
     const onLost = (e: Event) => { e.preventDefault(); lost = true; }, onBack = () => { lost = false; size(); };
     canvas.addEventListener("webglcontextlost", onLost); canvas.addEventListener("webglcontextrestored", onBack);

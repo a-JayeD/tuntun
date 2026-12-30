@@ -1,0 +1,89 @@
+name: CI
+on:
+  push: { branches: [main, develop] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Types, run: pnpm typecheck }
+          - { name: Lint and asset list, run: pnpm lint && pnpm assets --check }
+          - { name: Unit tests, run: pnpm test }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.run }}
+
+  database:
+    name: Migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { DATABASE_URL: "postgres://dev:dev@localhost:5488/tuntun" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Start a local Postgres
+        run: |
+          node tools/neon-local.mjs --memory &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:5488 >/dev/null && break; sleep 0.5; done
+      - name: Migrate and seed twice, then check
+        run: pnpm db:migrate && pnpm db:seed && pnpm db:migrate && pnpm db:seed && pnpm db:check
+      - name: The schema and the migrations agree
+        run: pnpm db:generate && git diff --exit-code packages/db/drizzle && test -z "$(git status --porcelain packages/db/drizzle)"
+
+  live:
+    name: Two players, real server (${{ matrix.live }}${{ matrix.chapters }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { live: rules }
+          - { live: crash }
+          - { live: campaign, chapters: " 1,2" }
+          - { live: campaign, chapters: " 3" }
+          - { live: campaign, chapters: " 4,5" }
+    env: { LIVE: "${{ matrix.live }}", CHAPTERS: "${{ matrix.chapters }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p apps/game/dist && echo '<!doctype html>' > apps/game/dist/index.html
+      - run: pnpm test:campaign
+
+  build:
+    name: Web build and Worker bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:web
+      - name: No test hooks in the released app
+        run: "! grep -rlE '__world|__draw' apps/game/dist --include='*.js'"
+      - run: pnpm --filter @tuntun/server exec wrangler deploy --dry-run --outdir /tmp/worker
+      - name: The native projects can be generated
+        run: cd apps/game && npx expo prebuild --no-install --platform all
+        env: { CI: "1" }
+      - uses: actions/upload-artifact@v7
+        with: { name: web, path: apps/game/dist, retention-days: 7 }

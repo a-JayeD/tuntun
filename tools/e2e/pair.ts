@@ -81,7 +81,7 @@ const scene = (p: Prop, v: ClientView) => !(p.look as any)?.scene || (p.look as 
 export interface PlayOptions { onStage?(stage: string, n: number): Promise<void>; /** The first time each role uses a close-up in a stage. */ onPanel?(stage: string, role: Role, seat: Seat): Promise<void>; onLine?(cut: string, i: number): Promise<void>; onSolved?(stage: string): Promise<void>; limitMs?: number; trace?: boolean }
 /** Play the running chapter to its end, both sides, through the real screens. */
 export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
-  const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0 }; let last = "";
+  const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "";
   const timings: Record<string, number> = {}; let stageAt = Date.now();
   while (Date.now() - started < (o.limitMs ?? 540_000)) {
     const [a, b] = await Promise.all([p1.view(), p2.view()]);
@@ -95,8 +95,9 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     const step = decide(a.view, b.view, memory);
     if (step.kind === "wait") { await sleep(Math.min(step.ms, 250)); continue; }
     const s = step.role === a.view.role ? p1 : p2, v = s === p1 ? a.view : b.view, note = JSON.stringify(step);
-    if (stuck.key === note) stuck.n++; else Object.assign(stuck, { key: note, n: 0 });
-    if (stuck.n > 30) throw new Error(`Stuck in ${key} as ${step.role}: ${note}\nview ${JSON.stringify(v.stage?.view).slice(0, 1500)}\npanel ${(s === p1 ? a : b).panel}, at ${JSON.stringify(v.pos[v.seat])}`);
+    if (process.env.TRACE === "2") console.log(`     ${note} panel=${(s === p1 ? a : b).panel} at ${v.pos[v.seat].x.toFixed(1)},${v.pos[v.seat].z.toFixed(1)}`);
+    if (stuck.key === note) stuck.n++; else Object.assign(stuck, { key: note, n: 0, since: Date.now() });
+    if (stuck.n > 30 && Date.now() - stuck.since > 20_000) throw new Error(`Stuck in ${key} as ${step.role}: ${note}\nview ${JSON.stringify(v.stage?.view ?? v.cutscene).slice(0, 1500)}\npanel ${(s === p1 ? a : b).panel}, at ${JSON.stringify(v.pos[v.seat])}`);
     if (step.kind === "move") { await s.walk(step.x, step.z); continue; }
     if (step.kind === "travel") { const p = v.stage!.props.find((x) => x.id === step.prop)!; await s.walk(p.x, p.z, p.id); await sleep(250); continue; }
     const act = step.action as any;
@@ -109,19 +110,19 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     if (o.onPanel && (s === p1 ? a : b).panel && !shown.has(`${key}${step.role}`)) { shown.add(`${key}${step.role}`); await sleep(350); await o.onPanel(v.stage!.id, step.role as Role, s); continue; }
     if (await press(s, act, v).catch(() => false)) { await sleep(110); continue; }
     // Otherwise the control is on something that is not open yet.
-    const doors = v.stage!.props.filter((p) => p.opens && scene(p, v) && !p.disabled);
+    const me = v.pos[v.seat], off = (p: Prop) => Math.hypot(p.x - me.x, p.z - me.z), doors = v.stage!.props.filter((p) => p.opens && scene(p, v) && !p.disabled).sort((x, y) => off(x) - off(y)); // nearest first, as a person would
     if (!doors.length) { await sleep(200); continue; }
-    const p = doors[stuck.n % doors.length]; await s.walk(p.x, p.z, p.id); await sleep(260);
+    const p = doors[Math.min(stuck.n, 40) % doors.length]; await s.walk(p.x, p.z, p.id); await sleep(260);
   }
   throw new Error(`Ran out of time in ${last}`);
 }
 export const roleOf = (v: ClientView): Role => v.role;
 
 /** Pretend the earlier chapters are finished, straight in the test database. Only for starting a run part-way. */
-export async function unlock(databaseUrl: string, name: string, chapter: number) {
+export async function unlock(databaseUrl: string, p: Seat, chapter: number) {
   const { connect, schema: t, sqlTools: q } = await import("@tuntun/db");
-  const db = connect(databaseUrl), [u] = await db.select().from(t.users).innerJoin(t.playerProfiles, q.eq(t.playerProfiles.userId, t.users.id)).where(q.eq(t.playerProfiles.displayName, name));
-  const [m] = await db.select().from(t.duoMembers).where(q.eq(t.duoMembers.userId, u.users.id)), [c] = await db.select().from(t.campaigns).where(q.eq(t.campaigns.duoId, m.duoId));
+  const id: string = await p.page.evaluate(() => fetch("/api/me").then((r) => r.json()).then((r) => r.me.id));
+  const db = connect(databaseUrl), [m] = await db.select().from(t.duoMembers).where(q.eq(t.duoMembers.userId, id)), [c] = await db.select().from(t.campaigns).where(q.eq(t.campaigns.duoId, m.duoId));
   await db.insert(t.chapterUnlocks).values(Array.from({ length: chapter - 1 }, (_, i) => ({ campaignId: c.id, chapterId: i + 2 }))).onConflictDoNothing();
 }
 /** Two travellers, one invitation, both on the map. */
@@ -137,8 +138,8 @@ export async function pair(browser: Browser, base: string, size: Size | [Size, S
   return { p1, p2, code };
 }
 export async function begin(p1: Seat, p2: Seat, chapter = 1) {
-  if (chapter > 1) { await p1.page.goto("/map"); await p1.id("chapter-sheet").waitFor(); for (let i = 1; i < chapter; i++) await p1.tap("chapter-next"); await p1.tap("to-lobby", 20_000); }
-  for (const p of [p1, p2]) { if (/\/lobby/.test(p.page.url())) continue; if (!/\/map/.test(p.page.url())) await p.page.goto("/map"); await p.tap("to-lobby", 20_000); }
+  if (chapter > 1) { await p1.page.goto("/map"); await p1.id("chapter-sheet").waitFor(); for (let i = 1; i < chapter; i++) await p1.tap("chapter-next"); await p1.tap("to-lobby", 20_000); await p1.page.waitForURL(/\/lobby/); }
+  for (const p of [p1, p2]) { if (/\/lobby/.test(p.page.url())) continue; if (!/\/map/.test(p.page.url())) await p.page.goto("/map"); await p.tap("to-lobby", 20_000); await p.page.waitForURL(/\/lobby/); }
   await Promise.all([p1.tap("ready"), p2.tap("ready")]);
   await p1.tap("start");
   await Promise.all([p1, p2].map((p) => p.tap("intro-go", 30_000)));

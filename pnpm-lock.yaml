@@ -17,6 +17,9 @@ importers:
       '@tuntun/content':
         specifier: workspace:*
         version: link:packages/content
+      '@tuntun/db':
+        specifier: workspace:*
+        version: link:packages/db
       '@tuntun/engine':
         specifier: workspace:*
         version: link:packages/engine

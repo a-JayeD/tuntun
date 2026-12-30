@@ -12,7 +12,7 @@ const browser = await playwright.chromium.launch({ args: ["--use-fake-device-for
 let code = 0; const seats: { p1?: any; p2?: any } = {};
 try {
   const { p1, p2 } = await pair(browser, base, size); Object.assign(seats, { p1, p2 });
-  if (chapter > 1) await unlock(given ? `postgres://dev:dev@localhost:${Number(new URL(given).port) - 3000}/tuntun` : stack!.databaseUrl, "Mira", chapter);
+  if (chapter > 1) await unlock(given ? `postgres://dev:dev@localhost:${Number(new URL(given).port) - 3000}/tuntun` : stack!.databaseUrl, p1, chapter);
   await begin(p1, p2, chapter);
   if (shots) mkdirSync(shots, { recursive: true });
   const snap = async (n: string) => { if (shots) await Promise.all([p1, p2].map((p, i) => p.shot(`${shots}/${n}-${i + 1}.png`))); };

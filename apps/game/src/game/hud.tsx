@@ -17,7 +17,7 @@ import { C, SEAT, useSkin, useSpace } from "../ui/theme";
 import { TalkButton, VoiceDock } from "../voice/dock";
 import { Stick } from "./Stick";
 import { gameNow, named, speaker, usable, operate, useHud } from "./live";
-import { PanelHost, StripHost } from "./panels";
+import { PanelHost, StripHost, panelWidth } from "./panels";
 
 const set = useHud.setState;
 export function Hud({ onMenu }: { onMenu(): void }) {
@@ -31,7 +31,7 @@ export function Hud({ onMenu }: { onMenu(): void }) {
           <Panel pad={6} style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 34, paddingRight: 12, alignSelf: "flex-start" }}><Thread me={{ look: me.look, seat, here: true }} them={mate ? { look: mate.look, seat: mate.seat, here: mate.online } : null} size={small ? 32 : 40} span={small ? 30 : 46} />{narrow ? null : <View style={{ maxWidth: 110 }}><T face="bold" size={14.5} numberOfLines={1}>{mate?.name ?? "Partner"}</T><T size={12.5} color={C.mute} numberOfLines={1}>{!mate?.online ? "Away" : st.partnerScene === st.scene ? "With you" : st.contributed[view.role === "A" ? "B" : "A"] ? "Has done their part" : "In another room"}</T></View>}</Panel>
           {small ? <VoiceDock compact /> : null}
         </View>
-        {narrow ? null : <Objective />}
+        {narrow || side ? null : <Objective />}
         <Row gap={small ? 5 : 7}>
           <View><IconBtn icon="hint" label="Ask Tuntun for a hint" size={tools} on={ready} onPress={() => set({ sheet: "hints" })} testID="open-hints" />{ready ? <Pulse /> : null}</View>
           <IconBtn icon="book" label="Journal" size={tools} badge={fresh ? view.journal.length - seen.current : 0} onPress={() => { seen.current = view.journal.length; set({ sheet: "journal" }); }} testID="open-journal" />
@@ -41,7 +41,8 @@ export function Hud({ onMenu }: { onMenu(): void }) {
         </Row>
       </Row>
       {narrow ? <View pointerEvents="box-none" style={{ position: "absolute", top: 64, left: 10, right: 10 }}><View pointerEvents="none" style={{ height: 52 }} />{below ? null : <Objective />}</View> : null}
-      {side || below ? null : <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: small ? 8 : 16, alignItems: "center" }}><StripHost /></View>}
+      {side ? <View pointerEvents="box-none" style={{ position: "absolute", top: 10, left: small ? 126 : 258, right: panelWidth(sp.w) + 20, alignItems: "center" }}><Objective /></View> : null}
+      {side || below ? null : <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: small ? 74 : 82, alignItems: "center" }}><Caption /><StripHost /></View>}
 
       {small ? null : <View style={{ position: "absolute", left: 14, bottom: TOUCH && !right ? 170 : 14 }}><VoiceDock /></View>}
       {TOUCH && !lock && !below ? <View style={{ position: "absolute", bottom: 14, ...(right && !side ? { right: 18 } : { left: 18 }) }}><Stick /></View> : null}
@@ -50,7 +51,7 @@ export function Hud({ onMenu }: { onMenu(): void }) {
         <ActionButton />
       </View>}
       {!TOUCH && !side ? <View style={{ position: "absolute", right: 14, bottom: 14 }}><Row><TalkButton size={58} /><Emotes /></Row></View> : null}
-      <Caption />
+      {side || below ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: side ? panelWidth(sp.w) + 10 : 0, alignItems: "center", ...(below ? { top: 122 } : { bottom: 92 }) }}><Caption /></View> : null}
       <PanelHost />
       <Sheets />
     </View>
@@ -110,7 +111,7 @@ export function useHint() {
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
   return !!st && !st.solved && st.hintsLeft > 0 && gameNow() >= st.hintReadyAt;
 }
-function Caption() { const c = useHud((h) => h.caption), s = useSkin(); return c ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ position: "absolute", bottom: 92, left: 0, right: 0, alignItems: "center" }}><View style={{ backgroundColor: s.panelSolid, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 11 }}><T size={14.5} color={C.mute}>{`[${c}]`}</T></View></View> : null; }
+function Caption() { const c = useHud((h) => h.caption), s = useSkin(); return c ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ backgroundColor: s.panelSolid, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 11, marginBottom: 8 }}><T size={14.5} color={C.mute}>{`[${c}]`}</T></View> : null; }
 
 /* ------------------------------------------------------------- Speech */
 export function Bubbles({ spots }: { spots: SharedValue<number[]> }) { const list = useHud((h) => h.bubbles); return <View pointerEvents="none" style={{ position: "absolute", inset: 0 }}>{list.map((b) => <Bubble key={b.id} id={b.id} who={b.who} text={b.text} spots={spots} />)}</View>; }
