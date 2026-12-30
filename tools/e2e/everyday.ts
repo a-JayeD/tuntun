@@ -58,6 +58,8 @@ await part("finish", async () => {
   check("both reach the chapter's end", (await until(() => p1.has("complete"), 20_000)) && (await until(() => p2.has("complete"), 20_000))); if (arg("shots")) await p1.shot(`${arg("shots")}/complete.png`);
   await p1.tap("complete-map", 40_000); await p1.id("atlas").waitFor(); await p1.page.goto("/album"); await p1.id("album").waitFor(); check("the memory is in the album", await says(p1, "The Lighthouse")); if (arg("shots")) await p1.shot(`${arg("shots")}/album.png`);
   await p1.page.goto("/progress"); await p1.id("progress").waitFor(); check("progress counts it", await until(async () => /finished 1 of the 5/i.test(await p1.id("progress").innerText())), (await p1.id("progress").innerText()).replace(/\s+/g, " ").slice(0, 160));
+  await p1.tap("report"); await p1.id("report-details").fill("Only a test"); await p1.tap("report-send"); check("a player can be reported", await says(p1, "Your report has been saved")); await p1.page.keyboard.press("Escape"); await sleep(500);
+  await p1.tap("archive"); check("archiving asks first", await says(p1, "Archive this journey?")); if (arg("shots")) await p1.shot(`${arg("shots")}/archive.png`); await p1.page.keyboard.press("Escape");
   await p2.page.goto("/map"); await p1.page.goto("/map"); await begin(p1, p2); check("and the second chapter opens", await until(async () => (await p1.view())?.view?.chapter === 2, 20_000)); check("no errors", !p1.errors.length && !p2.errors.length, [...p1.errors, ...p2.errors].slice(0, 4));
 });
 await browser.close(); console.log(bad ? `${bad} failed` : "All passed."); process.exit(bad ? 1 : 0);

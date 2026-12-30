@@ -14,7 +14,8 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuoRoom", "AuthGuard"] }],
-  "placement": { "mode": "smart" },
+  // Next to the database (Neon, Singapore), because most requests make several queries in a row.
+  "placement": { "region": "aws:ap-southeast-1" },
   "vars": { "RTK_PRESET": "tuntun_voice" }
   // Secrets (never in this file): DATABASE_URL, AUTH_SECRET, RTK_ACCOUNT_ID, RTK_APP_ID, RTK_API_TOKEN.
   // See docs/DEPLOYMENT.md. Optional: an R2 bucket bound as MEDIA serves /api/media/* once R2 is enabled.

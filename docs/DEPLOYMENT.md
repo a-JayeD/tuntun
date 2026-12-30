@@ -40,6 +40,8 @@ CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... pnpm voice:setup
 
 3. It prints the App ID, which is `RTK_APP_ID`. To use another preset, change `RTK_PRESET` in `apps/server/wrangler.jsonc`.
 
+Cloudflare includes 10,000 participant minutes a month, about 80 hours for one pair, then charges by the minute ([prices](https://developers.cloudflare.com/realtime/realtimekit/platform/pricing/)). The preset is a voice room, which is billed at a quarter of the video price.
+
 The token stays in the Worker. A player's device only ever receives a participant token for its own duo's room, issued after the Worker has checked their session and that they belong to that duo.
 
 ## 3. The Worker
@@ -90,7 +92,7 @@ openssl rand -base64 48
 
 Changing `AUTH_SECRET` later signs everybody out. It does not touch their progress.
 
-If you know the database's region, replace `"placement": { "mode": "smart" }` in `wrangler.jsonc` with an explicit region near it. Rooms and queries both get quicker.
+`placement` in `wrangler.jsonc` keeps the Worker beside a database in Singapore (`aws:ap-southeast-1`). If yours is elsewhere, change it to that region.
 
 **Check it:** open `https://tuntun.<your-subdomain>.workers.dev/api/health`. It should say `"ok": true`, and `"voice": true` once the voice secrets are in.
 

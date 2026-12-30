@@ -30,7 +30,7 @@ export default function Lobby() {
     <View style={{ flex: 1, backgroundColor: C.night }} testID="lobby">
       <StudioView people={people} inset={wide ? { x: 0.42, y: 0 } : { x: 0, y: 0.6 }} onStage={(s) => { stage.current = s; }} />
       <Row style={{ position: "absolute", top: 12 + i.top, left: 12 + i.left }} gap={8}><IconBtn icon="back" label="Back to the map" onPress={() => go.replace("/map")} /><VoiceDock compact={sp.w < 560} /></Row>
-      {both ? <Row wrap gap={8} style={{ position: "absolute", left: 14 + i.left, ...(wide ? { bottom: 14 + i.bottom } : { top: 76 + i.top }) }}>{EMOTES.map((e) => <IconBtn key={e} icon={e} label={e} size={42} onPress={() => room.emote(e)} />)}<ChatButton /></Row> : null}
+      {both ? <Row wrap gap={8} style={{ position: "absolute", left: 14 + i.left, ...(wide ? { bottom: 14 + i.bottom } : { bottom: sp.h * 0.6 + 8 }) }}>{EMOTES.map((e) => <IconBtn key={e} icon={e} label={e} size={42} onPress={() => room.emote(e)} />)}<ChatButton /></Row> : null}
       <Panel pad={0} style={[{ position: "absolute", overflow: "hidden" }, wide ? { right: 16 + i.right, top: 16 + i.top, bottom: 16 + i.bottom, width: Math.min(470, sp.w * 0.48) } : { left: 0, right: 0, bottom: 0, height: sp.h * 0.6, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, paddingBottom: i.bottom }]}>
         <ScrollView contentContainerStyle={{ padding: 18, gap: 15 }}>
           <View><T face="bold" size={15} color={C.lamp}>{`Chapter ${entry.number} · ${entry.station.name}`}</T><Title size={26}>{entry.title}</Title></View>

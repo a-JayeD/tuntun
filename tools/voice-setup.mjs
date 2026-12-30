@@ -11,8 +11,8 @@ const app = (await call("/apps")).find((a) => a.name === NAME) ?? await call("/a
 const presets = await call(`/${app.id}/presets`);
 if (!presets.some((p) => p.name === PRESET)) {
   const like = presets.find((p) => p.name === "group_call_participant"), { permissions, ui, config } = await call(`/${app.id}/presets/${like.id}`);
-  await call(`/${app.id}/presets`, { name: PRESET, ui, config, permissions: {
-    ...permissions, can_edit_display_name: false, can_record: false, can_livestream: false,
+  await call(`/${app.id}/presets`, { name: PRESET, ui, config: { ...config, view_type: "AUDIO_ROOM" }, permissions: { // the room type also decides the price: voice is billed at a quarter of video
+    ...permissions, can_edit_display_name: false, can_record: false, can_livestream: false, transcription_enabled: false,
     media: { audio: { can_produce: "ALLOWED" }, video: { can_produce: "NOT_ALLOWED" }, screenshare: { can_produce: "NOT_ALLOWED" } },
     chat: { public: { can_send: false, text: false, files: false }, private: { can_send: false, can_receive: false, text: false, files: false } },
     polls: { can_create: false, can_vote: false, can_view: false }, plugins: { can_close: false, can_start: false, can_edit_config: false, config: {} },

@@ -80,7 +80,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:web
       - name: No test hooks in the released app
-        run: "! grep -rlE '__world|__draw' apps/game/dist --include='*.js'"
+        run: "! grep -rlE '__world|__draw|__room|__voice|__signal' apps/game/dist --include='*.js'"
       - run: pnpm --filter @tuntun/server exec wrangler deploy --dry-run --outdir /tmp/worker
       - name: The native projects can be generated
         run: cd apps/game && npx expo prebuild --no-install --platform all

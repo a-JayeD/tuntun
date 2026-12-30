@@ -1,6 +1,6 @@
 /**
  * Two real browsers play the built game against a real Worker, room and database.
- *   pnpm build:web:test && pnpm test:e2e [--chapter 1] [--size desktop|phone|portrait] [--from stage [--stages 1]] [--shots dir] [--base http://…]
+ *   pnpm build:web:test && pnpm test:e2e [--chapter 1] [--size desktop|phone|portrait] [--from stage [--stages 1]] [--shots dir] [--base http://… [--db postgres://…]]
  */
 import { mkdirSync } from "node:fs";
 import { startStack } from "../../apps/server/test/stack";
@@ -11,7 +11,7 @@ const stack = given ? null : await startStack({ port, pg: port - 3300 }), base =
 const browser = await playwright.chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
 let code = 0; const seats: { p1?: any; p2?: any } = {};
 try {
-  const databaseUrl = given ? `postgres://dev:dev@localhost:${Number(new URL(given).port) - 3000}/tuntun` : stack!.databaseUrl, from = arg("from", ""), stages = Number(arg("stages", "99"));
+  const databaseUrl = arg("db", "") || (given ? `postgres://dev:dev@localhost:${Number(new URL(given).port) - 3000}/tuntun` : stack!.databaseUrl), from = arg("from", ""), stages = Number(arg("stages", "99"));
   const { p1, p2 } = from ? await pairAt(browser, base, databaseUrl, chapter, from, size) : await pair(browser, base, size); Object.assign(seats, { p1, p2 });
   if (!from) { if (chapter > 1) await unlock(databaseUrl, p1, chapter); await begin(p1, p2, chapter); }
   const done = new Set<string>();

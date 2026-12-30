@@ -20,7 +20,7 @@ pnpm dev
 
 That starts a local Postgres, fills it with the story, and runs the Worker and the web app. Open <http://localhost:3000>. To play both sides yourself, open it a second time in a private window and use the invitation link.
 
-Voice needs a free Cloudflare RealtimeKit app: put its three values in `apps/server/.dev.vars` ([how](docs/DEPLOYMENT.md#2-voice)). Without them the game says so, and everything else works.
+Voice needs a Cloudflare RealtimeKit app (10,000 minutes a month are included, which is about 80 hours for two): put its three values in `apps/server/.dev.vars` ([how](docs/DEPLOYMENT.md#2-voice)). Without them the game says so, and everything else works.
 
 | To do this | Run |
 | --- | --- |
@@ -59,6 +59,8 @@ With Android Studio or Xcode installed you can also build locally with `npx expo
 | A whole chapter over the network | `LIVE=campaign CHAPTERS=1 pnpm test:campaign` |
 | The server dying in the middle of a chapter | `LIVE=crash pnpm test:campaign` |
 | A whole chapter in two real browsers | `pnpm build:web:test && pnpm test:e2e --chapter 1` |
+| One stage, on a phone-sized screen | `pnpm test:e2e --chapter 1 --from lens --stages 1 --size phone` |
+| Everyday actions, voice, every screen, a slow line | `tools/e2e/everyday.ts`, `voice.ts`, `screens.ts`, `tools/slow-net.mjs` ([how](docs/TEST_REPORT.md#running-it-again)) |
 
 ## Where things are
 
