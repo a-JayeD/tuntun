@@ -1,0 +1,25 @@
+{
+  "name": "tuntun",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "dev:db": "node tools/neon-local.mjs",
+    "dev:server": "pnpm --filter @tuntun/server dev",
+    "dev:web": "pnpm --filter @tuntun/game web",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:campaign": "vitest run --config vitest.server.config.ts",
+    "test:e2e": "node tools/e2e/run.mjs",
+    "db:generate": "pnpm --filter @tuntun/db generate",
+    "db:migrate": "pnpm --filter @tuntun/db migrate",
+    "db:seed": "pnpm --filter @tuntun/db seed",
+    "db:check": "pnpm --filter @tuntun/db check",
+    "audio:build": "python3 tools/audio/build.py",
+    "build:web": "pnpm --filter @tuntun/game build:web",
+    "deploy": "pnpm build:web && pnpm --filter @tuntun/server run deploy"
+  }
+}
