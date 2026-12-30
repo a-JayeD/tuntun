@@ -85,7 +85,8 @@ export class Player {
     for (let i = 0; i < max && this.view; i++) {
       const p = this.view.pos[this.seat];
       const d = Math.hypot(x - p.x, z - p.z);
-      if (d < 0.05) return;
+      // Always yield, or a bot already in place would spin without ever reading the server's reply.
+      if (d < 0.05) return void (await sleep(40));
       const k = Math.min(1, 0.62 / d);
       const to = { x: p.x + (x - p.x) * k, z: p.z + (z - p.z) * k, ry: Math.atan2(x - p.x, z - p.z), anim: "run" };
       this.view.pos[this.seat] = { ...p, ...to };

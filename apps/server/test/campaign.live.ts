@@ -1,4 +1,4 @@
-import { describe, expect, inject, it } from "vitest";
+import { describe, inject, it } from "vitest";
 import { connect, schema as t, sqlTools as q } from "@tuntun/db";
 import { begin, duo, play } from "./player";
 
@@ -7,7 +7,7 @@ const db = connect(inject("databaseUrl"));
 const CHAPTERS = (process.env.CHAPTERS ?? "1").split(",").map(Number);
 
 describe("two players over real connections", () => {
-  it.each(CHAPTERS)("finish chapter %i together, and it is saved", async (chapter) => {
+  it.for(CHAPTERS)("finish chapter %i together, and it is saved", async (chapter, { expect }) => {
     const { p1, p2, duoId } = await duo(base);
     const [campaign] = await db.select().from(t.campaigns).where(q.eq(t.campaigns.duoId, duoId));
     if (chapter > 1) {
