@@ -18,3 +18,5 @@ test-results/
 *.p12
 *.key
 *.mobileprovision
+.data/
+/apps/server/worker-configuration.d.ts

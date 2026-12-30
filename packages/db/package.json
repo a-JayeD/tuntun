@@ -1,0 +1,33 @@
+{
+  "name": "@tuntun/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "generate": "drizzle-kit generate",
+    "migrate": "tsx src/cli/migrate.ts",
+    "seed": "tsx src/cli/seed.ts",
+    "check": "drizzle-kit check && tsx src/cli/check.ts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "@tuntun/content": "workspace:*",
+    "@tuntun/engine": "workspace:*",
+    "@tuntun/protocol": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^26.6.12",
+    "drizzle-kit": "0.31.11",
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.3"
+  }
+}

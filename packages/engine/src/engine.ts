@@ -286,7 +286,7 @@ export function createEngine({ chapters, mechanics }: EngineOptions) {
     const p = s.pos[seat];
     const ch = chapterOf(s);
     const size = ch.scenes[p.scene] ?? { w: 20, d: 12 };
-    const max = (MAX_SPEED * Math.min(dtMs, 1500)) / 1000 + 0.6;
+    const max = (MAX_SPEED * Math.min(dtMs, 1500)) / 1000 + 0.1;
     const want = Math.hypot(to.x - p.x, to.z - p.z);
     const k = want > max ? max / want : 1;
     p.x = clamp(p.x + (to.x - p.x) * k, -size.w / 2 + 0.3, size.w / 2 - 0.3);

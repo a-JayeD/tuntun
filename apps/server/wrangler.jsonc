@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "tuntun",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 1, "traces": { "enabled": true, "head_sampling_rate": 0.1 } },
+  // The web build of the game. Anything that is not a file or /api/* is the single-page app.
+  "assets": { "directory": "../game/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "durable_objects": {
+    "bindings": [
+      { "name": "DUO_ROOM", "class_name": "DuoRoom" },
+      { "name": "AUTH_GUARD", "class_name": "AuthGuard" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuoRoom", "AuthGuard"] }],
+  "placement": { "mode": "smart" },
+  "vars": { "RTK_PRESET": "group_call_participant" }
+  // Secrets (never in this file): DATABASE_URL, AUTH_SECRET, RTK_ACCOUNT_ID, RTK_APP_ID, RTK_API_TOKEN.
+  // See docs/DEPLOYMENT.md. Optional: an R2 bucket bound as MEDIA serves /api/media/* once R2 is enabled.
+}

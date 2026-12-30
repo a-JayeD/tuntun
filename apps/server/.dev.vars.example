@@ -1,0 +1,7 @@
+# Copy to .dev.vars. `pnpm dev` writes one for you if it is missing. Never commit the real file.
+DATABASE_URL="postgres://dev:dev@localhost:5488/tuntun"
+AUTH_SECRET="replace-with-32-random-bytes-in-hex"
+# Cloudflare RealtimeKit. Leave empty to run without voice: the game says so and offers text chat instead.
+RTK_ACCOUNT_ID=""
+RTK_APP_ID=""
+RTK_API_TOKEN=""

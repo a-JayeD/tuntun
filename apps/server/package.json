@@ -1,0 +1,29 @@
+{
+  "name": "@tuntun/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "wrangler types --include-runtime=true ./worker-configuration.d.ts >/dev/null && tsc --noEmit -p .",
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "@tuntun/content": "workspace:*",
+    "@tuntun/db": "workspace:*",
+    "@tuntun/engine": "workspace:*",
+    "@tuntun/protocol": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tuntun/testkit": "workspace:*",
+    "@types/ws": "^8.18.2",
+    "typescript": "~6.0.3",
+    "wrangler": "4.177.0",
+    "ws": "^8.23.4"
+  }
+}
