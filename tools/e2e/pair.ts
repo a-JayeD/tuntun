@@ -40,7 +40,7 @@ export class Seat {
     await this.page.waitForFunction(() => (globalThis as any).__draw <= 0 || !document.querySelector("canvas"), undefined, { timeout: 20_000 }).catch(() => {});
     await this.page.screenshot({ path });
   }
-  view() { return this.page.evaluate(() => { const g = globalThis as any; return g.__room ? { view: g.__room.getState().view, paused: g.__room.getState().paused, result: g.__room.getState().result, walking: g.__world?.walking ?? false, me: g.__world ? { ...g.__world.me } : null, panel: g.__hud?.getState().panel?.id ?? null } : null; }) as Promise<{ view: ClientView | null; paused: boolean; result: any; walking: boolean; me: any; panel: string | null } | null>; }
+  view() { return this.page.evaluate(() => { const g = globalThis as any; return g.__room ? { view: g.__room.getState().view, paused: g.__room.getState().paused, link: g.__room.getState().link, problem: g.__room.getState().problem, result: g.__room.getState().result, walking: g.__world?.walking ?? false, me: g.__world ? { ...g.__world.me } : null, panel: g.__hud?.getState().panel?.id ?? null } : null; }) as Promise<{ view: ClientView | null; paused: boolean; result: any; walking: boolean; me: any; panel: string | null } | null>; }
   async walk(x: number, z: number, prop: string | null = null) {
     await this.page.evaluate(([a, b, p]) => (globalThis as any).__world?.walk(a, b, p), [x, z, prop] as const);
     for (let i = 0; i < 120; i++) { await sleep(60); if (!(await this.page.evaluate(() => (globalThis as any).__world?.walking ?? false))) break; }
@@ -78,21 +78,34 @@ async function press(s: Seat, a: any, v: ClientView): Promise<boolean> {
 const same = (x: any, y: any) => Object.keys(x).every((k) => x[k] === y[k]);
 const scene = (p: Prop, v: ClientView) => !(p.look as any)?.scene || (p.look as any).scene === v.pos[v.seat].scene;
 
-export interface PlayOptions { onStage?(stage: string, n: number): Promise<void>; /** The first time each role uses a close-up in a stage. */ onPanel?(stage: string, role: Role, seat: Seat): Promise<void>; onLine?(cut: string, i: number): Promise<void>; onSolved?(stage: string): Promise<void>; limitMs?: number; trace?: boolean }
+export interface PlayOptions { /** Stop early. */ until?(v: ClientView): boolean; onStage?(stage: string, n: number): Promise<void>; /** The first time each role uses a close-up in a stage. */ onPanel?(stage: string, role: Role, seat: Seat): Promise<void>; onLine?(cut: string, i: number): Promise<void>; onSolved?(stage: string): Promise<void>; limitMs?: number; trace?: boolean }
+/** Give a press time to come back from the server, so that nothing is pressed twice. */
+async function settled(s: Seat, before: ClientView) {
+  const was = JSON.stringify(before.stage?.view);
+  for (let i = 0; i < 7; i++) { await sleep(60); if (JSON.stringify((await s.view())?.view?.stage?.view) !== was) return; }
+}
 /** Play the running chapter to its end, both sides, through the real screens. */
 export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
-  const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "";
+  const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "", alive = Date.now(), said = 0, quiet = false;
   const timings: Record<string, number> = {}; let stageAt = Date.now();
   while (Date.now() - started < (o.limitMs ?? 540_000)) {
     const [a, b] = await Promise.all([p1.view(), p2.view()]);
     if (a?.result && b?.result) return { result: a.result, timings, ms: Date.now() - started };
-    if (!a?.view || !b?.view || a.paused || b.paused) { await sleep(200); continue; }
+    if (o.until && a?.view && o.until(a.view)) return { result: null, timings, ms: Date.now() - started };
+    if (!a?.view || !b?.view || a.paused || b.paused) {
+      if (o.trace && !quiet) { quiet = true; console.log(`  ${((Date.now() - started) / 1000).toFixed(1)}s paused: ${a?.link}/${b?.link}`); }
+      if (Date.now() - alive > 40_000) throw new Error(`Paused for 40 s in ${last}: ${JSON.stringify([a, b].map((x) => ({ paused: x?.paused, link: x?.link, problem: x?.problem, view: !!x?.view })))}`);
+      await sleep(200); continue;
+    }
+    if (quiet) { quiet = false; console.log(`  ${((Date.now() - started) / 1000).toFixed(1)}s going on, after ${((Date.now() - alive) / 1000).toFixed(1)}s`); }
+    alive = Date.now();
     const key = a.view.cutscene ? `c:${a.view.cutscene.id}` : `s:${a.view.stage!.id}`;
     if (key !== last) { if (last) timings[last] = Date.now() - stageAt; stageAt = Date.now(); last = key; if (o.trace) console.log(`  ${((Date.now() - started) / 1000).toFixed(0)}s ${key}`); await sleep(500); if (a.view.stage) await o.onStage?.(a.view.stage.id, a.view.stage.index); continue; }
     if (a.view.beat !== b.view.beat || a.view.cutscene?.index !== b.view.cutscene?.index) { await sleep(80); continue; }
     if (a.view.stage?.solved) await o.onSolved?.(a.view.stage.id);
     if (a.view.cutscene && !a.view.cutscene.choice) { await o.onLine?.(a.view.cutscene.id, a.view.cutscene.index); }
     const step = decide(a.view, b.view, memory);
+    if (process.env.TRACE === "2" && step.kind === "wait" && Date.now() - said > 3000) { said = Date.now(); console.log(`     waiting: A ${JSON.stringify(a.view.role === "A" ? a.view.stage?.view : b.view.stage?.view)?.slice(0, 700)}`); }
     if (step.kind === "wait") { await sleep(Math.min(step.ms, 250)); continue; }
     const s = step.role === a.view.role ? p1 : p2, v = s === p1 ? a.view : b.view, note = JSON.stringify(step);
     if (process.env.TRACE === "2") console.log(`     ${note} panel=${(s === p1 ? a : b).panel} at ${v.pos[v.seat].x.toFixed(1)},${v.pos[v.seat].z.toFixed(1)}`);
@@ -108,7 +121,7 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     const direct = v.stage!.props.find((p) => p.act && scene(p, v) && same(act, p.act));
     if (direct) { await s.walk(direct.x, direct.z, direct.id); await sleep((direct.hold ?? 0) + 180); continue; }
     if (o.onPanel && (s === p1 ? a : b).panel && !shown.has(`${key}${step.role}`)) { shown.add(`${key}${step.role}`); await sleep(350); await o.onPanel(v.stage!.id, step.role as Role, s); continue; }
-    if (await press(s, act, v).catch(() => false)) { await sleep(110); continue; }
+    if (await press(s, act, v).catch(() => false)) { await settled(s, v); continue; }
     // Otherwise the control is on something that is not open yet.
     const me = v.pos[v.seat], off = (p: Prop) => Math.hypot(p.x - me.x, p.z - me.z), doors = v.stage!.props.filter((p) => p.opens && scene(p, v) && !p.disabled).sort((x, y) => off(x) - off(y)); // nearest first, as a person would
     if (!doors.length) { await sleep(200); continue; }
@@ -143,4 +156,30 @@ export async function begin(p1: Seat, p2: Seat, chapter = 1) {
   await Promise.all([p1.tap("ready"), p2.tap("ready")]);
   await p1.tap("start");
   await Promise.all([p1, p2].map((p) => p.tap("intro-go", 30_000)));
+}
+
+/**
+ * Two travellers whose saved journey is already at the start of a stage. The save is written to the test database the
+ * way the room writes one, and the room rebuilds itself from it, exactly as it would after losing everything.
+ */
+export async function pairAt(browser: Browser, base: string, databaseUrl: string, chapter: number, stage: string, size: Size = "desktop", quality = "low", names = ["Mira", "Ash"]) {
+  const [{ connect, schema: t, sqlTools: q }, { playChapter }] = await Promise.all([import("@tuntun/db"), import("../../packages/testkit/src/simulate")]);
+  const beats = CHAPTERS.find((c) => c.number === chapter)!.beats, stages = beats.filter((b): b is StageBeat => b.type === "stage").map((b) => b.id);
+  if (!stages.includes(stage)) throw new Error(`Chapter ${chapter} has ${stages.join(", ")}`);
+  const state = playChapter(chapter, Math.floor(Math.random() * 1e9), "adventure", (s) => s.stage?.id === stage).s, headers = { "x-tuntun-client": "web" };
+  const seats = await Promise.all(names.map((n) => Seat.open(browser, base, n, size, quality))) as [Seat, Seat], [p1, p2] = seats;
+  const ids = await Promise.all(seats.map(async (p) => (await (await p.ctx.request.post("/api/auth/guest", { headers, data: { name: p.name } })).json()).me.id as string));
+  const duo = await (await p1.ctx.request.post("/api/duos", { headers, data: {} })).json();
+  await p2.ctx.request.post(`/api/invites/${duo.code}/accept`, { headers, data: {} });
+  const db = connect(databaseUrl), [c] = await db.select().from(t.campaigns).where(q.eq(t.campaigns.duoId, duo.duoId)), sessionId = crypto.randomUUID();
+  if (chapter > 1) await db.insert(t.chapterUnlocks).values(Array.from({ length: chapter - 1 }, (_, i) => ({ campaignId: c.id, chapterId: i + 2 }))).onConflictDoNothing();
+  await db.insert(t.gameSessions).values({ id: sessionId, campaignId: c.id, chapterId: chapter, difficulty: "adventure", seed: state.seed });
+  await db.insert(t.chapterProgress).values({ campaignId: c.id, chapterId: chapter, status: "in_progress" }).onConflictDoUpdate({ target: [t.chapterProgress.campaignId, t.chapterProgress.chapterId], set: { status: "in_progress" } });
+  await db.insert(t.sessionPlayers).values(ids.map((userId, i) => ({ sessionId, userId, seat: i ? ("p2" as const) : ("p1" as const) })));
+  await db.insert(t.gameCheckpoints).values({ sessionId, stageId: "start", beat: state.beat, contributedP1: true, contributedP2: true, state });
+  for (const p of seats) { await p.page.goto("/map"); await p.tap("to-lobby", 20_000); await p.page.waitForURL(/\/lobby/); }
+  await Promise.all(seats.map((p) => p.tap("ready")));
+  await p1.tap("start");
+  await Promise.all(seats.map((p) => p.tap("intro-go", 30_000)));
+  return { p1, p2 };
 }

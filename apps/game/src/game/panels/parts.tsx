@@ -54,4 +54,4 @@ export function Steps({ label, value, onStep, steps, disabled, id }: { label: st
   return <View style={{ gap: 6 }}><T size={16}>{label}</T><Row gap={6} style={{ justifyContent: "center" }} wrap>{all.filter((x) => x < 0).map(B)}<View accessibilityLiveRegion="polite" style={{ minWidth: 74, alignItems: "center" }}><T face="heavy" size={22} color={C.lamp}>{value}</T></View>{all.filter((x) => x > 0).map(B)}</Row></View>;
 }
 export const Both = ({ mine, theirs, mate, done = "Ready" }: { mine: boolean; theirs: boolean; mate: string; done?: string }) => <Row gap={14} wrap><T size={15.5} color={mine ? C.leaf : C.mute}>{`You: ${mine ? done : "not yet"}`}</T><T size={15.5} color={theirs ? C.leaf : C.mute}>{`${mate}: ${theirs ? done : "not yet"}`}</T></Row>;
-export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+export const cap = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);

@@ -15,14 +15,14 @@ export interface Settings {
   voice: { mode: "open" | "ptt"; key: string; autoJoin: boolean; echoCancellation: boolean; noiseSuppression: boolean; partnerVolume: number };
   graphics: { quality: "auto" | "low" | "medium" | "high"; shake: boolean };
   controls: { stick: "left" | "right"; stickSize: number; tapToWalk: boolean; haptics: boolean };
-  access: { textScale: number; reduceMotion: boolean; highContrast: boolean; dyslexic: boolean; subtitles: boolean; textSpeed: number; colourLabels: boolean };
+  access: { textScale: number; reduceMotion: boolean; highContrast: boolean; dyslexic: boolean; subtitles: boolean; textSpeed: number };
 }
 export const DEFAULT_SETTINGS: Settings = {
   audio: { music: 0.6, effects: 0.8, voice: 1, ambient: 0.6 },
   voice: { mode: "open", key: "KeyV", autoJoin: true, echoCancellation: true, noiseSuppression: true, partnerVolume: 1 },
   graphics: { quality: "auto", shake: true },
   controls: { stick: "left", stickSize: 1, tapToWalk: true, haptics: true },
-  access: { textScale: 1, reduceMotion: false, highContrast: false, dyslexic: false, subtitles: true, textSpeed: 1, colourLabels: true },
+  access: { textScale: 1, reduceMotion: false, highContrast: false, dyslexic: false, subtitles: true, textSpeed: 1 },
 };
 /** Fill gaps left by older saves. */
 export function withDefaults(s: unknown): Settings {

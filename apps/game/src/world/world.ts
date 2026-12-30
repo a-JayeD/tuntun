@@ -11,6 +11,7 @@ import { detail, dispose } from "./kit";
 import { type Quality, blob, glow, uniforms } from "./materials";
 import { type BuiltProp, buildProp } from "./props/index";
 import { SCENES } from "./scenes/index";
+import { GIRTH, type Spot, route } from "./route";
 
 export const WALK = 2.4, RUN = 5.1, REACH = 2.2;
 export interface Cast2 { p1: { look: Look; name: string }; p2: { look: Look; name: string } }
@@ -60,7 +61,7 @@ export class World {
   readonly me = { x: 0, z: 0, ry: 0, anim: "idle" as Anim, scene: "" };
   private mate: Position | null = null;
   private stick = { x: 0, y: 0 };
-  private path: { x: number; z: number; prop: string | null; stuck: number } | null = null;
+  private path: { x: number; z: number; prop: string | null; stuck: number; way: Spot[]; tries: number } | null = null;
   private focusId: string | null = null;
   private marker = new THREE.Group();
   private ping = { p1: new THREE.Group(), p2: new THREE.Group() };
@@ -204,12 +205,14 @@ export class World {
     ray.setFromCamera(new THREE.Vector2(nx, ny), this.camera);
     let best: { p: BuiltProp; d: number } | null = null;
     for (const p of this.props.values()) { if (!p.usable) continue; V.set(p.prop.x, p.height * 0.5, p.prop.z); const d = ray.ray.distanceToPoint(V); if (d < Math.max(0.65, p.radius + 0.3) && (!best || d < best.d)) best = { p, d }; }
-    if (best) { const pr = best.p.prop; if (Math.hypot(pr.x - this.me.x, pr.z - this.me.z) < REACH) { this.hooks.arrive?.(pr); return pr; } this.path = { x: pr.x, z: pr.z, prop: pr.id, stuck: 0 }; return pr; }
-    if (ray.ray.intersectPlane(GROUND, V)) this.path = { x: V.x, z: V.z, prop: null, stuck: 0 };
+    if (best) { const pr = best.p.prop; if (Math.hypot(pr.x - this.me.x, pr.z - this.me.z) < REACH) { this.hooks.arrive?.(pr); return pr; } this.walk(pr.x, pr.z, pr.id); return pr; }
+    if (ray.ray.intersectPlane(GROUND, V)) this.walk(V.x, V.z);
     return null;
   }
   /** Walk to a spot, or up to a thing and use it. */
-  walk(x: number, z: number, prop: string | null = null) { this.path = { x, z, prop, stuck: 0 }; }
+  walk(x: number, z: number, prop: string | null = null, tries = 0) { this.path = { x, z, prop, stuck: 0, tries, way: this.cur ? route(this.me, { x, z }, prop ? this.stopAt(prop) : 0.12, this.solids(), this.cur.w, this.cur.d) : [] }; }
+  private stopAt(prop: string) { const p = this.props.get(prop); return p ? Math.min(1.7, p.radius + 0.75) : 0.12; }
+  private solids(): Collider[] { return [...this.cur!.b.colliders, ...[...this.props.values()].map((p) => ({ x: p.prop.x, z: p.prop.z, r: p.radius }))]; }
   get walking() { return !!this.path; }
   groundAt(nx: number, ny: number) { ray.setFromCamera(new THREE.Vector2(nx, ny), this.camera); return ray.ray.intersectPlane(GROUND, V) ? { x: V.x, z: V.z } : null; }
   /** The server disagreed about where we are. */
@@ -313,15 +316,17 @@ export class World {
       const mag = Math.min(1, Math.hypot(this.stick.x, this.stick.y));
       if (mag > 0.12) { dx = Math.cos(this.yaw) * this.stick.x - Math.sin(this.yaw) * this.stick.y; dz = -Math.sin(this.yaw) * this.stick.x - Math.cos(this.yaw) * this.stick.y; const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len; speed = mag > 0.62 ? RUN : WALK; }
       else if (this.path) {
-        const target = this.path.prop ? this.props.get(this.path.prop) : null;
-        dx = this.path.x - m.x; dz = this.path.z - m.z; const d = Math.hypot(dx, dz), stop = target ? Math.min(1.7, target.radius + 0.75) : 0.12;
-        if (d < stop || this.path.stuck > 0.5) { const p = target && d < REACH + 0.3 ? target.prop : null; this.path = null; dx = dz = 0; if (p) { m.ry = Math.atan2(p.x - m.x, p.z - m.z); this.hooks.arrive?.(p); } }
-        else { dx /= d; dz /= d; speed = d > 1.2 || target ? RUN : WALK; }
+        const P = this.path, target = P.prop ? this.props.get(P.prop) : null; while (P.way.length > 1 && Math.hypot(P.way[0].x - m.x, P.way[0].z - m.z) < 0.22) P.way.shift();
+        const d = Math.hypot(P.x - m.x, P.z - m.z), next = P.way[0] ?? P, there = !P.way.length || (P.way.length === 1 && Math.hypot(next.x - m.x, next.z - m.z) < 0.12); dx = next.x - m.x; dz = next.z - m.z;
+        // Something moved into the way since we set off: look again, twice at most.
+        if (P.stuck > 0.3 && P.tries < 2) { this.walk(P.x, P.z, P.prop, P.tries + 1); dx = dz = 0; }
+        else if (d < (P.prop ? this.stopAt(P.prop) : 0.12) || there || P.stuck > 0.5) { const p = target && d < REACH + 0.3 ? target.prop : null; this.path = null; dx = dz = 0; if (p) { m.ry = Math.atan2(p.x - m.x, p.z - m.z); this.hooks.arrive?.(p); } }
+        else { const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; speed = d > 1.2 || target ? RUN : WALK; }
       }
     }
     if (speed) {
       const ox = m.x, oz = m.z; m.x += dx * speed * dt; m.z += dz * speed * dt;
-      this.collide(m, r.b.colliders); this.collide(m, [...this.props.values()].map((p) => ({ x: p.prop.x, z: p.prop.z, r: p.radius })));
+      this.collide(m, this.solids());
       m.x = Math.max(-r.w / 2 + 0.45, Math.min(r.w / 2 - 0.45, m.x)); m.z = Math.max(-r.d / 2 + 0.45, Math.min(r.d / 2 - 0.45, m.z));
       if (this.path) this.path.stuck = Math.hypot(m.x - ox, m.z - oz) < speed * dt * 0.3 ? this.path.stuck + dt : 0;
       m.ry = turn(m.ry, Math.atan2(dx, dz), 14, dt); m.anim = speed === RUN ? "run" : "walk";
@@ -350,7 +355,7 @@ export class World {
   }
   private setFocus(id: string | null) { if (id === this.focusId) return; this.focusId = id; if (!id) this.marker.visible = false; this.hooks.focus?.(id ? this.props.get(id)?.prop ?? null : null); }
   private collide(m: { x: number; z: number }, list: Collider[]) {
-    const R = 0.32;
+    const R = GIRTH;
     for (const c of list) {
       if (c.r !== undefined) { if (!c.r) continue; const dx = m.x - c.x, dz = m.z - c.z, d = Math.hypot(dx, dz), min = c.r + R; if (d < min && d > 1e-4) { m.x = c.x + (dx / d) * min; m.z = c.z + (dz / d) * min; } continue; }
       const hx = c.w! / 2 + R, hz = c.d! / 2 + R, dx = m.x - c.x, dz = m.z - c.z;

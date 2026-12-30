@@ -5,7 +5,7 @@ import { sound } from "../audio/sound";
 import { room, useRoom } from "../state/room";
 import { useSettings } from "../state/session";
 import { Icon } from "../ui/icons";
-import { Btn, Rise, Row, T, Title } from "../ui/kit";
+import { Btn, Rise, Row, T, Title, plain } from "../ui/kit";
 import { C, SEAT, useSkin, useSpace } from "../ui/theme";
 import { VoiceDock } from "../voice/dock";
 import { named, speaker } from "./live";
@@ -26,7 +26,7 @@ export function Cutscene({ onMenu }: { onMenu(): void }) {
         <Row gap={6}>{c.choice ? null : <Btn small kind="quiet" title={c.skip[view.seat] ? `Waiting for ${mate}` : c.skip[other] ? `Skip too (${mate} wants to)` : "Skip scene"} disabled={c.skip[view.seat]} onPress={() => void room.skip()} testID="skip" />}<Btn small kind="quiet" icon="pause" title="Pause" onPress={onMenu} /></Row></Row>
       {c.title && c.index === 0 ? <Rise style={{ position: "absolute", top: bar + i.top + 22, left: 0, right: 0, alignItems: "center" }}><Title size={sp.w < 600 ? 27 : 38} center style={{ textShadowColor: "#000a", textShadowRadius: 14 }}>{c.title}</Title></Rise> : null}
       {line ? (
-        <Pressable testID="next-line" accessibilityRole="button" accessibilityLabel={`${who?.name ? `${who.name}: ` : ""}${text}`} accessibilityHint="Continues the story for both of you" onPress={next} style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: Math.max(sp.short ? 112 : 158, bar) + i.bottom, paddingBottom: i.bottom + 14, paddingTop: 16, paddingHorizontal: Math.max(20, (sp.w - 780) / 2), backgroundColor: "rgba(5,11,17,0.93)", borderTopWidth: 2, borderColor: who?.seat ? SEAT[who.seat] : narr ? "transparent" : C.brass }}>
+        <Pressable testID="next-line" accessibilityRole="button" accessibilityLabel={plain(`${who?.name ? `${who.name}: ` : ""}${text}`)} accessibilityHint="Continues the story for both of you" onPress={next} style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: Math.max(sp.short ? 112 : 158, bar) + i.bottom, paddingBottom: i.bottom + 14, paddingTop: 16, paddingHorizontal: Math.max(20, (sp.w - 780) / 2), backgroundColor: "rgba(5,11,17,0.93)", borderTopWidth: 2, borderColor: who?.seat ? SEAT[who.seat] : narr ? "transparent" : C.brass }}>
           {who?.name ? <T face="display" size={19} color={who.seat ? SEAT[who.seat] : C.lamp} style={{ marginBottom: 3 }}>{who.name}</T> : null}
           <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} lh={1.36} accessibilityLiveRegion="polite" center={narr}>{done ? text : text.slice(0, n)}{done ? null : <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} color="transparent">{text.slice(n)}</T>}</T>
           <View style={{ position: "absolute", right: 18, bottom: i.bottom + 12, opacity: done ? 1 : 0.25 }}><Icon name="right" size={20} color={C.lamp} /></View>

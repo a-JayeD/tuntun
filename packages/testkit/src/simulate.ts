@@ -2,15 +2,15 @@ import { CHAPTERS } from "@tuntun/content";
 import { MECHANICS, Reject, createEngine, type Difficulty, type GameState, type Seat } from "@tuntun/engine";
 import { decide, type Memory } from "./index";
 
-/** Play a whole chapter in memory with the two bots. */
+/** Play a chapter in memory with the two bots, to its end or until `stop` says so. */
 const engine = createEngine({ chapters: CHAPTERS, mechanics: MECHANICS });
-export function playChapter(chapter: number, seed: number, difficulty: Difficulty) {
+export function playChapter(chapter: number, seed: number, difficulty: Difficulty, stop: (s: GameState) => boolean = () => false) {
   let s: GameState = engine.create({ chapter, seed, difficulty });
   const memory: Memory = {};
   const log: string[] = [];
   let rejects = 0;
   const pass = (ms: number) => { for (let t = 0; t < ms; t += 250) { const r = engine.tick(s, 250); s = r.state; } };
-  for (let i = 0; i < 12_000 && s.status === "playing"; i++) {
+  for (let i = 0; i < 12_000 && s.status === "playing" && !stop(s); i++) {
     const v1 = engine.project(s, "p1"), v2 = engine.project(s, "p2");
     const step = decide(v1, v2, memory);
     if (step.kind === "wait") { pass(step.ms); continue; }

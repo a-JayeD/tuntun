@@ -24,6 +24,8 @@ export async function runJob(db: Db, j: Job): Promise<void> {
         db.update(t.gameSessions).set({ status: "abandoned", endedAt: now, updatedAt: now }).where(q.and(q.eq(t.gameSessions.campaignId, j.campaignId), q.eq(t.gameSessions.status, "active"), q.ne(t.gameSessions.id, j.id))),
         db.insert(t.gameSessions).values({ id: j.id, campaignId: j.campaignId, chapterId: j.chapter, difficulty: j.difficulty, seed: j.seed }).onConflictDoNothing(),
         db.insert(t.sessionPlayers).values(j.players.map((p) => ({ sessionId: j.id, userId: p.userId, seat: p.seat }))).onConflictDoNothing(),
+        // Only one chapter can be under way: whatever was put aside for this one goes back to how it was.
+        db.update(t.chapterProgress).set({ status: q.sql`case when completions > 0 then 'complete' else 'not_started' end::progress_status`, stageId: null, updatedAt: now }).where(q.and(q.eq(t.chapterProgress.campaignId, j.campaignId), q.eq(t.chapterProgress.status, "in_progress"), q.ne(t.chapterProgress.chapterId, j.chapter))),
         db.insert(t.chapterProgress).values({ campaignId: j.campaignId, chapterId: j.chapter, status: "in_progress" }).onConflictDoUpdate({ target: [t.chapterProgress.campaignId, t.chapterProgress.chapterId], set: { status: "in_progress", stageId: null, updatedAt: now } }),
       ]);
       return;

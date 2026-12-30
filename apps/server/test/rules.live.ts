@@ -168,6 +168,25 @@ describe("the room", () => {
     await play(p1, p2, () => p1.view?.stage?.id === "power");
     p1.leave(); p2.leave();
   });
+  it("lets either player pause for both, and stays paused if somebody drops and returns", async () => {
+    const { p1, p2, duoId } = await duo(base);
+    await begin(p1, p2);
+    const line = p1.view!.cutscene!.index, advance = (p: Player) => p.request({ t: "STORY_ADVANCE", line });
+    p1.send({ t: "PAUSE", on: true });
+    await p2.waitFor("the pause", () => p2.paused);
+    expect(await advance(p1)).toMatchObject({ ok: false, code: "PAUSED" });
+    expect(await advance(p2)).toMatchObject({ ok: false, code: "PAUSED" });
+    p2.drop();
+    await p1.waitFor("the partner to leave", () => p1.log.some((m) => m.t === "PLAYER_LEFT"));
+    await p2.open(duoId, p2.resume);
+    expect(p2.paused).toBe(true);
+    p2.send({ t: "PAUSE", on: false });
+    await p1.waitFor("the game to go on", () => !p1.paused && !p2.paused);
+    await sleep(900);
+    expect(await advance(p1)).toMatchObject({ ok: true });
+    await p2.waitFor("the next line", () => p2.view?.cutscene?.index === line + 1);
+    p1.leave(); p2.leave();
+  });
   it("relays chat, quick phrases, pings and emotes to the partner only", async () => {
     const [x, y] = await Promise.all([duo(base), duo(base, "C", "D")]);
     x.p1.send({ t: "CHAT", text: "Can you hear me?" });

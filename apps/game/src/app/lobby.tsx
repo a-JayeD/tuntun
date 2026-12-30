@@ -45,6 +45,7 @@ export default function Lobby() {
             {resume ? null : <Btn small icon="swap" title="Swap roles" onPress={() => room.select({ swap: !lobby.swap })} testID="swap" />}
           </View>
           {resume ? <Note tone="good">{`Saved at “${resume.title}”, ${clock(resume.playMs)} in. You will carry on from there.`}</Note> : <View style={{ gap: 6 }}><Pick label="Difficulty" value={lobby.difficulty} onChange={(difficulty) => room.select({ difficulty })} options={[{ value: "casual", label: "Casual" }, { value: "adventure", label: "Adventure" }, { value: "challenge", label: "Challenge" }]} /><T size={14.5} color={C.mute}>{HOW[lobby.difficulty]}</T></View>}
+          {lobby.saved && !resume ? <Note tone="bad">{`Chapter ${lobby.saved.chapter} is saved at “${lobby.saved.title}”. Beginning this one puts that save aside for good.`}</Note> : null}
           {task.error ? <Note tone="bad">{task.error}</Note> : null}
         </ScrollView>
         <View style={{ padding: 14, gap: 9, borderTopWidth: 1, borderColor: C.line }}>

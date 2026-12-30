@@ -154,6 +154,8 @@ const solvers: Record<string, Solver> = {
   cave: (a, b, m) => {
     // The navigator keeps a finger on the map; a painting or the exit corrects it after a fall.
     m.block ??= {};
+    if (m.step && a.moves > m.moves) m.at += m.step * (a.moves - m.moves); // counted from what happened, not from what was asked for
+    m.moves = a.moves; m.step = 0;
     if (a.moves === 0) m.at = b.start;
     if (m.dunks !== undefined && a.dunks > m.dunks) m.at = a.home ? b.start : Number(Object.entries(b.paint).find(([, p]) => p === a.here)![0]);
     m.dunks = a.dunks;
@@ -183,7 +185,7 @@ const solvers: Record<string, Solver> = {
     const exit = a.exits.find((e: any) => e.dir === dir);
     if (!exit.open) { m.block[`${m.at}${dir}`] = true; return wait(100); }
     if (exit.gate && !exit.gateOpen) return act("B", "gate", { sym: exit.gate });
-    m.at += D[dir];
+    m.step = D[dir];
     return act("A", "move", { dir });
   },
 
@@ -317,20 +319,19 @@ const solvers: Record<string, Solver> = {
 
   clockwork: (a, b, m) => {
     if (a.phase === "hold") return !a.held ? act("A", "key", { on: true }) : !b.held ? act("B", "key", { on: true }) : wait();
-    if (!m.plan) {
-      const dials = [a.dials[0], a.dials[1], b.dials[2]], target = [b.target[0], b.target[1], a.target[2]], plates = [b.plates[0], b.plates[1], a.plates[2], a.plates[3]];
-      let best: number[] | null = null;
+    // Worked out afresh from the dials each time, so a pull that did not register is simply made again.
+    const dials = [a.dials[0], a.dials[1], b.dials[2]], target = [b.target[0], b.target[1], a.target[2]], plates = [b.plates[0], b.plates[1], a.plates[2], a.plates[3]], key = dials.join();
+    if (m.key !== key) {
+      let best: number[] | null = null; const size = (n: number[]) => n.reduce((s, x) => s + Math.abs(x), 0);
       for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) for (let k = -6; k <= 6; k++) for (let l = -6; l <= 6; l++) {
         const n = [i, j, k, l];
-        if (target.every((t, d) => (((dials[d] + n.reduce((s, c, p) => s + c * plates[p][d], 0) - t) % 12) + 12) % 12 === 0) && (!best || n.reduce((s, x) => s + Math.abs(x), 0) < best.reduce((s, x) => s + Math.abs(x), 0))) best = n;
+        if ((!best || size(n) < size(best)) && target.every((t, d) => (((dials[d] + n.reduce((s, c, p) => s + c * plates[p][d], 0) - t) % 12) + 12) % 12 === 0)) best = n;
       }
       if (!best) throw new Error("clockwork: unsolvable");
-      m.plan = best;
+      m.key = key; m.plan = best;
     }
     const l = m.plan.findIndex((x: number) => x !== 0);
-    const dir = Math.sign(m.plan[l]);
-    m.plan[l] -= dir;
-    return act(l < 2 ? "A" : "B", "pull", { lever: l, dir });
+    return act(l < 2 ? "A" : "B", "pull", { lever: l, dir: Math.sign(m.plan[l]) });
   },
 
   checkin: (a, b, _m, _va, _vb, cfg) => {
@@ -396,9 +397,11 @@ const solvers: Record<string, Solver> = {
       };
       const plan = walk(a.edge * cols, 8, new Map());
       if (!plan) throw new Error("heart: unsolvable");
-      m.plan = [...plan.entries()].flatMap(([i, n]) => Array(n).fill(i));
+      m.plan = [...plan.entries()].map(([i, n]) => [i, turn(bits[i], n)]);
     }
-    const tile = m.plan.shift();
+    const now = (i: number) => [...a.tiles, ...b.tiles].find((t: any) => t.id === i).bits, left = m.plan.find(([i, want]: [number, number]) => now(i) !== want);
+    if (!left) return wait(200);
+    const tile = left[0];
     return act(tile % cols < a.cols ? "A" : "B", "rotate", { tile });
   },
 };

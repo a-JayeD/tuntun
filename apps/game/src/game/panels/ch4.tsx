@@ -12,7 +12,7 @@ import { Both, Do, Head, type PanelProps, Say, Steps, Tile } from "./parts";
 export function EvidenceA({ v, prop, mate }: PanelProps) {
   const o = v.objects.find((x: any) => `ev-${x.id}` === prop?.id) ?? null;
   return <>
-    {o ? <><Head>{o.label}</Head>{o.seen ? o.details.map((d: string) => <Row key={d} gap={9} style={{ alignItems: "flex-start" }}><Icon name="eye" size={17} color={C.lamp} /><T style={{ flex: 1 }}>{d}</T></Row>) : <Say>Looking closer.</Say>}
+    {o ? <>{o.seen ? o.details.map((d: string) => <Row key={d} gap={9} style={{ alignItems: "flex-start" }}><Icon name="eye" size={17} color={C.lamp} /><T style={{ flex: 1 }}>{d}</T></Row>) : <Say>Looking closer.</Say>}
       <Do a={{ type: "photo", object: o.id }} kind="gold" title={o.photo ? "Photographed" : "Take a photograph"} disabled={!o.seen || o.photo} /></> : <Say>Walk up to something on the square and look at it.</Say>}
     <Say>{`Photographs land on ${mate}'s board without a word of explanation. Tell them what you saw.`}</Say>
     <Head>{`Photographs, ${v.objects.filter((x: any) => x.photo).length} of ${v.total}`}</Head>
@@ -37,7 +37,7 @@ const Seal = ({ v, mate, me }: { v: any; mate: string; me: "A" | "B" }) => <><Do
 /* ---- 2. Everyone is certain */
 export function WitnessA({ v, mate }: PanelProps) {
   return <>
-    {v.at ? <><Head>{v.at.name}</Head><T face="foundItalic" size={17.5}>{v.at.intro}</T>{v.at.questions.map((q: any) => <Do key={q.id} small a={{ type: "ask", witness: v.at.id, question: q.id }} title={q.q} kind={q.asked ? "quiet" : "line"} icon={q.asked ? "check" : "chat"} style={{ justifyContent: "flex-start" }} />)}</> : <Say>Walk up to somebody on the square to talk to them.</Say>}
+    {v.at ? <><T face="foundItalic" size={17.5}>{v.at.intro}</T>{v.at.questions.map((q: any) => <Do key={q.id} small a={{ type: "ask", witness: v.at.id, question: q.id }} title={q.q} kind={q.asked ? "quiet" : "line"} icon={q.asked ? "check" : "chat"} style={{ justifyContent: "flex-start" }} />)}</> : <Say>Walk up to somebody on the square to talk to them.</Say>}
     <Head>Your notebook</Head><Say>{`One statement at a time clashes with the town records in ${mate}'s drawers. Put the statement on the table while ${mate} puts down the record.`}</Say>
     {v.notes.length ? v.notes.map((n: any) => <Tile key={n.id} a={{ type: "present", id: n.id }} on={v.mine === n.id} disabled={n.used} label={`${n.who} says: ${n.says}`} style={{ alignItems: "flex-start", backgroundColor: v.mine === n.id ? "#ecc773" : C.paper, paddingHorizontal: 12 }}><T size={14} face="bold" color={C.inkSoft}>{n.used ? `${n.who}, explained` : n.who}</T><T face="hand" size={16} color={C.ink}>{n.says}</T></Tile>) : <T color={C.mute}>Empty so far. Ask some questions.</T>}
     <Found v={v} mate={mate} />

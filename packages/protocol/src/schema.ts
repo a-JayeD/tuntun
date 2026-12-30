@@ -43,7 +43,7 @@ export const settings = z.object({
   voice: z.object({ mode: z.enum(["open", "ptt"]), key: z.string().max(24), autoJoin: z.boolean(), echoCancellation: z.boolean(), noiseSuppression: z.boolean(), partnerVolume: z.number().min(0).max(2) }),
   graphics: z.object({ quality: z.enum(["auto", "low", "medium", "high"]), shake: z.boolean() }),
   controls: z.object({ stick: z.enum(["left", "right"]), stickSize: z.number().min(0.7).max(1.5), tapToWalk: z.boolean(), haptics: z.boolean() }),
-  access: z.object({ textScale: z.number().min(0.85).max(1.6), reduceMotion: z.boolean(), highContrast: z.boolean(), dyslexic: z.boolean(), subtitles: z.boolean(), textSpeed: z.number().min(0.5).max(3), colourLabels: z.boolean() }),
+  access: z.object({ textScale: z.number().min(0.85).max(1.6), reduceMotion: z.boolean(), highContrast: z.boolean(), dyslexic: z.boolean(), subtitles: z.boolean(), textSpeed: z.number().min(0.5).max(3) }),
 }) satisfies z.ZodType<Settings>;
 
 const email = z.email().max(200).transform((s) => s.toLowerCase());

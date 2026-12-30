@@ -6,6 +6,7 @@ import { IconBtn, Panel, Rise, Row, Title } from "../../ui/kit";
 import { useSpace } from "../../ui/theme";
 import { keepToastsClear } from "../../ui/toasts";
 import { closePanel, speaker, useHud } from "../live";
+import { cap } from "./parts";
 import * as One from "./ch1";
 import * as Two from "./ch2";
 import * as Three from "./ch3";
@@ -38,7 +39,7 @@ export function PanelHost() {
   return (
     <View pointerEvents="box-none" style={side ? { position: "absolute", right: 10, top: sp.short ? 56 : 68, bottom: 10, width: panelWidth(sp.w), justifyContent: "center" } : { position: "absolute", left: 0, right: 0, bottom: 0, height: sp.h * 0.56, justifyContent: "flex-end" }}>
       <Rise key={`${st.id}-${prop?.id ?? ""}`} from={side ? 10 : 40} style={{ maxHeight: "100%" }}><Panel pad={0} testID="puzzle" style={[{ maxHeight: "100%", overflow: "hidden" }, side ? null : { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }]}>
-        <Row style={{ justifyContent: "space-between", paddingLeft: 18, paddingRight: 8, paddingTop: 8 }}><Title size={21} style={{ flexShrink: 1 }}>{prop?.label ?? st.title}</Title>{pinned ? null : <IconBtn icon="close" label="Step back" size={42} bare onPress={closePanel} testID="close-panel" />}</Row>
+        <Row style={{ justifyContent: "space-between", paddingLeft: 18, paddingRight: 8, paddingTop: 8 }}><Title size={21} style={{ flexShrink: 1 }}>{cap(prop?.label ?? st.title)}</Title>{pinned ? null : <IconBtn icon="close" label="Step back" size={42} bare onPress={closePanel} testID="close-panel" />}</Row>
         <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 6, gap: 14 }} keyboardShouldPersistTaps="handled"><Body v={st.view} role={view.role} prop={prop} mate={mate} /></ScrollView>
       </Panel></Rise>
     </View>

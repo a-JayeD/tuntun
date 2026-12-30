@@ -38,7 +38,6 @@ export function SettingsBody({ start = "sound" }: { start?: Tab }) {
         <Pick label="Dialogue speed" value={s.access.textSpeed} onChange={(textSpeed) => set("access", { textSpeed })} options={[{ value: 0.6, label: "Slow" }, { value: 1, label: "Normal" }, { value: 1.6, label: "Fast" }, { value: 3, label: "At once" }]} />
         <Toggle label="Plainer letters" help="Swaps decorative typefaces for a clear one." value={s.access.dyslexic} onChange={(dyslexic) => set("access", { dyslexic })} />
         <Toggle label="High contrast" value={s.access.highContrast} onChange={(highContrast) => set("access", { highContrast })} />
-        <Toggle label="Name the colours" help="Adds words or shapes wherever a puzzle uses colour." value={s.access.colourLabels} onChange={(colourLabels) => set("access", { colourLabels })} />
         <Toggle label="Less movement" help="Stops camera drift, shaking and pulsing." value={s.access.reduceMotion} onChange={(reduceMotion) => set("access", { reduceMotion })} />
         <Toggle label="Captions for sounds" help="Describes important sounds in words." value={s.access.subtitles} onChange={(subtitles) => set("access", { subtitles })} />
       </> : null}

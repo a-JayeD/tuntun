@@ -8,9 +8,17 @@ import { C, type Face, useSkin, useSpace } from "./theme";
 const WEB = Platform.OS === "web";
 /* ---------------------------------------------------------------- Text */
 export interface TProps extends TextProps { face?: Face; size?: number; color?: string; center?: boolean; lh?: number; up?: boolean }
-export function T({ face = "body", size = 17, color = C.text, center, lh, up, style, ...p }: TProps) {
-  const s = useSkin(), z = size * s.scale;
-  return <Text {...p} style={[{ fontFamily: s.font(face), fontSize: z, lineHeight: z * (lh ?? (face === "display" ? 1.18 : 1.34)), color: color === C.mute ? s.mute : color }, center && st.center, up && { letterSpacing: z * 0.06 }, style]} />;
+/** The script marks spoken stress with *stars*. A star still waiting for its partner is a line that is still being typed out. */
+const STRESS = /\*([A-Za-z][^*]*)(?:\*|$)/g;
+export const plain = (s: string) => s.replace(STRESS, "$1");
+function stressed(s: string, fontFamily: string) {
+  const out: ReactNode[] = []; let at = 0;
+  for (const m of s.matchAll(STRESS)) { if (m.index > at) out.push(s.slice(at, m.index)); out.push(<Text key={m.index} style={{ fontFamily }}>{m[1]}</Text>); at = m.index + m[0].length; }
+  return at < s.length ? [...out, s.slice(at)] : out;
+}
+export function T({ face = "body", size = 17, color = C.text, center, lh, up, style, children, ...p }: TProps) {
+  const s = useSkin(), z = size * s.scale, loud = s.font(face === "found" ? "foundItalic" : face === "foundItalic" ? "found" : face === "body" || face === "medium" ? "bold" : face === "bold" ? "heavy" : face);
+  return <Text {...p} style={[{ fontFamily: s.font(face), fontSize: z, lineHeight: z * (lh ?? (face === "display" ? 1.18 : 1.34)), color: color === C.mute ? s.mute : color }, center && st.center, up && { letterSpacing: z * 0.06 }, style]}>{Array.isArray(children) ? children.map((c, i) => (typeof c === "string" && c.includes("*") ? <Text key={i}>{stressed(c, loud)}</Text> : c)) : typeof children === "string" && children.includes("*") ? stressed(children, loud) : children}</Text>;
 }
 export const Title = (p: TProps) => <T face="display" size={30} accessibilityRole="header" {...p} />;
 export const Label = (p: TProps) => <T face="bold" size={14} color={C.mute} {...p} />;

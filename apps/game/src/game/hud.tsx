@@ -11,13 +11,14 @@ import { useSession, useSettings } from "../state/session";
 import { ChatSheet } from "../ui/chat";
 import { Journal, Keepsakes } from "../ui/documents";
 import { Icon } from "../ui/icons";
-import { Btn, IconBtn, Note, Panel, Rise, Row, Sheet, T, Title } from "../ui/kit";
+import { Btn, IconBtn, Note, Panel, Rise, Row, Sheet, T, Title, plain } from "../ui/kit";
 import { Thread } from "../ui/thread";
 import { C, SEAT, useSkin, useSpace } from "../ui/theme";
 import { TalkButton, VoiceDock } from "../voice/dock";
 import { Stick } from "./Stick";
 import { gameNow, named, speaker, usable, operate, useHud } from "./live";
 import { PanelHost, StripHost, panelWidth } from "./panels";
+import { cap } from "./panels/parts";
 
 const set = useHud.setState;
 export function Hud({ onMenu }: { onMenu(): void }) {
@@ -64,7 +65,7 @@ const Objective = memo(function Objective() {
   useEffect(() => { setOpen(true); setBoth(false); if (!small) return; const t = setTimeout(() => setOpen(false), 9000); return () => clearTimeout(t); }, [st.id, small]);
   const mate = speaker(view.role === "A" ? "B" : "A").name;
   return (
-    <Pressable testID="objective" accessibilityRole="button" accessibilityLabel={`${st.title}. ${st.objective}`} accessibilityHint="Shows what your partner is trying to do" onPress={() => { sound.ui("tap"); if (!open) setOpen(true); else if (!both) setBoth(true); else { setBoth(false); if (small) setOpen(false); } }} style={{ flexShrink: 1, alignItems: "center" }}>
+    <Pressable testID="objective" accessibilityRole="button" accessibilityLabel={plain(`${st.title}. ${named(st.objective)}`)} accessibilityHint="Shows what your partner is trying to do" onPress={() => { sound.ui("tap"); if (!open) setOpen(true); else if (!both) setBoth(true); else { setBoth(false); if (small) setOpen(false); } }} style={{ flexShrink: 1, alignItems: "center" }}>
       <Panel pad={0} style={{ paddingVertical: 8, paddingHorizontal: 16, maxWidth: 520 }}>
         <T face="display" size={small ? 16 : 18.5} center numberOfLines={1}>{st.title}</T>
         {open ? <T size={small ? 14.5 : 16} center style={{ marginTop: 2 }}>{named(st.objective)}</T> : null}
@@ -79,7 +80,7 @@ const Objective = memo(function Objective() {
 const KEYLESS = TOUCH;
 function ActionButton() {
   const focus = useHud((h) => h.focus), busy = useHud((h) => h.busy), panel = useHud((h) => h.panel), view = useRoom((s) => s.view)!, s = useSkin(), on = usable(focus, view) && !(panel && focus?.id === panel.id && !focus.act);
-  const holding = focus?.act?.type === "hold" && (view.stage?.view as { holding?: string })?.holding === "me", label = holding ? "Let go of the door" : focus?.label ?? "";
+  const holding = focus?.act?.type === "hold" && (view.stage?.view as { holding?: string })?.holding === "me", label = holding ? "Let go of the door" : cap(focus?.label ?? "");
   const tap = Gesture.Tap().runOnJS(true).maxDuration(2000).onEnd((_e, ok) => { if (ok) operate(useHud.getState().focus); });
   if (!on || !focus) return null;
   const go = busy?.id === focus.id;
