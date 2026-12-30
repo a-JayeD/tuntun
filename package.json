@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node tools/dev.mjs",
     "dev:db": "node tools/neon-local.mjs",
@@ -21,5 +23,9 @@
     "audio:build": "python3 tools/audio/build.py",
     "build:web": "pnpm --filter @tuntun/game build:web",
     "deploy": "pnpm build:web && pnpm --filter @tuntun/server run deploy"
-  }
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
 }

@@ -23,7 +23,7 @@ const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort(
 /* ------------------------------------------------------------------ 1. Market Morning */
 interface Unit { quality: "fresh" | "tired" | "bad"; note: string; price: number; sold: boolean }
 interface Market { stalls: { id: string; ing: string; at: Spot; units: Unit[] }[]; list: Record<string, number>; purse: number; start: number; point: { stall: number; unit: number } | null; bought: { ing: string; quality: string; price: number }[]; rejects: number; done: boolean }
-const NOTES: Record<Unit["quality"], string[]> = {
+export const MARKET_NOTES: Record<Unit["quality"], string[]> = {
   fresh: ["Bright, firm, smells of morning.", "Cold and shining. The good one.", "Heavy for its size. Perfect."],
   tired: ["A little soft, but honest.", "Yesterday's best. Still fine.", "Slightly bruised. So am I."],
   bad: ["It moved. It should not move.", "There is a smell with its own opinions.", "Grey. This was never meant to be grey."],
@@ -39,7 +39,7 @@ export const market: Mechanic<Market> = {
       const base = ctx.int(3, 7);
       const n = list[st.ing] ?? 1;
       const kinds: Unit["quality"][] = ctx.shuffle([...Array(n).fill(ctx.rand() < 0.5 ? "fresh" : "tired"), "bad", "bad", "fresh"]);
-      const units = kinds.map((quality): Unit => ({ quality, note: ctx.pick(NOTES[quality]), sold: false, price: Math.max(1, base + (quality === "bad" ? ctx.int(-2, 1) : quality === "tired" ? ctx.int(-1, 1) : ctx.int(0, 3))) }));
+      const units = kinds.map((quality): Unit => ({ quality, note: ctx.pick(MARKET_NOTES[quality]), sold: false, price: Math.max(1, base + (quality === "bad" ? ctx.int(-2, 1) : quality === "tired" ? ctx.int(-1, 1) : ctx.int(0, 3))) }));
       cost += units.filter((u) => u.quality !== "bad").map((u) => u.price).sort((a, b) => a - b).slice(0, n).reduce((a, b) => a + b, 0);
       return { id: `stall${i}`, ing: st.ing, at: st.at, units };
     });
@@ -87,7 +87,11 @@ export const market: Mechanic<Market> = {
     s.done = Object.entries(s.list).every(([ing, n]) => s.bought.filter((b) => b.ing === ing && b.quality !== "bad").length >= n);
   },
   view: (s, role, ctx) => {
-    const at = s.stalls.findIndex((x) => near(ctx, role, x.at, role === "A" ? 2.8 : 3.4));
+    // Stalls are close together, so "in reach" can be true of two: always read the nearest one.
+    const me = ctx.pos[role];
+    const gap = (x: { at: Spot }) => Math.hypot(me.x - x.at[0], me.z - x.at[1]);
+    const nearest = s.stalls.reduce((best, x, i) => (gap(x) < gap(s.stalls[best]) ? i : best), 0);
+    const at = near(ctx, role, s.stalls[nearest].at, role === "A" ? 2.8 : 3.4) ? nearest : -1;
     const st = s.stalls[at];
     const p = s.point ? { stall: s.point.stall, unit: s.point.unit, ing: s.stalls[s.point.stall].ing } : null;
     return role === "A"
