@@ -15,7 +15,7 @@
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuoRoom", "AuthGuard"] }],
   "placement": { "mode": "smart" },
-  "vars": { "RTK_PRESET": "group_call_participant" }
+  "vars": { "RTK_PRESET": "tuntun_voice" }
   // Secrets (never in this file): DATABASE_URL, AUTH_SECRET, RTK_ACCOUNT_ID, RTK_APP_ID, RTK_API_TOKEN.
   // See docs/DEPLOYMENT.md. Optional: an R2 bucket bound as MEDIA serves /api/media/* once R2 is enabled.
 }

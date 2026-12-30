@@ -40,7 +40,7 @@ export class Seat {
     await this.page.waitForFunction(() => (globalThis as any).__draw <= 0 || !document.querySelector("canvas"), undefined, { timeout: 20_000 }).catch(() => {});
     await this.page.screenshot({ path });
   }
-  view() { return this.page.evaluate(() => { const g = globalThis as any; return g.__room ? { view: g.__room.getState().view, paused: g.__room.getState().paused, link: g.__room.getState().link, problem: g.__room.getState().problem, result: g.__room.getState().result, walking: g.__world?.walking ?? false, me: g.__world ? { ...g.__world.me } : null, panel: g.__hud?.getState().panel?.id ?? null } : null; }) as Promise<{ view: ClientView | null; paused: boolean; result: any; walking: boolean; me: any; panel: string | null } | null>; }
+  view() { return this.page.evaluate(() => { const g = globalThis as any; return g.__room ? { view: g.__room.getState().view, paused: g.__room.getState().paused, link: g.__room.getState().link, problem: g.__room.getState().problem, result: g.__room.getState().result, walking: g.__world?.walking ?? false, me: g.__world ? { ...g.__world.me } : null, panel: g.__hud?.getState().panel?.id ?? null } : null; }) as Promise<{ view: ClientView | null; paused: boolean; link: string; problem: unknown; result: any; walking: boolean; me: any; panel: string | null } | null>; }
   async walk(x: number, z: number, prop: string | null = null) {
     await this.page.evaluate(([a, b, p]) => (globalThis as any).__world?.walk(a, b, p), [x, z, prop] as const);
     for (let i = 0; i < 120; i++) { await sleep(60); if (!(await this.page.evaluate(() => (globalThis as any).__world?.walking ?? false))) break; }
@@ -162,12 +162,13 @@ export async function begin(p1: Seat, p2: Seat, chapter = 1) {
  * Two travellers whose saved journey is already at the start of a stage. The save is written to the test database the
  * way the room writes one, and the room rebuilds itself from it, exactly as it would after losing everything.
  */
-export async function pairAt(browser: Browser, base: string, databaseUrl: string, chapter: number, stage: string, size: Size = "desktop", quality = "low", names = ["Mira", "Ash"], on: { lobby?(p: Seat): Promise<void>; intro?(p: Seat): Promise<void> } = {}) {
+export async function pairAt(browser: Browser, base: string, databaseUrl: string, chapter: number, stage: string, size: Size = "desktop", quality = "low", names = ["Mira", "Ash"], on: { before?(p: Seat, i: number): Promise<void>; lobby?(p: Seat): Promise<void>; intro?(p: Seat): Promise<void> } = {}) {
   const [{ connect, schema: t, sqlTools: q }, { playChapter }] = await Promise.all([import("@tuntun/db"), import("../../packages/testkit/src/simulate")]);
   const beats = CHAPTERS.find((c) => c.number === chapter)!.beats, stages = beats.filter((b): b is StageBeat => b.type === "stage").map((b) => b.id);
   if (!stages.includes(stage)) throw new Error(`Chapter ${chapter} has ${stages.join(", ")}`);
   const state = playChapter(chapter, Math.floor(Math.random() * 1e9), "adventure", (s) => s.stage?.id === stage).s, headers = { "x-tuntun-client": "web" };
   const seats = await Promise.all(names.map((n) => Seat.open(browser, base, n, size, quality))) as [Seat, Seat], [p1, p2] = seats;
+  if (on.before) await Promise.all(seats.map((p, i) => on.before!(p, i)));
   const ids = await Promise.all(seats.map(async (p) => (await (await p.ctx.request.post("/api/auth/guest", { headers, data: { name: p.name } })).json()).me.id as string));
   const duo = await (await p1.ctx.request.post("/api/duos", { headers, data: {} })).json();
   await p2.ctx.request.post(`/api/invites/${duo.code}/accept`, { headers, data: {} });

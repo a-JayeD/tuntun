@@ -31,9 +31,14 @@ All three can be repeated safely. Nothing they do deletes a player's history.
 
 ## 2. Voice
 
-1. In the Cloudflare dashboard open **Realtime → RealtimeKit** and make an app called `Tuntun`. Copy its App ID.
-2. Check that the app has a preset called `group_call_participant`. To use another, change `RTK_PRESET` in `apps/server/wrangler.jsonc`. Give it audio only, and leave recording and transcription off.
-3. Make an API token (**My Profile → API Tokens**) with the RealtimeKit *Edit* permission, limited to this account and nothing else.
+1. Make an API token (**My Profile → API Tokens**) with the *Realtime* edit permission, limited to this account and nothing else.
+2. Let the script make the RealtimeKit app and its preset. It asks Cloudflare for an app called `tuntun` and a preset called `tuntun_voice` that allows a microphone and nothing else: no camera, no screen sharing, no chat, no recording. Running it again changes nothing.
+
+```bash
+CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... pnpm voice:setup
+```
+
+3. It prints the App ID, which is `RTK_APP_ID`. To use another preset, change `RTK_PRESET` in `apps/server/wrangler.jsonc`.
 
 The token stays in the Worker. A player's device only ever receives a participant token for its own duo's room, issued after the Worker has checked their session and that they belong to that duo.
 

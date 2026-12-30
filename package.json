@@ -11,7 +11,7 @@
     "dev:db": "node tools/neon-local.mjs",
     "dev:server": "pnpm --filter @tuntun/server dev",
     "dev:web": "pnpm --filter @tuntun/game web",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p tools",
     "lint": "eslint .",
     "test": "vitest run",
     "test:campaign": "vitest run --config vitest.server.config.ts",
@@ -25,7 +25,8 @@
     "deploy": "pnpm build:web && pnpm --filter @tuntun/server run deploy",
     "build:web:test": "TEST=1 pnpm build:web",
     "assets": "node tools/assets.mjs",
-    "icons": "node tools/icons.mjs"
+    "icons": "node tools/icons.mjs",
+    "voice:setup": "node tools/voice-setup.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
@@ -34,8 +35,10 @@
     "@tuntun/db": "workspace:*",
     "@tuntun/engine": "workspace:*",
     "@tuntun/testkit": "workspace:*",
+    "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright": "1.63.0",
     "tsx": "^4.23.18",
     "typescript-eslint": "^8.79.0",
     "vitest": "^5.1.2"

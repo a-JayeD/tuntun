@@ -6,6 +6,8 @@ import type { Env } from "./env";
 import { Fail } from "./http";
 
 /** Cloudflare RealtimeKit, over its REST API. The API token never leaves the Worker; players only ever get a token for their own duo's room. */
+/** Without this a token would work for a hundred days. Players who are still talking after this long simply fetch another. */
+const TOKEN_MS = 6 * 3_600_000;
 export const voiceConfigured = (env: Env) => !!(env.RTK_ACCOUNT_ID && env.RTK_APP_ID && env.RTK_API_TOKEN);
 
 async function call<T>(env: Env, path: string, method: string, json?: unknown): Promise<T> {
@@ -30,7 +32,8 @@ export async function voiceGrant(env: Env, db: Db, duoId: string, userId: string
     const [won] = await db.update(t.duoPairs).set({ voiceMeetingId: m.id }).where(q.and(q.eq(t.duoPairs.id, duoId), q.isNull(t.duoPairs.voiceMeetingId))).returning({ id: t.duoPairs.voiceMeetingId });
     meetingId = won?.id ?? (await db.select({ id: t.duoPairs.voiceMeetingId }).from(t.duoPairs).where(q.eq(t.duoPairs.id, duoId)))[0].id!;
   }
-  const p = await call<{ token: string }>(env, `/meetings/${meetingId}/participants`, "POST", { name: seat, preset_name: env.RTK_PRESET, custom_participant_id: (await hmac(env.AUTH_SECRET, `voice:${userId}`)).slice(0, 32) });
+  // Asking again gives the same participant a new token, so coming back never leaves a ghost in the room.
+  const p = await call<{ token: string }>(env, `/meetings/${meetingId}/participants`, "POST", { name: seat, preset_name: env.RTK_PRESET, custom_participant_id: (await hmac(env.AUTH_SECRET, `voice:${userId}`)).slice(0, 32), token: { expires_on: new Date(Date.now() + TOKEN_MS).toISOString() } });
   return { provider: "realtimekit", authToken: p.token, meetingId };
 }
 export async function closeVoice(env: Env, meetingId: string) {

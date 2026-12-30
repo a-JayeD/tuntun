@@ -1,3 +1,4 @@
+import { KEEPSAKES } from "@tuntun/content";
 import { schema as t, sqlTools as q, type Db } from "@tuntun/db";
 import type { GameState, Seat } from "@tuntun/engine";
 
@@ -57,7 +58,7 @@ export async function runJob(db: Db, j: Job): Promise<void> {
       await db.insert(t.gameEvents).values(j.rows.map((r) => ({ sessionId: j.id, n: r.n, userId: r.userId, type: r.type, payload: r.payload, createdAt: new Date(r.at) }))).onConflictDoNothing();
       return;
     case "complete": {
-      const s = j.state, at = new Date(j.at), ms = Math.max(1, Math.round(s.gt));
+      const s = j.state, at = new Date(j.at), ms = Math.max(1, Math.round(s.gt)), found = KEEPSAKES.filter((k) => s.keepsakes.includes(k.id));
       // Totals must only be added once: they hang off the session's one-time move from active to complete.
       const first = q.sql`(select status from game_sessions where id = ${j.id}::uuid) = 'active'`;
       await db.batch([
@@ -66,6 +67,8 @@ export async function runJob(db: Db, j: Job): Promise<void> {
         ...j.players.map((p) => db.update(t.sessionPlayers).set({ contributions: s.tally[p.seat].contributions, actions: s.tally[p.seat].actions, hintsUsed: s.tally[p.seat].hints }).where(q.and(q.eq(t.sessionPlayers.sessionId, j.id), q.eq(t.sessionPlayers.userId, p.userId)))),
         db.update(t.gameSessions).set({ status: "complete", endedAt: at, playMs: ms, mistakes: s.mistakes, updatedAt: now }).where(q.and(q.eq(t.gameSessions.id, j.id), q.eq(t.gameSessions.status, "active"))),
         db.update(t.campaigns).set({ journal: s.journal, updatedAt: now }).where(q.eq(t.campaigns.id, j.campaignId)),
+        // Each one was saved when it was found. This fills in any whose own save was lost along with the room; who found it is then unknown.
+        ...(found.length ? [db.insert(t.collectibles).values(found.map((k) => ({ campaignId: j.campaignId, keepsakeId: k.id, chapterId: k.chapter }))).onConflictDoNothing()] : []),
         ...(j.unlock ? [db.insert(t.chapterUnlocks).values({ campaignId: j.campaignId, chapterId: j.unlock }).onConflictDoNothing()] : []),
         ...(j.achievements.length ? [
           db.insert(t.duoAchievements).values(j.achievements.map((a) => ({ duoId: j.duoId, achievementId: a, sessionId: j.id }))).onConflictDoNothing(),

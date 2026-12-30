@@ -42,7 +42,7 @@ export function Hud({ onMenu }: { onMenu(): void }) {
         </Row>
       </Row>
       {narrow ? <View pointerEvents="box-none" style={{ position: "absolute", top: 64, left: 10, right: 10 }}><View pointerEvents="none" style={{ height: 58 }} />{below ? null : <Objective />}</View> : null}
-      {side ? <View pointerEvents="box-none" style={{ position: "absolute", top: 10, left: small ? 126 : 258, right: panelWidth(sp.w) + 20, alignItems: "center" }}><Objective /></View> : null}
+      {side && !small ? <View pointerEvents="box-none" style={{ position: "absolute", top: 10, left: 258, right: panelWidth(sp.w) + 20, alignItems: "center" }}><Objective /></View> : null}
       {side || below ? null : <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: TOUCH ? (narrow ? 146 : small ? 14 : 82) : small ? 74 : 82, alignItems: "center" }}><Caption /><StripHost /></View>}
 
       {small ? null : <View style={{ position: "absolute", left: 14, bottom: TOUCH && !right ? 170 : 14 }}><VoiceDock /></View>}

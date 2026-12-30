@@ -117,4 +117,4 @@ export const voice = {
   connected: () => !!meeting,
 };
 useSession.subscribe((s, p) => { if (s.settings.voice !== p.settings.voice || s.settings.audio !== p.settings.audio) { applyVolume(); if (s.settings.voice.mode !== p.settings.voice.mode) void applyMic(); } });
-void useRoom;
+if (process.env.EXPO_PUBLIC_TEST === "1") Object.assign(globalThis, { __voice: useVoice, __room: useRoom, __settings: (g: "voice", p: object) => useSession.getState().set(g, p) });
