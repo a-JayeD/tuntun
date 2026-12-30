@@ -77,6 +77,8 @@ export class World {
   mode: "play" | "scene" | "title" = "title";
   /** Set while a puzzle panel covers part of the screen, so the camera can make room. */
   shift = 0;
+  /** Title scene only: 1 is far out at sea, 0 is home. */
+  far = 0;
   private aspect = 16 / 9;
 
   constructor(readonly gl: THREE.WebGLRenderer, readonly q: Quality) {
@@ -378,7 +380,7 @@ export class World {
       cam.position.copy(s.eye).addScaledVector(s.drift, k); cam.fov = s.fov * (tall ? 1.15 : 1); cam.lookAt(V.copy(s.at)); this.snap = true;
     } else {
       const m = l.b.marks["eye-title"], at = l.b.marks["at-title"], w = this.prefs.reduceMotion ? 0 : this.live.t;
-      if (m && at) { cam.position.set(m[0] + Math.sin(w * 0.09) * 0.7, m[2] + Math.sin(w * 0.13) * 0.15, m[1]); cam.lookAt(at[0], at[2], at[1]); } else { cam.position.set(Math.sin(w * 0.06) * 3, 4, l.d * 0.85); cam.lookAt(0, 1.2, 0); }
+      if (m && at) { cam.position.set(m[0] + Math.sin(w * 0.09) * 0.7, m[2] + Math.sin(w * 0.13) * 0.15, m[1]); cam.lookAt(at[0], at[2], at[1]); if (this.far > 0.001) { cam.position.x += this.far * 9; cam.position.z += this.far * 17; cam.position.y -= this.far * 1.1; cam.lookAt(at[0] * (1 - this.far), at[2] - this.far * 1.5, at[1]); } } else { cam.position.set(Math.sin(w * 0.06) * 3, 4, l.d * 0.85); cam.lookAt(0, 1.2, 0); }
       cam.fov = tall ? 58 : 40; this.snap = true;
     }
     if (this.shift) { V.set(1, 0, 0).applyQuaternion(cam.quaternion); cam.position.addScaledVector(V, this.shift); }

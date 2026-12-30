@@ -8,16 +8,20 @@ import { type Anim, type Face, Person } from "../src/world/actors/person";
 import { Kit } from "../src/world/kit";
 import { type Quality, uniforms } from "../src/world/materials";
 import { World } from "../src/world/world";
+import { Atlas } from "../src/world/atlas";
+import { Studio } from "../src/world/studio";
 import { decide } from "@tuntun/testkit";
 
-/** ?cast=people|tuntun|npc — line-ups.  ?ch=1&stage=flood&role=A — a real stage.  ?ch=1&cut=c1-wave&line=3 — a cutscene line.  ?title=title */
+/** ?atlas=3 ?studio=2 — menus.  ?cast=people|tuntun|npc — line-ups.  ?ch=1&stage=flood&role=A — a real stage.  ?ch=1&cut=c1-wave&line=3 — a cutscene line.  ?title=title */
 const q = new URLSearchParams(location.search), w = window as unknown as Record<string, unknown>;
 const canvas = document.getElementById("c") as HTMLCanvasElement, quality = (q.get("q") ?? "high") as Quality;
 const r = new THREE.WebGLRenderer({ canvas, antialias: true });
 r.setPixelRatio(1); r.setSize(innerWidth, innerHeight, false);
 const looks = { p1: { name: "Ada", look: { ...DEFAULT_LOOK, hair: 2, hairColour: 3, outfit: "traveller", accent: 1, extra: 2, skin: 2 } }, p2: { name: "Bo", look: { ...DEFAULT_LOOK, hair: 1, hairColour: 0, outfit: OUTFITS[1].id, accent: 0, extra: 1, skin: 6, height: 2 } } };
 let step: (dt: number) => void;
-if (q.has("cast")) step = lineup(q.get("cast")!);
+if (q.has("atlas")) { const a = new Atlas(r, quality); a.resize(innerWidth, innerHeight); const n = Number(q.get("atlas") || 1); a.set(Array.from({ length: 18 }, (_, i) => ({ number: i + 1, status: i > 4 ? "upcoming" : i + 1 < n ? "complete" : i + 1 === n ? "unlocked" : "locked", stage: null, completions: 0, bestMs: null, mistakes: null }) as never)); a.pick(n); step = (dt) => { a.update(dt); a.render(); }; }
+else if (q.has("studio")) { const s = new Studio(r, quality); s.resize(innerWidth, innerHeight); s.set(q.get("studio") === "2" ? [{ look: looks.p1.look }, { look: looks.p2.look }] : [{ look: looks.p1.look }]); s.close = Number(q.get("close") ?? 0); step = (dt) => { s.update(dt); s.render(); }; }
+else if (q.has("cast")) step = lineup(q.get("cast")!);
 else {
   const world = new World(r, quality); w.world = world; world.resize(innerWidth, innerHeight); world.setPlayers(looks);
   const engine = createEngine({ chapters: CHAPTERS, mechanics: MECHANICS });
