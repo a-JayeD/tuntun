@@ -377,7 +377,7 @@ export class World {
     const cam = this.camera, l = this.cur; if (!l) return;
     const c = l.env.cam ?? {}, tall = this.aspect < 1;
     if (this.mode === "play") {
-      const dist = (c.dist ?? 8.6) * this.zoom * (tall ? 1.22 : 1), pitch = (c.pitch ?? 0.52) + this.tilt;
+      const dist = (c.dist ?? 8.6) * this.zoom * (tall ? 1.22 : 1), pitch = (c.pitch ?? 0.52) + this.tilt + (tall ? 0.14 : 0);
       // Keep the room in frame: look a little ahead of the player towards its middle.
       V.set(this.me.x * 0.86, c.y ?? 1.05, this.me.z * 0.8 - 0.35);
       if (this.snap) this.look.copy(V); else { this.look.x = damp(this.look.x, V.x, 5, dt); this.look.y = damp(this.look.y, V.y, 5, dt); this.look.z = damp(this.look.z, V.z, 5, dt); }

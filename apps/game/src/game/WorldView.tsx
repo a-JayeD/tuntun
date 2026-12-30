@@ -6,7 +6,7 @@ import type { SharedValue } from "react-native-reanimated";
 import type { WebGLRenderer } from "three";
 import { sound } from "../audio/sound";
 import { buzz } from "../lib/haptics";
-import { room, roomBus, useRoom } from "../state/room";
+import { partnerOf, room, roomBus, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
 import { useSpace } from "../ui/theme";
 import { toast } from "../ui/toasts";
@@ -17,6 +17,7 @@ import { QUICK_PHRASES } from "@tuntun/content";
 import { CAPTIONS, QUIET_REFUSALS, REFUSED, caption, closePanel, letGo, live, say, operate, useHud } from "./live";
 
 const make = (gl: WebGLRenderer, q: Quality) => new World(gl, q);
+const mateName = () => { const r = useRoom.getState(); return partnerOf(r.lobby, r.seat)?.name ?? "Your partner"; };
 /** The world, its input, and everything the server says happened in it. `spots` carries bubble positions to the UI thread. */
 export function WorldView({ spots, onFail }: { spots: SharedValue<number[]>; onFail(): void }) {
   const { graphics, controls, access } = useSettings(), sp = useSpace(), box = useRef({ w: 1, h: 1 }), panel = useHud((h) => !!h.panel);
@@ -51,7 +52,7 @@ export function WorldView({ spots, onFail }: { spots: SharedValue<number[]>; onF
       roomBus.on("chat", (m) => { const v = useRoom.getState().view; if (!v) return; if (m.seat !== v.seat) sound.play("chat"); say(m.seat === v.seat ? v.role : v.role === "A" ? "B" : "A", m.text.length > 120 ? `${m.text.slice(0, 118)}…` : m.text); }),
       roomBus.on("refused", (r) => { if (QUIET_REFUSALS.has(r.code)) return; sound.play("no", { vol: 0.6 }); toast(r.message || REFUSED[r.code] || "That did not work.", "bad"); }),
       roomBus.on("checkpoint", () => { sound.play("solve"); buzz("good"); closePanel(); }),
-      roomBus.on("contribution", (c) => { const v = useRoom.getState().view; if (v) toast(c.role === v.role ? "Your part of the checkpoint is done." : "Your partner's part of the checkpoint is done.", "good"); }),
+      roomBus.on("contribution", (c) => { const v = useRoom.getState().view; if (v) toast(c.role === v.role ? "You have made your mark on this checkpoint." : `${mateName()} has made their mark on this checkpoint.`, "good"); }),
     ];
     return () => off.forEach((f) => f());
   }, []);

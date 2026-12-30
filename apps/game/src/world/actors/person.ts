@@ -120,7 +120,7 @@ export class Person {
       if (n.hat === "sou") { k.dome(0.245, "#d79a2b", { ...S, y: 0.3, sy: 0.8, n: 16 }); k.cyl(0.34, 0.24, 0.05, "#d79a2b", { ...S, y: 0.27, n: 18, rx: -0.12 }); }
       if (n.hat === "chef") { k.cyl(0.19, 0.2, 0.14, "#f4efe4", { ...S, y: 0.39, n: 14 }); k.ball(0.22, "#f4efe4", { ...S, y: 0.57, sy: 0.55, n: 14 }); }
       if (n.hat === "captain") { k.cyl(0.22, 0.27, 0.12, "#23334a", { ...S, y: 0.36, n: 16 }); k.cyl(0.225, 0.225, 0.03, "#e1b95c", { ...S, y: 0.36, n: 16 }); k.ball(0.14, "#12161d", { ...S, y: 0.36, z: 0.19, sy: 0.12, n: 12 }); }
-      if (n.hat === "kerchief") { k.dome(0.24, accent, { ...S, y: 0.25, sy: 0.98, n: 16 }); k.ball(0.05, accent, { ...S, y: 0.2, z: -0.235, n: 8 }); }
+      if (n.hat === "kerchief") { k.dome(0.254, accent, { ...S, y: 0.245, sy: 0.98, n: 16 }); k.ball(0.05, accent, { ...S, y: 0.2, z: -0.235, n: 8 }); }
       if (l.extra === 5) for (let i = 0; i < 5; i++) k.ball(0.028, accent, { ...S, x: 0.165 + Math.cos(i * 1.257) * 0.035, y: 0.375 + Math.sin(i * 1.257) * 0.035, z: 0.11, sz: 0.5, n: 6 });
       if (l.extra === 5) k.ball(0.02, "#f6df93", { ...S, x: 0.165, y: 0.375, z: 0.125, n: 6 });
       if (l.extra === 1) for (const s of [-1, 1]) { k.ring(0.052, 0.0075, "#c9a14a", { ...S, x: s * 0.082, y: 0.265, z: 0.232, n: 18, ry: s * 0.18 }); k.bar([s * 0.13, 0.27, 0.218], [s * 0.215, 0.27, 0.03], 0.006, "#c9a14a", S); }
@@ -129,7 +129,8 @@ export class Person {
     const eye = n.ghost ? "#2b6a6c" : "#231a18", ex = [1, 0.92, 1.06, 0.94][l.face] ?? 1;
     on("eyes", () => { for (const s of [-1, 1]) { k.ball(0.03, eye, { ...S, x: s * 0.082, sy: 1.32 * ex, sz: 0.55, ry: s * 0.3, n: 10 }); k.ball(0.0095, "#fffaf0", { l: "glow", x: s * 0.082 + 0.009, y: 0.015, z: 0.018, n: 6 }); } });
     on("brows", () => { for (const s of [-1, 1]) k.bar([s * 0.052, 0, 0.004], [s * 0.118, [-0.002, 0.006, -0.008, -0.004][l.face] ?? 0, -0.02], 0.0085, mix(hair, "#1b1412", 0.35), S); });
-    on("mouth", () => k.ball(0.028, "#7b3230", { ...S, sy: 0.34, sz: 0.3, n: 8 }));
+    // Corners that turn up: scaled wide they beam, turned over they droop.
+    on("mouth", () => { k.ball(0.022, "#7b3230", { ...S, y: -0.004, sy: 0.32, sz: 0.3, n: 8 }); for (const s of [-1, 1]) k.bar([s * 0.014, -0.004, 0], [s * 0.036, 0.0105, -0.006], 0.0058, "#7b3230", S); });
 
     this.skeleton = new THREE.Skeleton(list, list.map((_, i) => new THREE.Matrix4().makeTranslation(-world[BONES[i]].x, -world[BONES[i]].y, -world[BONES[i]].z)));
     this.object.add(this.bones.root);
@@ -210,7 +211,7 @@ export class Person {
     this.bones.eyes.scale.y += (lid - this.bones.eyes.scale.y) * Math.min(1, dt * 30);
     const brow = { calm: 0, happy: 0.012, worried: 0.012, surprised: 0.034, shy: 0.006, sad: 0.004, cross: -0.018 }[f];
     this.bones.brows.position.y += (this.rest.brows.y + brow - this.bones.brows.position.y) * Math.min(1, dt * 14);
-    const open = this.talking > 0 ? 1 + Math.abs(Math.sin(t * 9.7) + Math.sin(t * 6.3)) * 1.35 : f === "surprised" ? 2.6 : 1;
+    const open = this.talking > 0 ? 1 + Math.abs(Math.sin(t * 9.7) + Math.sin(t * 6.3)) * 1.35 : f === "surprised" ? 2.6 : f === "worried" || f === "sad" ? -0.9 : f === "cross" ? -0.35 : f === "happy" ? 1.35 : 1;
     const wide = f === "happy" ? 1.45 : f === "surprised" ? 0.7 : f === "worried" || f === "sad" ? 0.85 : 1;
     this.bones.mouth.scale.set(wide, this.bones.mouth.scale.y + (open - this.bones.mouth.scale.y) * Math.min(1, dt * 24), 1);
     if (f === "worried" || f === "sad" || f === "shy") P.head.x += 0.1;

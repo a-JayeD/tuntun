@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSession } from "../state/session";
 import { Backdrop } from "../ui/backdrop";
 import { Btn, Field, IconBtn, Note, Panel, Pick, T, Title, useTask } from "../ui/kit";
-import { C } from "../ui/theme";
+import { C, useSpace } from "../ui/theme";
 
 type Mode = "guest" | "register" | "login";
 export default function Enter() {
-  const q = useLocalSearchParams<{ mode?: Mode; code?: string }>(), go = useRouter(), i = useSafeAreaInsets(), { me, claim, guest, login, register } = useSession(), claiming = !!me?.guest;
+  const q = useLocalSearchParams<{ mode?: Mode; code?: string }>(), go = useRouter(), i = useSafeAreaInsets(), { short } = useSpace(), { me, claim, guest, login, register } = useSession(), claiming = !!me?.guest;
   const [mode, setMode] = useState<Mode>(claiming ? "register" : q.mode ?? "guest"), [name, setName] = useState(""), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [bad, setBad] = useState<Record<string, string>>({}), task = useTask();
   const submit = () => {
     const b: Record<string, string> = {};
@@ -27,8 +27,8 @@ export default function Enter() {
     <View style={{ flex: 1 }}>
       <Backdrop shade={0.45} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 18, paddingTop: 70 + i.top, paddingBottom: 24 + i.bottom }} keyboardShouldPersistTaps="handled">
-          <Panel style={{ width: "100%", maxWidth: 440, gap: 16 }} pad={22}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 18, paddingTop: (short ? 16 : 70) + i.top, paddingBottom: 24 + i.bottom }} keyboardShouldPersistTaps="handled">
+          <Panel style={{ width: "100%", maxWidth: 440, gap: short ? 11 : 16 }} pad={short ? 16 : 22}>
             <Title size={27}>{claiming ? "Keep your progress" : mode === "login" ? "Welcome back" : "Who is travelling?"}</Title>
             {claiming ? <T color={C.mute}>Add an email and password, and this traveller will be waiting on any device you sign in on.</T> : <Pick<Mode> label="" value={mode} onChange={(m) => { setMode(m); setBad({}); task.setError(null); }} small options={[{ value: "guest", label: "Just play" }, { value: "register", label: "New account" }, { value: "login", label: "Sign in" }]} />}
             {!claiming && mode !== "login" ? <Field label="Your name" value={name} onChangeText={setName} maxLength={20} autoFocus error={bad.name} placeholder="What should they call you?" autoComplete="nickname" testID="name" onSubmitEditing={mode === "guest" ? submit : undefined} /> : null}

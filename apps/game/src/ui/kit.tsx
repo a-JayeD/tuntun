@@ -97,14 +97,14 @@ export function Toggle({ label, value, onChange, help }: { label: string; value:
   );
 }
 export function Pick<V extends string | number>({ label, options, value, onChange, small }: { label?: string; options: { value: V; label: string; icon?: string; disabled?: boolean }[]; value: V; onChange(v: V): void; small?: boolean }) {
-  const s = useSkin();
+  const s = useSkin(), tight = useSpace().w < 430 && options.length > 4;
   return (
     <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {label ? <T size={16}>{label}</T> : null}
       <View style={[st.seg, { borderColor: s.line }]}>
         {options.map((o) => { const on = o.value === value; return (
-          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: on, disabled: o.disabled }} disabled={o.disabled} onPress={() => { sound.ui("tap"); onChange(o.value); }} style={({ hovered, focused }: any) => [st.segItem, { minHeight: small ? 36 : 44, backgroundColor: on ? C.brass : hovered ? "rgba(214,226,232,0.08)" : "transparent" }, o.disabled && { opacity: 0.35 }, focused && WEB && st.focus]}>
-            {o.icon ? <Icon name={o.icon} size={17} color={on ? "#231705" : C.text} /> : null}<T face="bold" size={small ? 14 : 15.5} color={on ? "#231705" : C.text} numberOfLines={1}>{o.label}</T>
+          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: on, disabled: o.disabled }} disabled={o.disabled} onPress={() => { sound.ui("tap"); onChange(o.value); }} style={({ hovered, focused }: any) => [st.segItem, { minHeight: small ? 36 : 44, backgroundColor: on ? C.brass : hovered ? "rgba(214,226,232,0.08)" : "transparent" }, o.disabled && { opacity: 0.35 }, tight && { paddingHorizontal: 1 }, focused && WEB && st.focus]}>
+            {o.icon ? <Icon name={o.icon} size={17} color={on ? "#231705" : C.text} /> : null}<T face="bold" size={tight ? 13 : small ? 14 : 15.5} color={on ? "#231705" : C.text} numberOfLines={1}>{o.label}</T>
           </Pressable>); })}
       </View>
     </View>

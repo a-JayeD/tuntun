@@ -12,7 +12,7 @@ import { choiceText } from "../ui/documents";
 import { Icon } from "../ui/icons";
 import { Btn, Panel, Rise, Row, T, Title } from "../ui/kit";
 import { StudioView } from "../ui/studio";
-import { clock } from "../ui/together";
+import { clock, unquoted } from "../ui/together";
 import { C, useSpace } from "../ui/theme";
 import { VoiceDock } from "../voice/dock";
 import type { Studio } from "../world/studio";
@@ -33,7 +33,7 @@ export function Complete() {
           <Rise><T face="foundItalic" size={19} color={C.lamp}>{`You finished chapter ${r.chapter}, together`}</T><Title size={30}>{c.title}</Title></Rise>
           <Row gap={18} wrap><Fact icon="clock" text={clock(r.ms)} /><Fact icon="star" text={r.mistakes === 0 ? "Not one mistake" : r.mistakes === 1 ? "One mistake" : `${r.mistakes} mistakes`} /><Fact icon="hint" text={r.hints === 0 ? "No hints" : r.hints === 1 ? "One hint" : `${r.hints} hints`} /></Row>
           <Balance p1={r.contributions.p1} p2={r.contributions.p2} names={names} />
-          {chosen.map((x) => <T key={x.prompt} face="foundItalic" size={18}>{`Together you chose: “${x.label}”`}</T>)}
+          {chosen.map((x) => <T key={x.prompt} face="foundItalic" size={18}>{`Together you chose: “${unquoted(x.label)}”`}</T>)}
           {kept.map((k) => <Row key={k.id} gap={11} style={{ alignItems: "flex-start" }}><Icon name="star" color={C.lamp} size={20} /><View style={{ flex: 1 }}><T face="bold">{k.name}</T><T size={16} color={C.mute}>{k.text}</T></View></Row>)}
           {ACHIEVEMENTS.filter((a) => r.achievements.includes(a.id)).map((a) => <Row key={a.id} gap={11} style={{ alignItems: "flex-start" }}><Icon name="cheer" color={C.leaf} size={20} /><View style={{ flex: 1 }}><T face="bold">{a.name}</T><T size={16} color={C.mute}>{a.text}</T></View></Row>)}
           {r.outfits.length ? <T>{`New clothes to try on: ${r.outfits.join(", ")}.`}</T> : null}

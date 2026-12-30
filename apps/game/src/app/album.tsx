@@ -8,7 +8,7 @@ import { Balance } from "../ui/balance";
 import { Journal, Keepsakes, choiceText } from "../ui/documents";
 import { Btn, Note, Page, Paper, Pick, Row, T, Title, useTask } from "../ui/kit";
 import { Portrait } from "../ui/portrait";
-import { clock } from "../ui/together";
+import { clock, unquoted } from "../ui/together";
 import { C, SEAT } from "../ui/theme";
 
 type Tab = "memories" | "keepsakes" | "journal";
@@ -27,7 +27,7 @@ export default function Album() {
           <Row gap={14} style={{ alignItems: "flex-start" }} wrap>
             <View style={{ width: 128, height: 104, borderRadius: 3, backgroundColor: "#1c3c4b", alignItems: "flex-end", justifyContent: "center", flexDirection: "row", gap: -6, paddingBottom: 6, overflow: "hidden" }}>{(["p1", "p2"] as const).map((k) => looks[k] ? <Portrait key={k} look={looks[k]!} size={62} ring={SEAT[k]} /> : null)}</View>
             <View style={{ flex: 1, minWidth: 210, gap: 4 }}><T face="found" size={24} color={C.ink}>{c.title}</T><T face="hand" size={16} color={C.inkSoft}>{`${new Date(m.completedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}, ${c.station.name}`}</T><T size={16} color={C.ink}>{`${clock(m.ms)}, ${m.mistakes === 0 ? "not one mistake" : m.mistakes === 1 ? "one mistake" : `${m.mistakes} mistakes`}${times > 1 ? `. Played ${times} times` : ""}.`}</T>
-              {choices.filter((x) => x.chapter === c.number).map((x) => <T key={x.k} face="foundItalic" size={16.5} color={C.ink}>{`Together you chose: “${x.label}”`}</T>)}</View>
+              {choices.filter((x) => x.chapter === c.number).map((x) => <T key={x.k} face="foundItalic" size={16.5} color={C.ink}>{`Together you chose: “${unquoted(x.label)}”`}</T>)}</View>
           </Row>
         </Paper>)) : <View style={{ gap: 12, alignItems: "flex-start" }}><Title size={22}>The first page is empty</Title><T color={C.mute}>Finish a chapter together and it will be kept here, with what you chose and how long it took.</T><Btn title="Go to the map" onPress={() => go.replace("/map")} /></View> : null}
       {tab === "memories" && campaign && campaign.memories.length ? <View style={{ gap: 10 }}><Title size={20}>How you shared the work</Title><Balance p1={campaign.totals.contributions.p1} p2={campaign.totals.contributions.p2} names={names} /></View> : null}

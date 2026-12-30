@@ -30,7 +30,8 @@ export default function MapScreen() {
   const next = useMemo(() => cards.find((c) => c.status === "in-progress") ?? cards.find((c) => c.status === "unlocked") ?? cards.filter((c) => c.status === "complete").at(-1) ?? cards[0], [cards]);
   const [picked, setPicked] = useState<number | null>(null), n = picked ?? next.number, card = cards[n - 1], entry = CHAPTER_REGISTRY[n - 1], [sheet, setSheet] = useState(true);
   useEffect(() => { void task.run(load); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const inset = sp.wide ? { x: 0.38, y: 0 } : { x: 0, y: sheet ? 0.42 : 0.06 };
+  const beside = sp.wide || (sp.short && sp.w > 640);
+  const inset = beside ? { x: 0.38, y: 0 } : { x: 0, y: sheet ? 0.42 : 0.06 };
   const sync = () => { const a = atlas.current; if (!a) return; a.still = access.reduceMotion; a.set(cards); a.inset = inset; if (a.picked !== n) a.pick(n); };
   useEffect(sync);
   const ready = useCallback((a: Atlas) => { atlas.current = a; a.picked = 0; sync(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -46,7 +47,7 @@ export default function MapScreen() {
         onResponderMove={(e) => { const t = e.nativeEvent.touches; if (t.length > 1) { const d = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY); if (g.current.pinch) atlas.current?.dolly(g.current.pinch / d); g.current.pinch = d; g.current.moved = 99; return; } const x = e.nativeEvent.pageX, y = e.nativeEvent.pageY, dx = x - g.current.x, dy = y - g.current.y; g.current.moved += Math.abs(dx) + Math.abs(dy); if (g.current.moved > 6) atlas.current?.drag(dx / size.current.w, dy / size.current.h); g.current.x = x; g.current.y = y; }}
         onResponderRelease={(e) => { if (g.current.moved > 6) return; const k = atlas.current?.hit((e.nativeEvent.locationX / size.current.w) * 2 - 1, -(e.nativeEvent.locationY / size.current.h) * 2 + 1); if (k) choose(k); }}
         {...(TOUCH ? {} : { onWheel: (e: any) => atlas.current?.dolly(e.deltaY > 0 ? 1.07 : 0.935) } as object)} />
-      {CHAPTER_REGISTRY.map((x, k) => <Pin key={x.number} i={k} pos={pos} on={x.number === n} name={x.number === n || sp.w > 700 ? x.station.name : ""} card={cards[k]} />)}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>{CHAPTER_REGISTRY.map((x, k) => <Pin key={x.number} i={k} pos={pos} on={x.number === n} name={x.number === n || sp.w > 700 ? x.station.name : ""} card={cards[k]} />)}</View>
 
       <Row style={{ position: "absolute", top: 10 + i.top, left: 12 + i.left, right: 12 + i.right, justifyContent: "space-between", alignItems: "flex-start" }}>
         <Panel pad={8} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingRight: 12, borderRadius: 40 }}>
@@ -59,9 +60,9 @@ export default function MapScreen() {
       {duo?.partner ? <View style={{ position: "absolute", left: 12 + i.left, top: 80 + i.top }}><VoiceDock compact={!sp.wide} /></View> : null}
       {link === "reconnecting" || link === "replaced" || link === "failed" ? <Rise style={{ position: "absolute", top: 80 + i.top, alignSelf: "center", maxWidth: 420 }}><Note tone={link === "reconnecting" ? "info" : "bad"}>{link === "reconnecting" ? "Finding your way back to your journey." : problem}</Note>{link !== "reconnecting" && active ? <Btn small title="Reconnect here" style={{ marginTop: 8 }} onPress={() => room.join(active)} /> : null}</Rise> : null}
 
-      <View pointerEvents="box-none" style={sp.wide ? { position: "absolute", right: 16 + i.right, top: 72 + i.top, bottom: 16 + i.bottom, width: 400, justifyContent: "center" } : { position: "absolute", left: 10, right: 10, bottom: 10 + i.bottom, maxHeight: sp.h * 0.56 }}>
+      <View pointerEvents="box-none" style={beside ? { position: "absolute", right: 16 + i.right, top: (sp.short ? 62 : 72) + i.top, bottom: (sp.short ? 10 : 16) + i.bottom, width: Math.min(400, sp.w * 0.48), justifyContent: "center" } : { position: "absolute", left: 10, right: 10, bottom: 10 + i.bottom, maxHeight: sp.h * 0.56 }}>
         {!sheet ? <Btn title={`${n}. ${entry.title}`} icon="up" onPress={() => setSheet(true)} /> : (
-          <Rise key={alone ? "alone" : n}><Panel pad={0} style={{ maxHeight: sp.wide ? sp.h - 100 : sp.h * 0.56, overflow: "hidden" }} testID="chapter-sheet">
+          <Rise key={alone ? "alone" : n}><Panel pad={0} style={{ maxHeight: beside ? sp.h - (sp.short ? 74 : 100) - i.top - i.bottom : sp.h * 0.56, overflow: "hidden" }} testID="chapter-sheet">
             <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
               {alone ? <>
                 <Title size={25}>Who's on the other end?</Title>

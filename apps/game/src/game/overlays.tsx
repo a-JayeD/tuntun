@@ -18,18 +18,23 @@ import { act, named, speaker, useHud } from "./live";
 export function Intro({ onDone }: { onDone(): void }) {
   const view = useRoom((s) => s.view)!, c = CHAPTERS.find((x) => x.number === view.chapter)!, entry = CHAPTER_REGISTRY[view.chapter - 1], sp = useSpace(), role = c.roles[view.role], mate = view.role === "A" ? "B" : "A", again = view.beat > 0;
   useEffect(() => { sound.play("chapter"); }, []);
+  const go = <Rise delay={1000}><Btn kind="gold" title={again ? "Carry on" : "Begin"} onPress={onDone} testID="intro-go" /></Rise>;
   return (
     <View testID="intro" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(5,11,17,0.9)" }]}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 22, gap: sp.short ? 12 : 20 }}>
-        <Rise from={0}><T face="foundItalic" size={21} color={C.lamp} center>{again ? "You left off in" : `Chapter ${view.chapter}`}</T></Rise>
-        <Rise delay={160}><Title size={sp.w < 600 ? 33 : 50} center>{c.title}</Title></Rise>
-        <Rise delay={420} style={{ maxWidth: 620 }}><T size={18.5} center color={C.mute}>{again ? view.stage ? `${view.stage.title}, part ${view.stage.index} of ${view.stage.total}` : view.cutscene?.title ?? entry.premise : entry.premise}</T></Rise>
-        <Rise delay={780} style={{ width: "100%", maxWidth: 560 }}><Panel style={{ borderColor: SEAT[view.seat], gap: 6 }}>
+      {/* On a phone held sideways the title and the role stand side by side, so that nothing has to be scrolled for. */}
+      <ScrollView contentContainerStyle={{ flexGrow: 1, flexDirection: sp.short ? "row" : "column", alignItems: "center", justifyContent: "center", padding: 22, gap: sp.short ? 26 : 20 }}>
+        <View style={{ gap: sp.short ? 10 : 20, alignItems: "center", ...(sp.short ? { flex: 1 } : null) }}>
+          <Rise from={0}><T face="foundItalic" size={21} color={C.lamp} center>{again ? "You left off in" : `Chapter ${view.chapter}`}</T></Rise>
+          <Rise delay={160}><Title size={sp.w < 600 || sp.short ? 33 : 50} center>{c.title}</Title></Rise>
+          <Rise delay={420} style={{ maxWidth: 620 }}><T size={sp.short ? 16.5 : 18.5} center color={C.mute}>{again ? view.stage ? `${view.stage.title}, part ${view.stage.index} of ${view.stage.total}` : view.cutscene?.title ?? entry.premise : entry.premise}</T></Rise>
+          {sp.short ? go : null}
+        </View>
+        <Rise delay={780} style={sp.short ? { flex: 1, maxWidth: 420 } : { width: "100%", maxWidth: 560 }}><Panel style={{ borderColor: SEAT[view.seat], gap: 6 }}>
           <T face="bold" size={15} color={SEAT[view.seat]}>You are</T><Title size={25}>{role.name}</Title><T size={17}>{role.blurb}</T>
-          {sp.short ? null : role.duties.map((d) => <Row key={d} gap={8} style={{ alignItems: "flex-start" }}><Icon name="right" size={15} color={C.lamp} /><T size={16} color={C.mute} style={{ flex: 1 }}>{d}</T></Row>)}
+          {role.duties.map((d) => <Row key={d} gap={8} style={{ alignItems: "flex-start" }}><Icon name="right" size={15} color={C.lamp} /><T size={16} color={C.mute} style={{ flex: 1 }}>{d}</T></Row>)}
           <T size={16} style={{ marginTop: 4 }}>{`${speaker(mate).name} is ${c.roles[mate].name.replace(/^The /, "the ")}. Neither of you can see what the other sees, so keep talking.`}</T>
         </Panel></Rise>
-        <Rise delay={1000}><Btn kind="gold" title={again ? "Carry on" : "Begin"} onPress={onDone} testID="intro-go" /></Rise>
+        {sp.short ? null : go}
       </ScrollView>
     </View>
   );

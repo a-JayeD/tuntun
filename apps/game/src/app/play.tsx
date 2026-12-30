@@ -21,7 +21,7 @@ export default function Play() {
   useEffect(() => { freshHud(); }, []);
   useEffect(() => { useHud.setState({ panel: null, focus: null, linger: null }); }, [stage, scene]);
   const openMenu = useCallback(() => { setMenu(true); room.pause(true); }, []), closeMenu = useCallback(() => { setMenu(false); room.pause(false); }, []);
-  const escape = useCallback(() => { if (useHud.getState().panel) return closePanel(); if (useRoom.getState().result) return; openMenu(); }, [openMenu]);
+  const escape = useCallback(() => { if (useHud.getState().gestures) return useHud.setState({ gestures: false }); if (useHud.getState().panel) return closePanel(); if (useRoom.getState().result) return; openMenu(); }, [openMenu]);
   useKeys(escape);
   if (result) return <Complete />;
   if (!view) return <View style={{ flex: 1, backgroundColor: C.deep, alignItems: "center", justifyContent: "center", gap: 14, padding: 24 }}><T size={18} center>{problem ?? "Opening the story"}</T>{problem || phase === undefined ? <Btn title="Back to the map" onPress={() => go.replace("/map")} /> : null}</View>;

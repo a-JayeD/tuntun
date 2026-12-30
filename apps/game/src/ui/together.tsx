@@ -34,4 +34,6 @@ export function NewJourney({ onMade }: { onMade?(id: string): void }) {
   return <><Btn kind="gold" icon="plus" title="Invite someone" busy={task.busy} testID="new-duo" onPress={() => void task.run(async () => { const { duoId } = await api.createDuo(); const { duos } = await api.duos(); useTogether.setState({ duos }); await useTogether.getState().open(duoId); onMade?.(duoId); })} />{task.error ? <Note tone="bad">{task.error}</Note> : null}</>;
 }
 export const ago = (iso: string | null) => { if (!iso) return "a while ago"; const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000); return m < 2 ? "just now" : m < 60 ? `${Math.round(m)} minutes ago` : m < 48 * 60 ? `${Math.max(1, Math.round(m / 60))} hours ago` : `${Math.round(m / 1440)} days ago`; };
+/** Choices that are themselves something said already carry their quotation marks. */
+export const unquoted = (s: string) => /^[“"][^“”"]*[”"]$/.test(s) ? s.slice(1, -1) : s;
 export const clock = (ms: number) => { const m = Math.round(ms / 60000); return m < 1 ? "under a minute" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };

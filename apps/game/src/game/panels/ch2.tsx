@@ -11,10 +11,10 @@ import { Bar, Do, Gauge, Head, type PanelProps, Say, Steps, Tile, cap } from "./
 /* ---- 1. Washed ashore */
 const NEED: Record<string, string> = { wood: "driftwood", flint: "flint", coconut: "coconut shell", leaf: "broad leaves", vine: "vine", food: "food", water: "water" };
 export function CampStrip({ v, role }: PanelProps) {
-  const focus = useHud((h) => h.focus), look = focus?.look as { colour?: string; leaf?: string; mark?: string } | undefined, { w } = useSpace(), hour = v.day < 0.55 ? "Daylight" : v.day < 0.85 ? "Getting dark" : "Almost night";
+  const focus = useHud((h) => h.focus), look = focus?.look as { colour?: string; leaf?: string; mark?: string } | undefined, { w, short } = useSpace(), hour = v.day < 0.55 ? "Daylight" : v.day < 0.85 ? "Getting dark" : "Almost night";
   const todo = [["fire", "Fire"], ["still", "Water still"], ["shelter", "Shelter"]] as const;
   return (
-    <View style={{ alignItems: "center", gap: 7, width: Math.min(400, w - 24) }}>
+    <View style={{ alignItems: "center", gap: 7, width: short ? Math.min(340, w * 0.4) : Math.min(400, w - 24) }}>
       {role === "A" && look?.colour ? <View style={{ backgroundColor: C.paper, borderRadius: 10, paddingVertical: 7, paddingHorizontal: 14 }}><T size={16.5} color={C.ink} center><T face="bold" size={16.5} color={C.ink}>Up close: </T>{`${look.colour}, ${look.leaf}, ${look.mark}`}</T></View> : null}
       <View style={{ alignSelf: "stretch", borderRadius: 13, padding: 10, gap: 6, backgroundColor: "rgba(9,20,31,0.82)" }}>
         <Row style={{ justifyContent: "space-between" }}><T size={14.5} face="bold">{`${hour}${v.nights ? `, night ${v.nights} behind you` : ""}`}</T><T size={14.5}>{todo.map(([k, n]) => `${v[k] ? "✓" : "·"} ${n}`).join("   ")}</T></Row>

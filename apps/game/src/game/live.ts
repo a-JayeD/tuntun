@@ -15,11 +15,11 @@ interface Hud {
   panel: Prop | null;
   /** A slow action under way: which prop, and when it will be done. */
   busy: { id: string; from: number; ms: number } | null;
-  sheet: Sheet; bubbles: Bubble[]; caption: string | null;
+  sheet: Sheet; /** The little fan of waves and nods. */ gestures: boolean; bubbles: Bubble[]; caption: string | null;
   /** The pair chose to look around a little longer after solving a stage. */
   linger: string | null;
 }
-export const useHud = create<Hud>(() => ({ focus: null, panel: null, busy: null, sheet: null, bubbles: [], caption: null, linger: null }));
+export const useHud = create<Hud>(() => ({ focus: null, panel: null, busy: null, sheet: null, gestures: false, bubbles: [], caption: null, linger: null }));
 /** The world on screen, while there is one. */
 export const live: { world: World | null } = { world: null };
 const set = useHud.setState, get = useHud.getState;
@@ -57,7 +57,7 @@ export function say(who: string, text: string) {
 }
 let cap: ReturnType<typeof setTimeout> | undefined;
 export function caption(text: string) { clearTimeout(cap); set({ caption: text }); cap = setTimeout(() => set({ caption: null }), 2600); }
-export const freshHud = () => { letGo(); set({ focus: null, panel: null, busy: null, sheet: null, bubbles: [], caption: null, linger: null }); };
+export const freshHud = () => { letGo(); set({ focus: null, panel: null, busy: null, sheet: null, gestures: false, bubbles: [], caption: null, linger: null }); };
 
 /** Puts the players' own names into the story. */
 export function named(text: string): string {

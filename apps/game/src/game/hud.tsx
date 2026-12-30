@@ -17,7 +17,7 @@ import { C, SEAT, useSkin, useSpace } from "../ui/theme";
 import { TalkButton, VoiceDock } from "../voice/dock";
 import { Stick } from "./Stick";
 import { gameNow, named, speaker, usable, operate, useHud } from "./live";
-import { PanelHost, StripHost, panelWidth } from "./panels";
+import { PanelHost, StripHost, panelWidth, usePanelOpen } from "./panels";
 import { cap } from "./panels/parts";
 
 const set = useHud.setState;
@@ -29,7 +29,7 @@ export function Hud({ onMenu }: { onMenu(): void }) {
     <View pointerEvents="box-none" style={{ position: "absolute", left: i.left, right: i.right, top: i.top, bottom: i.bottom }}>
       <Row style={{ position: "absolute", left: 10, right: 10, top: 10, alignItems: "flex-start", justifyContent: "space-between" }} gap={8}>
         <View pointerEvents="box-none" style={{ gap: 7, maxWidth: narrow ? 168 : 250 }}>
-          <Panel pad={6} style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 34, paddingRight: 12, alignSelf: "flex-start" }}><Thread me={{ look: me.look, seat, here: true }} them={mate ? { look: mate.look, seat: mate.seat, here: mate.online } : null} size={small ? 32 : 40} span={small ? 30 : 46} />{narrow ? null : <View style={{ maxWidth: 110 }}><T face="bold" size={14.5} numberOfLines={1}>{mate?.name ?? "Partner"}</T><T size={12.5} color={C.mute} numberOfLines={1}>{!mate?.online ? "Away" : st.partnerScene === st.scene ? "With you" : st.contributed[view.role === "A" ? "B" : "A"] ? "Has done their part" : "In another room"}</T></View>}</Panel>
+          <Panel pad={6} style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 34, paddingRight: 12, alignSelf: "flex-start" }}><Thread me={{ look: me.look, seat, here: true }} them={mate ? { look: mate.look, seat: mate.seat, here: mate.online } : null} size={small ? 32 : 40} span={small ? 30 : 46} />{narrow ? null : <View style={{ maxWidth: 110 }}><T face="bold" size={14.5} numberOfLines={1}>{mate?.name ?? "Partner"}</T><T size={12.5} color={C.mute} numberOfLines={1}>{!mate?.online ? "Away" : st.partnerScene === st.scene ? "With you" : st.contributed[view.role === "A" ? "B" : "A"] ? "Has pitched in" : "In another room"}</T></View>}</Panel>
           {small ? <VoiceDock compact /> : null}
         </View>
         {narrow || side ? null : <Objective />}
@@ -41,9 +41,9 @@ export function Hud({ onMenu }: { onMenu(): void }) {
           <IconBtn icon="pause" label="Pause" size={tools} onPress={onMenu} testID="open-menu" />
         </Row>
       </Row>
-      {narrow ? <View pointerEvents="box-none" style={{ position: "absolute", top: 64, left: 10, right: 10 }}><View pointerEvents="none" style={{ height: 52 }} />{below ? null : <Objective />}</View> : null}
+      {narrow ? <View pointerEvents="box-none" style={{ position: "absolute", top: 64, left: 10, right: 10 }}><View pointerEvents="none" style={{ height: 58 }} />{below ? null : <Objective />}</View> : null}
       {side ? <View pointerEvents="box-none" style={{ position: "absolute", top: 10, left: small ? 126 : 258, right: panelWidth(sp.w) + 20, alignItems: "center" }}><Objective /></View> : null}
-      {side || below ? null : <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: small ? 74 : 82, alignItems: "center" }}><Caption /><StripHost /></View>}
+      {side || below ? null : <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom: TOUCH ? (narrow ? 146 : small ? 14 : 82) : small ? 74 : 82, alignItems: "center" }}><Caption /><StripHost /></View>}
 
       {small ? null : <View style={{ position: "absolute", left: 14, bottom: TOUCH && !right ? 170 : 14 }}><VoiceDock /></View>}
       {TOUCH && !lock && !below ? <View style={{ position: "absolute", bottom: 14, ...(right && !side ? { right: 18 } : { left: 18 }) }}><Stick /></View> : null}
@@ -79,7 +79,7 @@ const Objective = memo(function Objective() {
 /* ------------------------------------------------------------- What is in reach */
 const KEYLESS = TOUCH;
 function ActionButton() {
-  const focus = useHud((h) => h.focus), busy = useHud((h) => h.busy), panel = useHud((h) => h.panel), view = useRoom((s) => s.view)!, s = useSkin(), on = usable(focus, view) && !(panel && focus?.id === panel.id && !focus.act);
+  const { w, short } = useSpace(), focus = useHud((h) => h.focus), busy = useHud((h) => h.busy), panel = useHud((h) => h.panel), view = useRoom((s) => s.view)!, s = useSkin(), on = usable(focus, view) && !(panel && focus?.id === panel.id && !focus.act);
   const holding = focus?.act?.type === "hold" && (view.stage?.view as { holding?: string })?.holding === "me", label = holding ? "Let go of the door" : cap(focus?.label ?? "");
   const tap = Gesture.Tap().runOnJS(true).maxDuration(2000).onEnd((_e, ok) => { if (ok) operate(useHud.getState().focus); });
   if (!on || !focus) return null;
@@ -87,7 +87,7 @@ function ActionButton() {
   return (
     <Rise key={focus.id} from={8}>
       <GestureDetector gesture={tap}>
-        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={label} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
+        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={label} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: short ? Math.max(170, w * 0.3 - 20) : 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
           {go ? <Fill ms={busy!.ms} /> : null}
           {KEYLESS ? <Icon name={focus.goto ? "right" : focus.act ? "point" : "eye"} size={22} color={C.lamp} /> : <View style={{ minWidth: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: C.lamp, alignItems: "center", justifyContent: "center" }}><T face="heavy" size={15} color={C.lamp}>E</T></View>}
           <T face="bold" size={17} style={{ flexShrink: 1 }}>{label}</T>
@@ -98,7 +98,7 @@ function ActionButton() {
 }
 function Fill({ ms }: { ms: number }) { const v = useRef(new RN.Value(0)).current; useEffect(() => { RN.timing(v, { toValue: 1, duration: ms, useNativeDriver: false }).start(); }, [ms, v]); return <RN.View style={{ position: "absolute", left: 0, top: 0, bottom: 0, backgroundColor: "rgba(217,164,65,0.4)", width: v.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }) }} />; }
 function Emotes() {
-  const [open, setOpen] = useState(false);
+  const open = useHud((h) => h.gestures), setOpen = (gestures: boolean) => set({ gestures });
   return <View style={{ alignItems: "flex-end" }}>{open ? <Rise from={8} style={{ position: "absolute", bottom: 54, right: 0 }}><Panel pad={7} style={{ flexDirection: "row", flexWrap: "wrap", width: 162, gap: 6 }}>{EMOTES.map((e) => <IconBtn key={e} icon={e} label={e} size={44} bare onPress={() => { room.emote(e); setOpen(false); }} />)}</Panel></Rise> : null}<IconBtn icon="wave" label="Gestures" size={46} on={open} onPress={() => setOpen(!open)} testID="emotes" /></View>;
 }
 function Pulse() {
@@ -117,8 +117,8 @@ function Caption() { const c = useHud((h) => h.caption), s = useSkin(); return c
 /* ------------------------------------------------------------- Speech */
 export function Bubbles({ spots }: { spots: SharedValue<number[]> }) { const list = useHud((h) => h.bubbles); return <View pointerEvents="none" style={{ position: "absolute", inset: 0 }}>{list.map((b) => <Bubble key={b.id} id={b.id} who={b.who} text={b.text} spots={spots} />)}</View>; }
 function Bubble({ id, who, text, spots }: { id: number; who: string; text: string; spots: SharedValue<number[]> }) {
-  const { w, h } = useSpace(), sp = speaker(who), W = Math.min(270, w * 0.62);
-  const st = useAnimatedStyle(() => { const s = spots.value; let x = 0.5, y = 0.66; for (let i = 0; i < s.length; i += 3) if (s[i] === id) { x = s[i + 1]; y = s[i + 2]; } return { transform: [{ translateX: Math.max(8, Math.min(w - W - 8, x * w - W / 2)) }, { translateY: y * h }] }; });
+  const { w, h } = useSpace(), sp = speaker(who), side = usePanelOpen() && w > h ? panelWidth(w) + 10 : 0, W = Math.min(270, w * 0.62, w - side - 24);
+  const st = useAnimatedStyle(() => { const s = spots.value; let x = 0.5, y = 0.66; for (let i = 0; i < s.length; i += 3) if (s[i] === id) { x = s[i + 1]; y = s[i + 2]; } return { transform: [{ translateX: Math.max(8, Math.min(w - side - W - 8, x * w - W / 2)) }, { translateY: y * h }] }; });
   return (
     <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: W, height: 0, justifyContent: "flex-end", alignItems: "center" }, st]}>
       <Rise from={8}><View accessibilityLiveRegion="polite" style={{ backgroundColor: C.paper, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 13, borderBottomWidth: 3, borderColor: sp.seat ? SEAT[sp.seat] : C.brass }}>{sp.name ? <T size={13} face="bold" color={C.inkSoft}>{sp.name}</T> : null}<T size={16} color={C.ink}>{named(text)}</T></View></Rise>

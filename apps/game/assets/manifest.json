@@ -1294,8 +1294,8 @@
    "path": "apps/game/src/world/actors/person.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 20024,
-   "sha256": "b675033499047da80d131a5a2f8edba2851b8a69797fb52a5b647f0481ba4632"
+   "bytes": 20312,
+   "sha256": "7a833babd0c741ecf4c050029123c06019da23ac8a79a77bea4021c819a4c2e6"
   },
   {
    "id": "model/atlas",

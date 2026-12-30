@@ -162,7 +162,7 @@ export async function begin(p1: Seat, p2: Seat, chapter = 1) {
  * Two travellers whose saved journey is already at the start of a stage. The save is written to the test database the
  * way the room writes one, and the room rebuilds itself from it, exactly as it would after losing everything.
  */
-export async function pairAt(browser: Browser, base: string, databaseUrl: string, chapter: number, stage: string, size: Size = "desktop", quality = "low", names = ["Mira", "Ash"]) {
+export async function pairAt(browser: Browser, base: string, databaseUrl: string, chapter: number, stage: string, size: Size = "desktop", quality = "low", names = ["Mira", "Ash"], on: { lobby?(p: Seat): Promise<void>; intro?(p: Seat): Promise<void> } = {}) {
   const [{ connect, schema: t, sqlTools: q }, { playChapter }] = await Promise.all([import("@tuntun/db"), import("../../packages/testkit/src/simulate")]);
   const beats = CHAPTERS.find((c) => c.number === chapter)!.beats, stages = beats.filter((b): b is StageBeat => b.type === "stage").map((b) => b.id);
   if (!stages.includes(stage)) throw new Error(`Chapter ${chapter} has ${stages.join(", ")}`);
@@ -178,8 +178,10 @@ export async function pairAt(browser: Browser, base: string, databaseUrl: string
   await db.insert(t.sessionPlayers).values(ids.map((userId, i) => ({ sessionId, userId, seat: i ? ("p2" as const) : ("p1" as const) })));
   await db.insert(t.gameCheckpoints).values({ sessionId, stageId: "start", beat: state.beat, contributedP1: true, contributedP2: true, state });
   for (const p of seats) { await p.page.goto("/map"); await p.tap("to-lobby", 20_000); await p.page.waitForURL(/\/lobby/); }
+  await on.lobby?.(p1);
   await Promise.all(seats.map((p) => p.tap("ready")));
   await p1.tap("start");
+  await on.intro?.(p2);
   await Promise.all(seats.map((p) => p.tap("intro-go", 30_000)));
   return { p1, p2 };
 }
