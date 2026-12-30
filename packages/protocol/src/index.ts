@@ -78,6 +78,7 @@ export type ClientMsg =
   | { t: "LOBBY_SELECT"; chapter?: number; difficulty?: Difficulty; swap?: boolean }
   | { t: "LOBBY_START"; resume: boolean }
   | { t: "LEAVE_VOTE"; on: boolean }
+  | { t: "PAUSE"; on: boolean }
   | { t: "TO_LOBBY" }
   | { t: "CHAT"; text: string }
   | { t: "QUICK"; id: string }
@@ -86,7 +87,7 @@ export type ClientMsg =
   | { t: "VOICE_PRESENCE"; voice: VoicePresence };
 
 export type ServerMsg =
-  | { t: "WELCOME"; protocol: number; seat: Seat; lastSeq: number; resume: string; now: number; lobby: LobbyState; view: ClientView | null; paused: boolean; chat: ChatMsg[] }
+  | { t: "WELCOME"; protocol: number; seat: Seat; lastSeq: number; resume: string; now: number; lobby: LobbyState; view: ClientView | null; paused: boolean; by: Seat | null; chat: ChatMsg[] }
   | { t: "LOBBY"; lobby: LobbyState }
   /** Only the parts of the player's view that changed; `full` replaces everything. */
   | { t: "PUZZLE_PROGRESS"; full: boolean; view: Partial<ClientView> }
@@ -103,7 +104,8 @@ export type ServerMsg =
   | { t: "STORY_CHOICE"; id: string; option: string }
   | { t: "CHAPTER_UNLOCKED"; chapter: number }
   | { t: "CHAPTER_COMPLETED"; result: ChapterResult }
-  | { t: "PAUSED"; waitingFor: Seat[] }
+  /** Either somebody is missing, or somebody pressed pause. */
+  | { t: "PAUSED"; waitingFor: Seat[]; by: Seat | null }
   | { t: "RESUMED" }
   | { t: "CHAT"; msg: ChatMsg }
   | { t: "QUICK"; seat: Seat; id: string }

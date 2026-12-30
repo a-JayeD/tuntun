@@ -16,7 +16,7 @@ export type Memory = Record<string, any>;
 const act = (role: Role, type: string, extra: Record<string, unknown> = {}): Step => ({ role, kind: "act", action: { type, ...extra } });
 const wait = (ms = 500): Step => ({ kind: "wait", ms });
 const posOf = (v: ClientView) => v.pos[v.seat];
-const far = (v: ClientView, at: readonly [number, number], reach = 1.6) => Math.hypot(posOf(v).x - at[0], posOf(v).z - at[1]) > reach;
+const far = (v: ClientView, at: readonly [number, number], reach = 1.9) => Math.hypot(posOf(v).x - at[0], posOf(v).z - at[1]) > reach;
 const go = (role: Role, at: readonly [number, number]): Step => ({ role, kind: "move", x: at[0], z: at[1] });
 
 function cfgOf(v: ClientView): any {
@@ -217,8 +217,9 @@ const solvers: Record<string, Solver> = {
   market: (a, b, _m, va, vb, cfg) => {
     const ing = Object.keys(b.list).find((k) => b.have[k] < b.list[k])!;
     const st = cfg.stalls.find((s: any) => s.ing === ing);
-    if (far(va, st.at)) return go("A", st.at);
-    if (far(vb, st.at)) return go("B", [st.at[0], st.at[1] + 0.8]);
+    const front = [st.at[0], st.at[1] + 1.3] as const;
+    if (far(va, front, 0.7)) return go("A", front);
+    if (far(vb, front, 0.7)) return go("B", front);
     const ok = a.units.map((u: any, i: number) => ({ i, sold: u.sold, bad: MARKET_NOTES.bad.includes(u.note), price: b.prices[i].price })).filter((u: any) => !u.sold && !u.bad).sort((x: any, y: any) => x.price - y.price);
     return a.point?.ing === ing && a.point.unit === ok[0].i ? act("B", "buy") : act("A", "point", { stall: a.at, unit: ok[0].i });
   },

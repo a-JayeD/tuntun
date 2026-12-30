@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { StyleSheet, View } from "react-native";
+import { useIsFocused } from "expo-router";
 import type { WebGLRenderer } from "three";
 import { useSettings } from "../state/session";
 import { Canvas3D } from "../world/Canvas3D";
@@ -15,7 +16,7 @@ export function StudioView({ people, close = 0, inset, onStage }: { people: (Pos
   const ready = useCallback((s: Studio) => { st.current = s; apply(); onStage?.(s); }, [onStage]);
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Canvas3D make={make} quality={graphics.quality} onReady={ready} />
+      <Canvas3D active={useIsFocused()} make={make} quality={graphics.quality} onReady={ready} />
       <View style={StyleSheet.absoluteFill} onStartShouldSetResponder={() => true} onResponderGrant={(e) => { px.current = e.nativeEvent.pageX; }} onResponderMove={(e) => { const x = e.nativeEvent.pageX; st.current?.turn((x - px.current) / 400); px.current = x; }} />
     </View>
   );

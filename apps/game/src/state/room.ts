@@ -11,10 +11,10 @@ interface Room {
   lobby: LobbyState | null; view: ClientView | null;
   /** When `view.gt` was current, so hint countdowns can run between updates. */
   gtAt: number;
-  paused: boolean; waitingFor: Seat[];
+  paused: boolean; pausedBy: Seat | null; waitingFor: Seat[];
   chat: ChatMsg[]; unread: number; result: ChapterResult | null;
 }
-export const useRoom = create<Room>(() => ({ duoId: null, link: "idle", problem: null, seat: "p1", lobby: null, view: null, gtAt: 0, paused: false, waitingFor: [], chat: [], unread: 0, result: null }));
+export const useRoom = create<Room>(() => ({ duoId: null, link: "idle", problem: null, seat: "p1", lobby: null, view: null, gtAt: 0, paused: false, pausedBy: null, waitingFor: [], chat: [], unread: 0, result: null }));
 export const roomBus = new Bus<{
   fx: Fx[]; moved: { seat: Seat; pos: Position; fix: boolean }; ping: { seat: Seat; scene: string; x: number; z: number }; emote: { seat: Seat; id: string }; quick: { seat: Seat; id: string };
   chat: ChatMsg; joined: Seat; left: Seat; back: Seat; checkpoint: { title: string }; contribution: { role: "A" | "B" }; completed: ChapterResult; refused: { code: string; message?: string };
@@ -45,7 +45,7 @@ function take(m: ServerMsg) {
   switch (m.t) {
     case "WELCOME": {
       resume = m.resume; attempt = 0; seq = Math.max(seq, m.lastSeq);
-      set({ link: "online", problem: null, seat: m.seat, lobby: m.lobby, view: m.view, gtAt: Date.now(), paused: m.paused, waitingFor: m.paused ? m.lobby.members.filter((x) => !x.online).map((x) => x.seat) : [], chat: m.chat });
+      set({ link: "online", problem: null, seat: m.seat, lobby: m.lobby, view: m.view, gtAt: Date.now(), paused: m.paused, pausedBy: m.by, waitingFor: m.paused ? m.lobby.members.filter((x) => !x.online).map((x) => x.seat) : [], chat: m.chat });
       // Anything the server already did is finished; anything it never heard is said again, under the same number.
       for (const [n, p] of [...pending].sort((a, b) => a[0] - b[0])) { if (n <= m.lastSeq) settle({ t: "ACK", seq: n, ok: true, dup: true }); else raw(p.m); }
       return;
@@ -58,8 +58,8 @@ function take(m: ServerMsg) {
     case "PLAYER_JOINED": return roomBus.emit("joined", m.seat);
     case "PLAYER_LEFT": return roomBus.emit("left", m.seat);
     case "PLAYER_RECONNECTED": return roomBus.emit("back", m.seat);
-    case "PAUSED": return set({ paused: true, waitingFor: m.waitingFor });
-    case "RESUMED": return set({ paused: false, waitingFor: [], gtAt: Date.now() });
+    case "PAUSED": return set({ paused: true, pausedBy: m.by, waitingFor: m.waitingFor });
+    case "RESUMED": return set({ paused: false, pausedBy: null, waitingFor: [], gtAt: Date.now() });
     case "CHAT": set({ chat: [...s.chat, m.msg].slice(-60), unread: m.msg.seat === s.seat ? s.unread : s.unread + 1 }); return roomBus.emit("chat", m.msg);
     case "QUICK": return roomBus.emit("quick", m);
     case "EMOTE": return roomBus.emit("emote", m);
@@ -146,6 +146,7 @@ export const room = {
   select: (o: { chapter?: number; difficulty?: "casual" | "adventure" | "challenge"; swap?: boolean }) => raw({ t: "LOBBY_SELECT", ...o }),
   start: (r: boolean) => raw({ t: "LOBBY_START", resume: r }),
   voteLeave: (on: boolean) => raw({ t: "LEAVE_VOTE", on }),
+  pause: (on: boolean) => raw({ t: "PAUSE", on }),
   toLobby: () => raw({ t: "TO_LOBBY" }),
   chat: (text: string) => raw({ t: "CHAT", text }),
   readChat: () => set({ unread: 0 }),

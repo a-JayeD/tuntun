@@ -1,4 +1,4 @@
-import { type Ctx, type Mechanic, type Prop, type Role } from "../types";
+import { type Mechanic, type Prop, type Role } from "../types";
 import { clamp, int, need, str, unknown } from "../util";
 import { near, type Spot } from "./ch1";
 

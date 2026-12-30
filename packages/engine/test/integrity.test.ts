@@ -52,6 +52,31 @@ describe("cooperation is not optional", () => {
   });
 });
 
+describe("keepsakes", () => {
+  it("can still be found after the stage is solved, but nothing else can be done there", () => {
+    const early = stageStart(1, "flood");
+    const memory: Memory = {};
+    // Play on without looking for the keepsake, as a pair in a hurry would.
+    let s = early;
+    for (let i = 0; i < 4000 && s.stage?.solvedAt === undefined; i++) {
+      memory.stage = String(s.beat); memory.skipKeepsake = true;
+      const step = decide(engine.project(s, "p1"), engine.project(s, "p2"), memory);
+      if (step.kind === "act") attempt(() => { s = engine.dispatch(s, engine.seatOf(s, step.role), step.action).state; });
+      if (step.kind === "move") engine.move(s, engine.seatOf(s, step.role), { x: step.x, z: step.z, ry: 0, anim: "run" }, 1500);
+      s = engine.tick(s, 250).state;
+    }
+    expect(s.stage?.solvedAt).toBeDefined();
+    const k = (CHAPTERS[0].beats[s.beat] as StageBeat).keepsake!, finder = engine.seatOf(s, k.finder), other = finder === "p1" ? "p2" : "p1", spot = k.spots.find((x) => x.id === k.answer)!;
+    expect(attempt(() => void engine.dispatch(s, other, { type: "dig", spot: spot.id }))).not.toBeNull();
+    expect(attempt(() => void engine.dispatch(s, finder, { type: "hint" }))).toBe("ALREADY_SOLVED");
+    for (let i = 0; i < 20; i++) engine.move(s, finder, { x: spot.x, z: spot.z, ry: 0, anim: "run" }, 1500);
+    s = engine.dispatch(s, finder, { type: "dig", spot: spot.id }).state;
+    expect(engine.project(s, other).keepsakes).toContain(k.id);
+    expect(attempt(() => void engine.dispatch(s, finder, { type: "dig", spot: spot.id }))).not.toBeNull();
+    expect(engine.dispatch(s, "p1", { type: "continue" }).state.beat).toBe(s.beat + 1);
+  });
+});
+
 describe("integrity", () => {
   it("refuses to start chapters that do not exist yet", () => {
     for (const c of CHAPTER_REGISTRY) {

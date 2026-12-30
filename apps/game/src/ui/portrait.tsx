@@ -5,9 +5,9 @@ import Svg, { Circle, ClipPath, Defs, Ellipse, G, Path, Rect } from "react-nativ
 /** Hair, in the same order as HAIR_STYLES, as a shape behind the head and one in front. */
 const HAIR: { back?: string; front: string; curls?: boolean; bun?: boolean }[] = [
   { front: "M29 47c-1-18 9-26 21-26s22 8 21 26c-3-9-7-13-10-14-6 3-16 4-22 0-4 2-8 6-10 14Z" },
+  { front: "", curls: true },
   { front: "M28 49c-3-20 9-29 22-29s25 9 22 29c-3-4-4-9-5-13-8 1-18 0-24-5-4 5-10 9-15 18Z", back: "M27 50c-2 14 2 20 6 22h34c4-2 8-8 6-22Z" },
   { front: "M27 52c-3-21 9-32 23-32s26 11 23 32c-4-6-6-11-7-16-10 0-20-3-26-8-2 9-7 15-13 24Z", back: "M25 48c-4 24 0 36 6 42h38c6-6 10-18 6-42Z" },
-  { front: "", curls: true },
   { front: "M29 46c0-17 9-25 21-25s21 8 21 25c-4-8-9-11-13-12-6 2-11 2-16 0-4 1-9 4-13 12Z", bun: true },
   { front: "M30 44c0-14 8-20 20-20s20 6 20 20c-2-5-5-8-8-9-7 2-17 2-24 0-3 1-6 4-8 9Z" },
   { front: "M28 49c-3-19 9-28 22-28s25 9 22 28c-3-6-6-10-8-13-8 2-20 2-28 0-2 3-5 7-8 13Z", back: "M28 48c-7 10-7 28-3 36 3 2 7 1 8-2-2-8-1-18 1-26M72 48c7 10 7 28 3 36-3 2-7 1-8-2 2-8 1-18-1-26" },

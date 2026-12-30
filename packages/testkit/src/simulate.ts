@@ -29,7 +29,7 @@ export function playChapter(chapter: number, seed: number, difficulty: Difficult
       }
     } catch (e) {
       if (!(e instanceof Reject)) throw e;
-      if (++rejects > 400) throw new Error(`Stuck in ${s.stage?.id} (${e.code}: ${e.message}) ${JSON.stringify(step)}`);
+      if (++rejects > 400) throw new Error(`Stuck in ${s.stage?.id} (${e.code}: ${e.message}) ${JSON.stringify(step)}`, { cause: e });
       pass(500);
     }
   }

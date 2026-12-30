@@ -1,6 +1,6 @@
 import { ACHIEVEMENTS, CHAPTER_REGISTRY, CHAPTERS } from "@tuntun/content";
 import type { ChapterCard } from "@tuntun/protocol";
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
@@ -25,7 +25,7 @@ const make = (gl: WebGLRenderer, q: Quality) => new Atlas(gl, q);
 const FRESH: ChapterCard[] = CHAPTER_REGISTRY.map((c) => ({ number: c.number, status: c.status === "upcoming" ? "upcoming" : c.number === 1 ? "unlocked" : "locked", stage: null, completions: 0, bestMs: null, mistakes: null }));
 
 export default function MapScreen() {
-  const go = useRouter(), sp = useSpace(), i = useSafeAreaInsets(), s = useSkin(), { graphics, access } = useSettings(), me = useSession((x) => x.me)!, { active, campaign, duos, invites, load, loaded } = useTogether(), { lobby, seat, link, problem } = useRoom(), task = useTask();
+  const go = useRouter(), sp = useSpace(), i = useSafeAreaInsets(), front = useIsFocused(), { graphics, access } = useSettings(), me = useSession((x) => x.me)!, { active, campaign, duos, invites, load, loaded } = useTogether(), { lobby, seat, link, problem } = useRoom(), task = useTask();
   const cards = campaign?.chapters ?? FRESH, atlas = useRef<Atlas | null>(null), pos = useSharedValue<number[]>([]), duo = duos.find((d) => d.id === active) ?? null, partner = partnerOf(lobby, seat);
   const next = useMemo(() => cards.find((c) => c.status === "in-progress") ?? cards.find((c) => c.status === "unlocked") ?? cards.filter((c) => c.status === "complete").at(-1) ?? cards[0], [cards]);
   const [picked, setPicked] = useState<number | null>(null), n = picked ?? next.number, card = cards[n - 1], entry = CHAPTER_REGISTRY[n - 1], [sheet, setSheet] = useState(true);
@@ -40,7 +40,7 @@ export default function MapScreen() {
   const c = CHAPTERS.find((x) => x.number === n);
   return (
     <View style={{ flex: 1, backgroundColor: C.deep }}>
-      <Canvas3D make={make} quality={graphics.quality} onReady={ready} onFrame={(a) => { pos.value = a.labels().flatMap((l) => [l.x, l.y, l.behind ? 0 : 1]); }} />
+      <Canvas3D active={front} make={make} quality={graphics.quality} onReady={ready} onFrame={(a) => { pos.value = a.labels().flatMap((l) => [l.x, l.y, l.behind ? 0 : 1]); }} />
       <View testID="atlas" style={StyleSheet.absoluteFill} onLayout={(e) => { size.current = { w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }; }} onStartShouldSetResponder={() => true}
         onResponderGrant={(e) => { g.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, moved: 0, pinch: 0 }; }}
         onResponderMove={(e) => { const t = e.nativeEvent.touches; if (t.length > 1) { const d = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY); if (g.current.pinch) atlas.current?.dolly(g.current.pinch / d); g.current.pinch = d; g.current.moved = 99; return; } const x = e.nativeEvent.pageX, y = e.nativeEvent.pageY, dx = x - g.current.x, dy = y - g.current.y; g.current.moved += Math.abs(dx) + Math.abs(dy); if (g.current.moved > 6) atlas.current?.drag(dx / size.current.w, dy / size.current.h); g.current.x = x; g.current.y = y; }}
@@ -68,7 +68,7 @@ export default function MapScreen() {
                 <T color={C.mute}>Every chapter needs two people, each on their own screen, each knowing half of what is going on.</T>
                 <NewJourney onMade={() => go.push("/together")} /><JoinByCode />
               </> : <>
-                <Row style={{ justifyContent: "space-between" }}><T face="bold" size={14.5} color={C.lamp}>{`${entry.station.name}`}</T>{sp.wide ? null : <IconBtn icon="down" label="Hide details" size={34} bare onPress={() => setSheet(false)} />}</Row>
+                <Row style={{ justifyContent: "space-between" }}><T face="bold" size={14.5} color={C.lamp} style={{ flex: 1 }}>{entry.station.name}</T><Row gap={2}><IconBtn icon="left" label="Previous chapter" size={36} bare onPress={() => setPicked(n > 1 ? n - 1 : cards.length)} testID="chapter-prev" /><IconBtn icon="right" label="Next chapter" size={36} bare onPress={() => setPicked(n < cards.length ? n + 1 : 1)} testID="chapter-next" />{sp.wide ? null : <IconBtn icon="down" label="Hide details" size={36} bare onPress={() => setSheet(false)} />}</Row></Row>
                 <Title size={27}>{entry.title}</Title>
                 <T face="medium" size={15.5} color={C.mute}>{`Chapter ${n} · ${entry.category}`}</T>
                 <T size={17}>{entry.premise}</T>

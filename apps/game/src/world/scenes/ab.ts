@@ -4,7 +4,6 @@ import type { Kit } from "../kit";
 import { gull } from "../actors/creatures";
 import { BRASS, COPPER, IRON, PAPER, VERDIGRIS, WOOD, barrel, boat, cobbles, crate, dial, flags, house, lampPost, lantern, pipeRun, planks, rocks, rug, shelf, speakingTube, stones, table, walls, window_ } from "../set";
 
-const NIGHT = { hemi: ["#7f9fbd", "#2c241f", 1.15] as [string, string, number], rim: ["#8fb9d6", 0.45] as [string, number] };
 
 /** The lighthouse seen from outside, base at y = 0. Returns where its lamp is. */
 export function lighthouse(k: Kit, h = 13) {

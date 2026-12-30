@@ -15,6 +15,10 @@ export async function startStack({ port, pg, vars = {} }: { port: number; pg: nu
   const url = `postgres://dev:dev@localhost:${pg}/tuntun`;
   const kids: ChildProcess[] = [];
   const log: string[] = [];
+  // If this process goes away for any reason, take the servers with it.
+  process.once("exit", () => { for (const k of kids) if (k.exitCode === null) try { process.kill(-k.pid!, "SIGKILL"); } catch { /* already gone */ } });
+  const taken = await Promise.all([port, pg].map((p) => fetch(`http://127.0.0.1:${p}/`).then(() => p, () => 0)));
+  if (taken.some(Boolean)) throw new Error(`Port ${taken.filter(Boolean).join(" and ")} is already in use`);
   const run = (cmd: string, args: string[], cwd = root) => {
     const p = spawn(cmd, args, { cwd, env: { ...process.env, DATABASE_URL: url, CI: "1", WRANGLER_SEND_METRICS: "false" }, stdio: ["ignore", "pipe", "pipe"], detached: true });
     for (const s of [p.stdout!, p.stderr!]) s.on("data", (d) => { log.push(String(d)); if (process.env.VERBOSE) process.stderr.write(d); });
@@ -33,7 +37,7 @@ export async function startStack({ port, pg, vars = {} }: { port: number; pg: nu
   const base = `http://127.0.0.1:${port}`;
   const healthy = () => until("Worker", async () => (await fetch(`${base}/api/health`)).ok);
   let w = worker();
-  try { await healthy(); } catch (e) { throw new Error(`${e}\n${log.join("").slice(-4000)}`); }
+  try { await healthy(); } catch (e) { throw new Error(`${e}\n${log.join("").slice(-4000)}`, { cause: e }); }
   return {
     base, databaseUrl: url, log,
     /** Kill the server the hard way, as a crash or an eviction would, and bring it back with the same storage. */

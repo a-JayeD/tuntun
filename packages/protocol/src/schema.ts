@@ -24,6 +24,7 @@ export const clientMsg = z.discriminatedUnion("t", [
   z.object({ t: z.literal("LOBBY_SELECT"), chapter: z.number().int().min(1).max(18).optional(), difficulty: difficulty.optional(), swap: z.boolean().optional() }),
   z.object({ t: z.literal("LOBBY_START"), resume: z.boolean() }),
   z.object({ t: z.literal("LEAVE_VOTE"), on: z.boolean() }),
+  z.object({ t: z.literal("PAUSE"), on: z.boolean() }),
   z.object({ t: z.literal("TO_LOBBY") }),
   z.object({ t: z.literal("CHAT"), text: z.string().trim().min(1).max(300) }),
   z.object({ t: z.literal("QUICK"), id }),

@@ -1,7 +1,13 @@
-# Copy to .dev.vars. `pnpm dev` writes one for you if it is missing. Never commit the real file.
-DATABASE_URL="postgres://dev:dev@localhost:5488/tuntun"
-AUTH_SECRET="replace-with-32-random-bytes-in-hex"
-# Cloudflare RealtimeKit. Leave empty to run without voice: the game says so and offers text chat instead.
-RTK_ACCOUNT_ID=""
-RTK_APP_ID=""
-RTK_API_TOKEN=""
+# Copy to `.dev.vars` for `wrangler dev`. `pnpm dev` creates it for you. Never commit the copy.
+# In production each of these is a Worker secret: npx wrangler secret put NAME
+
+# Neon connection string. The local stand-in from `pnpm dev:db` answers this one.
+DATABASE_URL=postgres://dev:dev@localhost:5488/tuntun
+# Signs tickets and hashes session tokens. At least 32 random characters: openssl rand -base64 48
+AUTH_SECRET=
+
+# Cloudflare RealtimeKit. Leave empty to play without voice; everything else still works.
+RTK_ACCOUNT_ID=
+RTK_APP_ID=
+# An API token with the "Realtime / RealtimeKit: Edit" permission, for this account only.
+RTK_API_TOKEN=

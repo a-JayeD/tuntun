@@ -75,8 +75,10 @@ export class World {
   hooks: Hooks = {};
   prefs: Prefs = { reduceMotion: false, shake: true };
   mode: "play" | "scene" | "title" = "title";
-  /** Set while a puzzle panel covers part of the screen, so the camera can make room. */
-  shift = 0;
+  /** How much of the screen is covered by a panel, from the right and from the bottom (0..1), so the view can centre on what is left. */
+  inset = { x: 0, y: 0 }; private room = { x: 0, y: 0 };
+  /** Nothing can be steered: the story is paused, or somebody is away. */
+  frozen = false;
   /** Title scene only: 1 is far out at sea, 0 is home. */
   far = 0;
   private aspect = 16 / 9;
@@ -206,6 +208,9 @@ export class World {
     if (ray.ray.intersectPlane(GROUND, V)) this.path = { x: V.x, z: V.z, prop: null, stuck: 0 };
     return null;
   }
+  /** Walk to a spot, or up to a thing and use it. */
+  walk(x: number, z: number, prop: string | null = null) { this.path = { x, z, prop, stuck: 0 }; }
+  get walking() { return !!this.path; }
   groundAt(nx: number, ny: number) { ray.setFromCamera(new THREE.Vector2(nx, ny), this.camera); return ray.ray.intersectPlane(GROUND, V) ? { x: V.x, z: V.z } : null; }
   /** The server disagreed about where we are. */
   correct(p: Position) { this.me.x = p.x; this.me.z = p.z; this.path = null; }
@@ -302,11 +307,11 @@ export class World {
   }
   private play(dt: number) {
     const v = this.view!, me = this.people.get(v.seat), mate = this.people.get(v.seat === "p1" ? "p2" : "p1"), m = this.me, r = this.cur!;
-    const locked = !!(v.stage?.view as { lockMove?: boolean } | undefined)?.lockMove || v.stage?.solved;
+    const locked = !!(v.stage?.view as { lockMove?: boolean } | undefined)?.lockMove || this.frozen;
     let dx = 0, dz = 0, speed = 0;
     if (!locked) {
       const mag = Math.min(1, Math.hypot(this.stick.x, this.stick.y));
-      if (mag > 0.12) { const a = Math.atan2(this.stick.x, -this.stick.y) + this.yaw + Math.PI; dx = -Math.sin(a); dz = -Math.cos(a); dx = Math.cos(this.yaw) * this.stick.x - Math.sin(this.yaw) * -this.stick.y; dz = -Math.sin(this.yaw) * this.stick.x - Math.cos(this.yaw) * this.stick.y; const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len; speed = mag > 0.62 ? RUN : WALK; }
+      if (mag > 0.12) { dx = Math.cos(this.yaw) * this.stick.x - Math.sin(this.yaw) * this.stick.y; dz = -Math.sin(this.yaw) * this.stick.x - Math.cos(this.yaw) * this.stick.y; const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len; speed = mag > 0.62 ? RUN : WALK; }
       else if (this.path) {
         const target = this.path.prop ? this.props.get(this.path.prop) : null;
         dx = this.path.x - m.x; dz = this.path.z - m.z; const d = Math.hypot(dx, dz), stop = target ? Math.min(1.7, target.radius + 0.75) : 0.12;
@@ -383,7 +388,8 @@ export class World {
       if (m && at) { cam.position.set(m[0] + Math.sin(w * 0.09) * 0.7, m[2] + Math.sin(w * 0.13) * 0.15, m[1]); cam.lookAt(at[0], at[2], at[1]); if (this.far > 0.001) { cam.position.x += this.far * 9; cam.position.z += this.far * 17; cam.position.y -= this.far * 1.1; cam.lookAt(at[0] * (1 - this.far), at[2] - this.far * 1.5, at[1]); } } else { cam.position.set(Math.sin(w * 0.06) * 3, 4, l.d * 0.85); cam.lookAt(0, 1.2, 0); }
       cam.fov = tall ? 58 : 40; this.snap = true;
     }
-    if (this.shift) { V.set(1, 0, 0).applyQuaternion(cam.quaternion); cam.position.addScaledVector(V, this.shift); }
+    const r = this.room, k = this.prefs.reduceMotion ? 60 : 7; r.x = damp(r.x, this.inset.x, k, dt); r.y = damp(r.y, this.inset.y, k, dt);
+    if (r.x > 0.002 || r.y > 0.002) cam.setViewOffset(1000 * this.aspect, 1000, 500 * this.aspect * r.x, 500 * r.y, 1000 * this.aspect, 1000); else if (cam.view?.enabled) cam.clearViewOffset();
     if (this.shakeP > 0.01) { this.shakeP *= Math.exp(-dt * 3.4); const p = this.shakeP * 0.22, t = this.live.t * 31; cam.position.x += Math.sin(t * 1.3) * p; cam.position.y += Math.sin(t * 1.9) * p * 0.7; cam.rotateZ(Math.sin(t) * p * 0.09); }
     cam.updateProjectionMatrix();
     if (l.b.skyMesh) l.b.skyMesh.position.copy(cam.position);

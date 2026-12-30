@@ -38,6 +38,8 @@ export class DuoRoom extends DurableObject<Env> {
   private heard: Record<Seat, number> = { p1: 0, p2: 0 };
   private stride: Record<Seat, { ms: number; at: number }> = { p1: { ms: 0, at: 0 }, p2: { ms: 0, at: 0 } };
   private bucket: Record<Seat, { n: number; at: number }> = { p1: { n: 60, at: 0 }, p2: { n: 60, at: 0 } };
+  /** Whoever pressed pause. Either player can let the story go on again. */
+  private held: Seat | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private tickedAt = 0;
   private savedAt = 0;
@@ -54,9 +56,10 @@ export class DuoRoom extends DurableObject<Env> {
     this.game = this.read<Game>("game");
     this.lastSeq = this.read("lastSeq") ?? { p1: 0, p2: 0 };
     this.chat = this.read<ChatMsg[]>("chat") ?? [];
+    this.held = this.read<Seat>("held");
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     // Woken from hibernation, or restarted in the middle of a game: carry on where the saved state left off.
-    if (this.playing && this.bothHere) this.run();
+    if (this.flowing) this.run();
   }
 
   /* ------------------------------------------------------------ Storage */
@@ -138,13 +141,13 @@ export class DuoRoom extends DurableObject<Env> {
     this.settle();
     const view = this.playing || this.lobby.phase === "complete" ? this.viewFor(seat) : null;
     this.sent[seat] = view;
-    this.to(seat, { t: "WELCOME", protocol: PROTOCOL, seat, lastSeq: this.lastSeq[seat], resume, now: Date.now(), lobby: this.lobbyState(), view, paused: this.playing && !this.bothHere, chat: this.chat });
+    this.to(seat, { t: "WELCOME", protocol: PROTOCOL, seat, lastSeq: this.lastSeq[seat], resume, now: Date.now(), lobby: this.lobbyState(), view, paused: this.playing && !this.flowing, by: this.held, chat: this.chat });
     const known = this.read<Record<string, boolean>>("seen") ?? {};
     this.to(otherSeat(seat), { t: known[seat] && this.playing ? "PLAYER_RECONNECTED" : "PLAYER_JOINED", seat });
     if (!known[seat]) this.write("seen", { ...known, [seat]: true });
     this.tellLobby();
     if (this.playing) {
-      if (this.bothHere) { this.all({ t: "RESUMED" }); this.run(); } else this.to(seat, { t: "PAUSED", waitingFor: [otherSeat(seat)] });
+      if (this.flowing) { this.all({ t: "RESUMED" }); this.run(); } else this.tellPaused();
     }
     await this.ensureAlarm(30_000);
     return new Response(null, { status: 101, webSocket: client });
@@ -154,6 +157,10 @@ export class DuoRoom extends DurableObject<Env> {
   }
   private here(seat: Seat) { return !!this.socketOf(seat); }
   private get bothHere() { return this.here("p1") && this.here("p2"); }
+  /** Time is moving: a chapter is running, both people are here, and nobody has pressed pause. */
+  private get flowing() { return this.playing && this.bothHere && !this.held; }
+  private tellPaused() { this.all({ t: "PAUSED", waitingFor: SEATS.filter((s) => !this.here(s)), by: this.held }); }
+  private hold(by: Seat | null) { this.held = by; this.write("held", by); }
   private get playing() { return this.lobby.phase === "playing" && !!this.game; }
   private to(seat: Seat, m: ServerMsg) {
     try { this.socketOf(seat)?.send(JSON.stringify({ v: PROTOCOL, ...m })); } catch { /* The close handler will deal with it. */ }
@@ -179,7 +186,7 @@ export class DuoRoom extends DurableObject<Env> {
     if (this.playing) {
       this.stop();
       this.saveGame();
-      this.all({ t: "PAUSED", waitingFor: [seat] });
+      this.tellPaused();
     }
     this.tellLobby();
     this.ctx.waitUntil(this.flush());
@@ -240,6 +247,13 @@ export class DuoRoom extends DurableObject<Env> {
         if (this.leave.p1 && this.leave.p2) return this.toLobby();
         return this.tellLobby();
       }
+      case "PAUSE": {
+        if (!this.playing || !!this.held === m.on) return;
+        if (m.on && !this.timer) return; // Already waiting for somebody.
+        this.hold(m.on ? seat : null);
+        if (m.on) { this.stop(); this.saveGame(); this.tellPaused(); } else if (this.bothHere) { this.all({ t: "RESUMED" }); this.run(); } else this.tellPaused();
+        return;
+      }
       case "TO_LOBBY": if (this.lobby.phase === "complete") this.toLobby(); return;
       case "CHAT": {
         const msg: ChatMsg = { id: crypto.randomUUID(), seat, text: m.text, at: Date.now() };
@@ -272,6 +286,7 @@ export class DuoRoom extends DurableObject<Env> {
   private tellLobby() { if (this.meta) this.all({ t: "LOBBY", lobby: this.lobbyState() }); }
   private toLobby() {
     this.stop();
+    this.hold(null);
     if (this.lobby.phase === "complete") { this.game = null; this.write("game", null); } else this.saveGame();
     this.lobby = { ...this.lobby, phase: "lobby" };
     this.write("lobby", this.lobby);
@@ -302,6 +317,7 @@ export class DuoRoom extends DurableObject<Env> {
       this.enqueue({ k: "session", id: this.game.sessionId, campaignId: c.id, chapter, difficulty, seed, players: this.players() });
       this.event(null, "CHAPTER_STARTED", { chapter, difficulty, swap });
     }
+    this.hold(null);
     this.write("lobby", this.lobby);
     this.write("restored", true);
     this.saveGame();
@@ -320,10 +336,10 @@ export class DuoRoom extends DurableObject<Env> {
     this.stop();
     this.tickedAt = Date.now();
     const step = () => {
-      if (!this.playing || !this.bothHere) return;
+      if (!this.flowing) return;
       this.advance();
       this.sweep();
-      if (this.playing && this.bothHere) this.timer = setTimeout(step, this.period());
+      if (this.flowing) this.timer = setTimeout(step, this.period());
     };
     this.timer = setTimeout(step, this.period());
   }
@@ -342,6 +358,7 @@ export class DuoRoom extends DurableObject<Env> {
     const fail = (code: string, message: string) => this.to(seat, { t: "ACK", seq, ok: false, code, message });
     if (!this.playing) return fail("NOT_PLAYING", "No chapter is running.");
     if (!this.bothHere) return fail("PAUSED", "Waiting for your partner to come back.");
+    if (this.held) return fail("PAUSED", "The story is paused.");
     this.lastSeq[seat] = seq;
     this.write("lastSeq", this.lastSeq);
     // Untimed puzzles and story lines only tick once a second; bring the clock up to date before judging the action.
@@ -427,7 +444,7 @@ export class DuoRoom extends DurableObject<Env> {
     }
   }
   private onMove(seat: Seat, m: { x: number; z: number; ry: number; anim: string }) {
-    if (!this.playing || !this.bothHere || !this.game!.state.stage) return;
+    if (!this.flowing || !this.game!.state.stage) return;
     // Time saved up since the last steps, spent by distance: late packets are forgiven, running faster than a run is not.
     const now = Date.now(), b = this.stride[seat];
     b.ms = Math.min(700, b.ms + now - b.at);

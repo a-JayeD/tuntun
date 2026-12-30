@@ -14,12 +14,14 @@ import type { Studio } from "../world/studio";
 
 type Tab = "face" | "hair" | "clothes" | "you";
 const pick = (n: number) => Math.floor(Math.random() * n);
+/** Two people who have just met should not turn up as twins, so everyone starts from a different face. */
+const someone = (outfits: string[]): Look => ({ build: pick(3), height: pick(3), skin: pick(SKINS.length), hair: pick(HAIR_STYLES.length), hairColour: pick(7), face: pick(4), accent: pick(ACCENTS.length), extra: pick(EXTRAS.length), outfit: outfits[pick(outfits.length)] });
 export default function Character() {
   const q = useLocalSearchParams<{ first?: string; code?: string }>(), go = useRouter(), { me, saveLook, saveProfile } = useSession(), sp = useSpace(), i = useSafeAreaInsets(), s = useSkin();
-  const [look, setLook] = useState<Look>(me?.look ?? DEFAULT_LOOK), [tab, setTab] = useState<Tab>("hair"), [name, setName] = useState(me?.name ?? ""), [pro, setPro] = useState(me?.pronouns ?? PRONOUNS[0]), task = useTask(), stage = useRef<Studio | null>(null);
+  const [look, setLook] = useState<Look>(() => (q.first && me ? someone(me.outfits) : me?.look ?? DEFAULT_LOOK)), [tab, setTab] = useState<Tab>("hair"), [name, setName] = useState(me?.name ?? ""), [pro, setPro] = useState(me?.pronouns ?? PRONOUNS[0]), task = useTask(), stage = useRef<Studio | null>(null);
   const put = (p: Partial<Look>) => { sound.ui("tap"); setLook((l) => ({ ...l, ...p })); stage.current?.mood("happy"); if (p.outfit) stage.current?.play(0, "cheer", 1.2); };
   const save = () => task.run(async () => { await saveLook(look); if (name.trim() !== me?.name || pro !== me?.pronouns) await saveProfile({ name: name.trim(), pronouns: pro }); if (q.first) go.replace((q.code ? `/i/${q.code}` : "/map") as never); else if (go.canGoBack()) go.back(); else go.replace("/map"); });
-  const shuffle = () => put({ build: pick(3), height: pick(3), skin: pick(SKINS.length), hair: pick(HAIR_STYLES.length), hairColour: pick(HAIR_COLOURS.length), face: pick(4), accent: pick(ACCENTS.length), extra: pick(EXTRAS.length), outfit: me!.outfits[pick(me!.outfits.length)] });
+  const shuffle = () => put(someone(me!.outfits));
   const Swatches = ({ label, list, value, k }: { label: string; list: string[]; value: number; k: keyof Look }) => (
     <Group label={label}><Row wrap gap={10}>{list.map((c, n) => <Pressable key={c} accessibilityRole="radio" accessibilityLabel={`${label} ${n + 1} of ${list.length}`} accessibilityState={{ checked: value === n }} onPress={() => put({ [k]: n })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c, borderWidth: value === n ? 3 : 1, borderColor: value === n ? "#fff3d2" : "rgba(255,255,255,0.25)" }} />)}</Row></Group>);
   const Chips = ({ label, list, value, k }: { label: string; list: string[]; value: number; k: keyof Look }) => (
@@ -47,7 +49,7 @@ export default function Character() {
                 <View style={{ flex: 1 }}><T face="bold">{o.name}</T><T size={14.5} color={C.mute}>{have ? o.blurb : "Earned by finishing a chapter."}</T></View>{have ? null : <Icon name="lock" size={18} color={C.mute} />}
               </Pressable>); })}</View></Group>
             <Swatches label="Accent colour" list={ACCENTS} value={look.accent} k="accent" /><Chips label="Finishing touch" list={EXTRAS} value={look.extra} k="extra" /></> : null}
-          {tab === "you" ? <><Field label="Name" value={name} onChangeText={setName} maxLength={24} /><Group label="How should we refer to you?"><Row wrap gap={8}>{PRONOUNS.map((p) => <Chip key={p} text={p} on={pro === p} onPress={() => setPro(p)} />)}</Row></Group><T size={15} color={C.mute}>The story uses your name, and never assumes who you two are to each other.</T></> : null}
+          {tab === "you" ? <><Field label="Name" value={name} onChangeText={setName} maxLength={20} /><Group label="How should we refer to you?"><Row wrap gap={8}>{PRONOUNS.map((p) => <Chip key={p} text={p} on={pro === p} onPress={() => setPro(p)} />)}</Row></Group><T size={15} color={C.mute}>The story uses your name, and never assumes who you two are to each other.</T></> : null}
         </ScrollView>
         <View style={{ padding: 14, gap: 10, borderTopWidth: 1, borderColor: s.line }}>{task.error ? <Note tone="bad">{task.error}</Note> : null}<Btn kind="gold" title={q.first ? "That's me" : "Save"} busy={task.busy} disabled={name.trim().length < 2} onPress={save} testID="save-look" /></View>
       </Panel>

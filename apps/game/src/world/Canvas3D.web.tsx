@@ -3,14 +3,16 @@ import * as THREE from "three";
 import { type CanvasProps, Pace, type Stage3D } from "./stage";
 import type { Quality } from "./materials";
 
+/** Test machines have no GPU. Browser tests ask for a drawing only when they want a picture; everything else runs as usual. */
+const TEST = process.env.EXPO_PUBLIC_TEST === "1", drawNow = () => { const g = globalThis as { __draw?: number }; if (g.__draw === undefined) return true; if (g.__draw <= 0) return false; g.__draw--; return true; };
 /** Pick a starting point from what the browser tells us; the pace-keeper corrects it from there. */
 function guess(): Quality {
   const n = navigator as Navigator & { deviceMemory?: number }, coarse = matchMedia("(pointer: coarse)").matches;
   if ((n.deviceMemory ?? 8) <= 3 || (n.hardwareConcurrency ?? 8) <= 3) return "low";
   return coarse || (n.hardwareConcurrency ?? 8) <= 5 ? "medium" : "high";
 }
-export function Canvas3D<T extends Stage3D>({ make, quality, onReady, onFrame, onFail }: CanvasProps<T>) {
-  const ref = useRef<HTMLCanvasElement | null>(null), cb = useRef({ onReady, onFrame, onFail }); cb.current = { onReady, onFrame, onFail };
+export function Canvas3D<T extends Stage3D>({ make, quality, active = true, onReady, onFrame, onFail }: CanvasProps<T>) {
+  const ref = useRef<HTMLCanvasElement | null>(null), cb = useRef({ onReady, onFrame, onFail }); cb.current = { onReady, onFrame, onFail }; const awake = useRef(active); awake.current = active;
   const q = quality === "auto" ? guess() : quality;
   useEffect(() => {
     const canvas = ref.current!; let gl: THREE.WebGLRenderer;
@@ -20,7 +22,7 @@ export function Canvas3D<T extends Stage3D>({ make, quality, onReady, onFrame, o
     size(); const ro = new ResizeObserver(size); ro.observe(canvas.parentElement!);
     cb.current.onReady?.(stage);
     let raf = 0, last = performance.now(), lost = false;
-    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost) return; const dt = (now - last) / 1000; last = now; stage.update(dt); stage.render(); cb.current.onFrame?.(stage, dt); if (pace.frame(dt)) size(); };
+    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost || !awake.current) { last = now; return; } const dt = (now - last) / 1000; last = now; stage.update(dt); if (!TEST || drawNow()) stage.render(); cb.current.onFrame?.(stage, dt); if (pace.frame(dt)) size(); };
     raf = requestAnimationFrame(frame);
     const onLost = (e: Event) => { e.preventDefault(); lost = true; }, onBack = () => { lost = false; size(); };
     canvas.addEventListener("webglcontextlost", onLost); canvas.addEventListener("webglcontextrestored", onBack);

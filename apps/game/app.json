@@ -2,13 +2,108 @@
   "expo": {
     "name": "Tuntun",
     "slug": "tuntun",
+    "description": "Two voices. Two perspectives. One unforgettable journey.",
     "version": "0.1.0",
     "scheme": "tuntun",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0b1622",
-    "web": { "output": "single", "bundler": "metro" },
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "icon": "./assets/brand/icon.png",
+    "ios": {
+      "bundleIdentifier": "app.tuntun.game",
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.tuntun.game",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundImage": "./assets/brand/adaptive-background.png",
+        "monochromeImage": "./assets/brand/monochrome.png",
+        "backgroundColor": "#0f2839"
+      },
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.FOREGROUND_SERVICE_CAMERA",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/brand/favicon.png",
+      "themeColor": "#0b1622",
+      "backgroundColor": "#0b1622"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 180,
+          "backgroundColor": "#0b1622"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "expo-font",
+      "expo-asset",
+      [
+        "@cloudflare/react-native-webrtc",
+        {
+          "microphonePermission": "Tuntun uses the microphone so that you and your partner can talk while you play. Nothing is recorded.",
+          "cameraPermission": "Tuntun never uses the camera. This line is here only because the voice library is able to."
+        }
+      ],
+      [
+        "@cloudflare/realtimekit-react-native",
+        {
+          "microphonePermission": "Tuntun uses the microphone so that you and your partner can talk while you play. Nothing is recorded.",
+          "cameraPermission": false,
+          "libraryPermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "extraProguardRules": "-keep class realtimekit.org.webrtc.** { *; }\n-dontwarn org.chromium.build.BuildHooksAndroid"
+          },
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "./plugins/with-voice-release"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

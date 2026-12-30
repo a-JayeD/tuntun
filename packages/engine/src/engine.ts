@@ -225,11 +225,16 @@ export function createEngine({ chapters, mechanics }: EngineOptions) {
 
     const role = s.roles[seat];
     const st = s.stage!;
+    const beat = beatOf(s) as StageBeat;
+    // Solving a stage does not end the search for its keepsake; moving on does.
+    if (a.type === "dig") {
+      keepsakeAct(s, role, a, fx);
+      return { state: s, fx };
+    }
     if (st.solvedAt !== undefined) {
       if (a.type === "continue") return { state: s, fx, ...advance(s, fx) };
       throw new Reject("ALREADY_SOLVED");
     }
-    const beat = beatOf(s) as StageBeat;
     if (a.type === "hint") {
       const pool = beat.hints[role];
       if (st.hints[role] >= pool.length) throw new Reject("NO_MORE_HINTS");
@@ -237,10 +242,6 @@ export function createEngine({ chapters, mechanics }: EngineOptions) {
       st.hints[role]++;
       st.hintAt[role] = s.gt + HINT_DELAY[s.difficulty];
       s.tally[seat].hints++;
-      return { state: s, fx };
-    }
-    if (a.type === "dig") {
-      keepsakeAct(s, role, a, fx);
       return { state: s, fx };
     }
     const m = mechanicOf(st.kind);

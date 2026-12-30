@@ -40,7 +40,7 @@ const cliff: SceneDef = {
 const lobby: SceneDef = {
   env: { bg: "#1f1722", fog: ["#2c202e", 16, 50], hemi: ["#b8a2bc", "#33201f", 1.15], key: { c: "#ffe0b8", i: 1.4, at: [6, 13, 8] }, rim: ["#a9e0d8", 0.4], cam: { dist: 9.8, pitch: 0.45 }, exposure: 1.16 },
   build(b) {
-    const { k, w, d } = b;
+    const { k } = b;
     walls(b, 5.6, "#5c3a50", { top: "#6f4a60", trim: "#3a2520", dado: "#4a2f2a", dadoH: 1.4 }); paper(b, 4.6, PLUM, "#8a5f74");
     for (let i = 0; i < 20; i++) for (let j = 0; j < 13; j++) k.box(0.985, 0.05, 0.985, (i + j) % 2 ? "#cbbfae" : "#4a4148", { x: -9.5 + i, z: -6 + j, y: -0.05, g: 0, j: 0.06 });
     k.plane(2.6, 11, "#8a2f38", { y: 0.012, z: 1.0, j: 0 }); for (const s of [-1, 1]) k.plane(0.12, 11, BRASS, { x: s * 1.15, y: 0.016, z: 1.0, j: 0 });
@@ -80,7 +80,7 @@ const lift: SceneDef = {
     // A cage of brass, with the hotel sliding past behind it.
     const floors = b.add(new THREE.Group()); const cell = (kk: Kit, i: number) => { kk.card(w + 6, 5, ["#5c3a50", "#3f5a5a", "#5a4a38", "#3f4a6a"][i % 4], { z: -d / 2 - 1.2, l: "wall" }); kk.box(w + 6, 0.4, 0.5, "#2a1f24", { z: -d / 2 - 1.0 }); for (const x of [-3, 0, 3]) { kk.box(1.1, 2.3, 0.1, "#3a2520", { x, y: 0.4, z: -d / 2 - 1.12 }); kk.ball(0.06, BRASS, { x: x + 0.35, y: 1.5, z: -d / 2 - 1.03 }); } for (const x of [-1.5, 1.5]) { kk.box(0.14, 0.3, 0.1, BRASS, { x, y: 2.4, z: -d / 2 - 1.1 }); kk.ball(0.1, "#ffcf8a", { l: "glow", x, y: 2.8, z: -d / 2 - 1.05 }); } };
     const cells = [0, 1, 2, 3].map((i) => b.piece({ y: i * 5 }, (kk) => cell(kk, i), floors)); let y = 0, floor = 1;
-    b.every(({ view, dt, kind }) => { const go = kind === "lift" && !view.open; floor += dt * (go ? 1.9 : 0); y = floor % 20; if (!go) y = Math.round(floor / 5) * 5, floor += (y - floor) * Math.min(1, dt * 3), (y = floor); cells.forEach((c, i) => { c.position.y = (((i * 5 - y) % 20) + 20) % 20 - 10; }); });
+    b.every(({ view, dt, kind }) => { const go = kind === "lift" && !view.open; floor += dt * (go ? 1.9 : 0); y = floor % 20; if (!go) { floor += (Math.round(floor / 5) * 5 - floor) * Math.min(1, dt * 3); y = floor; } cells.forEach((c, i) => { c.position.y = (((i * 5 - y) % 20) + 20) % 20 - 10; }); });
     for (let i = 0; i <= 20; i++) k.bar([-w / 2 + i * (w / 20), 0, -d / 2], [-w / 2 + i * (w / 20), 4.2, -d / 2], i % 5 ? 0.018 : 0.05, BRASS, { n: 6 }); for (const y0 of [0.04, 1.1, 3.2, 4.2]) k.box(w, 0.07, 0.08, BRASS, { y: y0, z: -d / 2 }); for (let i = 0; i < 10; i++) k.ring(0.36, 0.018, BRASS, { x: -4.5 + i, y: 3.68, z: -d / 2, n: 18 });
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) k.bar([s * w / 2, 0, -d / 2 + i * 0.75], [s * w / 2, 3.2, -d / 2 + i * 0.75], 0.02, BRASS, { n: 6 });
     b.piece({ y: 3.6, z: -0.6 }, (kk) => chandelier(kk, 0.5), undefined, false); b.lamp(0, 3.4, -0.6, "#ffd9a0", { i: 24, r: 10, glow: 2.4, op: 0.4 }); k.at({ x: 0, z: 2.8 }, () => { k.box(1.6, 0.42, 0.5, "#7a3b44", { b: 0.06 }); }); b.solid(0, 2.9, 1.7, 0.6);
@@ -90,7 +90,7 @@ const lift: SceneDef = {
 const ballroom: SceneDef = {
   env: { bg: "#171520", fog: ["#241f30", 18, 60], hemi: ["#a9a2d0", "#33231f", 1.0], key: { c: "#ffe6c4", i: 1.3, at: [7, 14, 9] }, rim: ["#b0e8e0", 0.45], cam: { dist: 10.4, pitch: 0.42 }, exposure: 1.16 },
   build(b) {
-    const { k, w, d } = b;
+    const { k, d } = b;
     walls(b, 6.6, "#3f4668", { top: "#525a80", trim: "#c9973f", dado: "#343a58", dadoH: 1.3 });
     // A parquet star under a ceiling of candles.
     for (let i = 0; i < 22; i++) for (let j = 0; j < 15; j++) for (let s = 0; s < 3; s++) k.box((i + j) % 2 ? 0.97 : 0.31, 0.05, (i + j) % 2 ? 0.31 : 0.97, ["#8a5f42", "#9a6c4a", "#7d5439"][(i * 3 + j + s) % 3], { x: -10.5 + i + ((i + j) % 2 ? 0 : (s - 1) * 0.33), z: -7 + j + ((i + j) % 2 ? (s - 1) * 0.33 : 0), y: -0.05, g: 0, b: 0.006 });

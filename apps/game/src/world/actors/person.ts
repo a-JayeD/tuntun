@@ -112,7 +112,7 @@ export class Person {
       k.ball(0.036, skin, { ...S, y: 0.215, z: 0.224, sy: 0.9, n: 8 });
       for (const s of [-1, 1]) {
         k.ball(0.045, skin, { ...S, x: s * 0.215, y: 0.235, sx: 0.55, n: 8 });
-        k.ball(0.04, mix(skin, "#e0654f", 0.32), { ...S, x: s * 0.118, y: 0.165, z: 0.178, sz: 0.32, sy: 0.72, n: 8 });
+        k.ball(0.04, mix(skin, "#e0654f", 0.32), { ...S, x: s * 0.122, y: 0.178, z: 0.172, sz: 0.2, sy: 0.66, ry: s * 0.6, n: 10 });
       }
       this.hair(k, l.hair, hair, accent, S);
       if (n.beard) { k.ball(0.17, n.beard, { ...S, y: 0.1, z: 0.09, sy: 0.85, sz: 0.85, n: 12 }); for (const s of [-1, 1]) k.ball(0.055, n.beard, { ...S, x: s * 0.045, y: 0.178, z: 0.212, sx: 1.2, sy: 0.45, sz: 0.5, n: 8 }); }
@@ -148,7 +148,7 @@ export class Person {
     const lock = (x: number, y: number, z: number, r: number, sy = 1) => k.ball(r, c, { ...S, x, y, z, sy, n: 9 });
     switch (style) {
       case 0: cap(0.232); lock(0.06, 0.43, 0.13, 0.055, 0.6); break;
-      case 1: cap(0.238); for (let i = 0; i < 17; i++) { const a = i * 2.4, r = 0.215 * Math.sqrt((i + 1) / 17); lock(Math.cos(a) * r, 0.44 - r * 0.42, Math.sin(a) * r - 0.045, 0.078); } break;
+      case 1: cap(0.238); for (let i = 0; i < 17; i++) { const a = i * 2.4, r = 0.215 * Math.sqrt((i + 1) / 17); const z = Math.sin(a) * r - 0.045, up = Math.max(0, z); lock(Math.cos(a) * r, 0.44 - r * 0.42 + up * 0.55, z - up * 0.12, 0.078 - up * 0.09); } break;
       case 2: cap(0.243); for (let i = 0; i < 9; i++) { const a = -0.35 + (i / 8) * (Math.PI + 0.7); lock(Math.cos(a) * 0.205, 0.17, -Math.sin(a) * 0.19, 0.082, 1.75); } lock(0.09, 0.4, 0.165, 0.075, 0.55); lock(-0.05, 0.41, 0.17, 0.07, 0.5); break;
       case 3: cap(0.243); for (let i = 0; i < 9; i++) { const a = -0.25 + (i / 8) * (Math.PI + 0.5); lock(Math.cos(a) * 0.2, 0.1, -Math.sin(a) * 0.19, 0.085, 2.7); } lock(0.1, 0.39, 0.16, 0.08, 0.6); break;
       case 4: cap(0.238); k.ball(0.098, c, { ...S, y: 0.485, z: -0.12, n: 12 }); k.ring(0.06, 0.014, accent, { ...S, y: 0.43, z: -0.09, rx: 1.1, n: 12 }); lock(-0.13, 0.36, 0.15, 0.045, 1.3); break;
@@ -170,7 +170,7 @@ export class Person {
     this.talking = Math.max(0, this.talking - dt);
     const t = this.phase, P = this.pose, s = Math.sin(t), c2 = Math.cos(t);
     for (const b of BONES) P[b].set(0, 0, 0);
-    let bob = 0, sink = 0;
+    let bob: number, sink = 0;
     const arms = (lx: number, lz: number, le: number, rx: number, rz: number, re: number) => { P.armL.set(lx, 0, lz); P.foreL.set(le, 0, 0); P.armR.set(rx, 0, -rz); P.foreR.set(re, 0, 0); };
     if (moving) {
       const run = this.anim === "run" ? 1 : 0.62;
