@@ -160,9 +160,9 @@ export const chapter05: ChapterDef = {
       id: "c5-finale", scene: "ht_heart", mood: "emotional", title: "The whole of the message", journal: ["quiet-tide", "ch5-summary"],
       lines: [
         say("narrator", "The heart beats. All through the hotel, doors open. Every room lets go of what it was holding.", { fx: [sfx("heartbeat")], cue: "release" }),
-        say("recording", "“Marguerite Vale. This is for whoever comes after.”", { mood: "mystery" }),
-        say("recording", "“There was a night when someone sent a false signal down the Threadway. ‘Come to the water, it is safe.’ In our own voices. Nineteen boats. We never found out who.”"),
-        say("recording", "“So Eskil and I built something to stop it ever happening again. A tide of quiet, to swallow any message that might hurt somebody.”"),
+        say("recording", "“This is for whoever comes after. My name doesn't matter. You may call me M.”", { mood: "mystery" }),
+        say("recording", "“There was a night, and there were nineteen boats, and — no. I'm sorry. I can't say that part out loud.”"),
+        say("recording", "“So I built something, to stop it ever happening again. A tide of quiet, to swallow any message that might hurt somebody.”"),
         say("recording", "“It worked. Then it went on working. It can't tell a lie from a lullaby, you see. We never taught it the difference. We didn't know how.”"),
         say("B", "The Quiet Tide. It isn't a monster."),
         say("A", "It's a promise somebody forgot to end."),

@@ -6,4 +6,6 @@ export { GLYPHS, FLASH_TOLERANCE } from "./mechanics/ch1";
 export { LANDMARKS, PAINTINGS, RAVINE_STEPS } from "./mechanics/ch2";
 export { DISHES, STAGES, MARKET_NOTES } from "./mechanics/ch3";
 export { ALPHABET } from "./mechanics/ch4";
+export { LANES, PARTS, PETALS } from "./mechanics/story1";
+export { FRAME, WOOD, passage, runs } from "./mechanics/story2";
 export { STEPS, HEART_HALF, bellCount } from "./mechanics/ch5";

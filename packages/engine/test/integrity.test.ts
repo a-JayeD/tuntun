@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS, CHAPTER_REGISTRY } from "@tuntun/content";
+import { ACHIEVEMENTS, CHAPTERS, CHAPTER_REGISTRY, JOURNAL, KEEPSAKES } from "@tuntun/content";
 import { decide, type Memory } from "@tuntun/testkit";
 import { MECHANICS, Reject, createEngine, type GameState, type Role, type StageBeat } from "../src/index";
 
@@ -78,13 +78,26 @@ describe("keepsakes", () => {
 });
 
 describe("integrity", () => {
-  it("refuses to start chapters that do not exist yet", () => {
-    for (const c of CHAPTER_REGISTRY) {
-      const code = attempt(() => void engine.create({ chapter: c.number, seed: 1, difficulty: "adventure" }));
-      expect(code).toBe(c.status === "playable" ? null : "CHAPTER_NOT_PLAYABLE");
-    }
+  it("starts every chapter on the map, and refuses any other", () => {
     expect(CHAPTER_REGISTRY).toHaveLength(18);
-    expect(CHAPTER_REGISTRY.filter((c) => c.status === "playable").map((c) => c.number)).toEqual([1, 2, 3, 4, 5]);
+    for (const c of CHAPTER_REGISTRY) { expect(c.status).toBe("playable"); expect(attempt(() => void engine.create({ chapter: c.number, seed: 1, difficulty: "adventure" }))).toBeNull(); }
+    for (const n of [0, 19, -1, 1.5, Number.NaN]) expect(attempt(() => void engine.create({ chapter: n, seed: 1, difficulty: "adventure" }))).toBe("CHAPTER_NOT_PLAYABLE");
+  });
+
+  it("every journal page, keepsake and achievement a chapter hands out exists, and every one is handed out", () => {
+    const pages = CHAPTERS.flatMap((c) => c.beats.flatMap((b) => b.journal ?? [])), kept = CHAPTERS.flatMap((c) => c.beats.flatMap((b) => (b.type === "stage" && b.keepsake ? [[c.number, b.keepsake.id, b.keepsake.spots.some((s) => s.id === b.keepsake!.answer)] as const] : [])));
+    expect([...new Set(pages)].sort()).toEqual(JOURNAL.map((j) => j.id).sort());
+    expect(kept.map(([n, id]) => `${n} ${id}`).sort()).toEqual(KEEPSAKES.map((k) => `${k.chapter} ${k.id}`).sort()); expect(kept.every(([, , ok]) => ok)).toBe(true);
+    const earned = new Set([...CHAPTERS.flatMap((c) => c.achievements.map((a) => a.id)), "equal-weight"]); expect([...earned].sort()).toEqual(ACHIEVEMENTS.map((a) => a.id).sort());
+  });
+
+  it("the last choice leads to exactly one of three endings", () => {
+    const { s } = play(18, 4, (x) => x.cutscene?.id === "c18-choice" && x.cutscene.line >= 5), endings: Record<string, string[]> = {};
+    for (const id of ["rebuild", "destroy", "leave"]) {
+      let e = engine.dispatch(engine.dispatch(s, "p1", { type: "choose", option: id }).state, "p2", { type: "choose", option: id }).state; const seen: string[] = [];
+      while (e.status === "playing") { seen.push(e.cutscene!.id); e = engine.tick(e, 500).state; e = engine.dispatch(engine.dispatch(e, "p1", { type: "skip" }).state, "p2", { type: "skip" }).state; } endings[id] = seen;
+    }
+    expect(endings).toEqual({ rebuild: ["c18-rebuild"], destroy: ["c18-destroy"], leave: ["c18-leave"] });
   });
 
   it("never mutates the state it is given, and survives being saved as JSON", () => {
@@ -126,6 +139,11 @@ describe("each player only ever receives their own half", () => {
     [2, "camp", "A", ["guide", "burrow"]], [2, "cave", "A", ["right", "down", "pits", "start"]], [2, "radio", "A", ["rules"]], [2, "radio", "B", ["wires"]],
     [3, "market", "A", ["prices"]], [3, "shift1", "A", ["book", "customers"]], [4, "reel", "A", ["groups", "note"]], [4, "reel", "B", ["table"]],
     [5, "checkin", "A", ["echo", "bell"]], [5, "lift", "A", ["memory"]],
+    [6, "launch", "A", ["pages"]], [6, "launch", "B", ["plate", "switches"]], [6, "ascent", "A", ["ahead"]], [6, "ascent", "B", ["drift"]], [6, "voice", "A", ["goal"]], [6, "voice", "B", ["now"]],
+    [7, "climb", "A", ["blocks"]], [7, "cat", "A", ["squeaks"]], [7, "cat", "B", ["mood", "left"]], [7, "machine", "B", ["goal"]], [8, "points", "A", ["rusty", "parcel"]], [8, "points", "B", ["signs", "points"]],
+    [9, "shards", "A", ["tiles"]], [9, "free", "A", ["calm"]], [9, "free", "B", ["over", "ropes"]], [10, "practice", "A", ["bottles", "heat_now", "stirred"]], [10, "practice", "B", ["look", "stirs", "way", "name"]],
+    [11, "jacks", "A", ["lift", "tip"]], [11, "jacks", "B", ["lean", "twist"]], [12, "forks", "A", ["shows", "tilt"]], [12, "forks", "B", ["roads", "sun"]], [14, "maze", "A", ["right", "down", "puffs"]], [14, "maze", "B", ["dizzy", "ways", "mark"]],
+    [16, "storm", "A", ["parts"]], [16, "storm", "B", ["hits"]], [17, "photos", "B", ["beasts", "marks", "want", "still"]],
   ];
   it.each(secrets)("chapter %i / %s: role %s never sees %j", (chapter, id, role, keys) => {
     const s = stageStart(chapter, id);

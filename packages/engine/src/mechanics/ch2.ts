@@ -1,5 +1,6 @@
 import { other, type Ctx, type Mechanic, type Prop, type Role } from "../types";
 import { angleDiff, clamp, int, mod, need, str, unknown } from "../util";
+import { told } from "./story1";
 import { near, type Spot } from "./ch1";
 
 /* ------------------------------------------------------------------ 1. Washed Ashore (gather, craft, survive) */
@@ -233,7 +234,7 @@ export const ravine: Mechanic<Ravine> = {
       need(s.tension >= 30, "SLACK", "The rope is too slack to stand on. Ask for tension!");
       need(s.tension <= 90, "TAUT", "The rope is humming like a harp string. Ask for slack!");
       const next = s.step + 1;
-      if (s.rotten.includes(next) && !s.boards.includes(next)) return slip("The plank just— AAAAAaaa I'm fine. I'm holding on.");
+      if (s.rotten.includes(next) && !s.boards.includes(next)) return slip(told(ctx, "plank", "The plank just— AAAAAaaa I'm fine. I'm holding on."));
       s.step = next;
       s.tension = clamp(s.tension - 9, 0, 100);
       ctx.fx({ t: "sfx", id: "plank" });
@@ -243,7 +244,7 @@ export const ravine: Mechanic<Ravine> = {
         ctx.fx({ t: "sfx", id: "discover" });
         if (s.leg === 1) { s.done = true; return; }
         Object.assign(s, plan(ctx), { leg: 1 });
-        ctx.fx({ t: "toast", text: "One across! Now trade places: the one who crossed holds the rope.", tone: "good" });
+        ctx.fx({ t: "toast", text: told(ctx, "across", "One across! Now trade places: the one who crossed holds the rope."), tone: "good" });
       }
     } else if (a.type === "brace") {
       need(role === crosser && s.dangling === 0, "NOT_NOW");
@@ -281,7 +282,7 @@ export const ravine: Mechanic<Ravine> = {
       s.falls++;
       ctx.mistake();
       ctx.fx({ t: "shake", power: 0.8 });
-      ctx.fx({ t: "bubble", who: s.leg === 0 ? "A" : "B", text: ctx.pick(["WIND! Nobody said WIND!", "I am a FLAG! I have become a FLAG!"]) });
+      ctx.fx({ t: "bubble", who: s.leg === 0 ? "A" : "B", text: ctx.pick((ctx.cfg.say?.winds ?? ["WIND! Nobody said WIND!", "I am a FLAG! I have become a FLAG!"]) as string[]) });
     } else if (s.step > 0) ctx.fx({ t: "toast", text: "The gust howls past. The rope holds.", tone: "good" });
   },
   view: (s, role, ctx) => {

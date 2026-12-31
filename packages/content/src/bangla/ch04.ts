@@ -73,7 +73,7 @@ export const bangla04: Record<string, string> = {
   "Eight. Seventeen. The mechanism unlocks — hold both keys, together, and do not let go.": "আট। সতেরো। যন্ত্রটা খুলে গেল — দুজনে একসাথে দুটো key ধরে রাখো, ছেড়ো না।",
   // The names on the recording
   "Odalys Finch?": "আপনিই… Odalys Finch?",
-  "Marguerite. M. And E. The two keepers. The two hands in the journal.": "Marguerite। M। আর E। সেই দুজন keeper। Journal-এর সেই দুটো হাতের লেখা।",
+  "M. and E. The two keepers. The two hands in the journal.": "M. আর E.। সেই দুজন keeper। Journal-এর সেই দুটো হাতের লেখা।",
   "The town is waiting upstairs. What do you tell them?": "পুরো শহর উপরে অপেক্ষা করছে। ওদের কী বলবে?",
   "Everything. It is their hour.": "সবকিছু। ঘণ্টাটা তো ওদেরই।",
   "That Finch kept them safe. The rest is Finch's to tell.": "Finch ওদের বাঁচিয়ে রেখেছিল। বাকিটা Finch নিজেই বলুক।",

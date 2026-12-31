@@ -1,5 +1,6 @@
 import { other, type Mechanic, type Prop, type Role } from "../types";
 import { int, mod, need, unknown } from "../util";
+import { told } from "./story1";
 import { near, type Spot } from "./ch1";
 
 /* ------------------------------------------------------------------ 1. Checking In */
@@ -221,15 +222,15 @@ export const waltz: Mechanic<Waltz> = {
       s.streak++;
       ctx.contribute("A", "dance");
       ctx.contribute("B", "dance");
-      ctx.fx({ t: "sfx", id: "waltz" });
-      if (s.streak === 5) ctx.fx({ t: "toast", text: "The ghosts have stopped dancing to watch.", tone: "good" });
+      ctx.fx({ t: "sfx", id: ctx.cfg.sound ?? "waltz" });
+      if (s.streak === 5) ctx.fx({ t: "toast", text: told(ctx, "streak", "The ghosts have stopped dancing to watch."), tone: "good" });
     } else {
       s.stumbles++;
       s.streak = 0;
       ctx.mistake();
       if (s.at % 4 !== 0) s.at--;
       ctx.fx({ t: "sfx", id: "thud" });
-      ctx.fx({ t: "bubble", who: !okA ? "A" : "B", text: ctx.pick(["That was your foot. That was BOTH your feet.", "I turned. Into a pillar.", "A ghost just said ‘ouch’ out of politeness.", "I bowed at a lamp."]) });
+      ctx.fx({ t: "bubble", who: !okA ? "A" : "B", text: ctx.pick((ctx.cfg.say?.stumbles ?? ["That was your foot. That was BOTH your feet.", "I turned. Into a pillar.", "A ghost just said ‘ouch’ out of politeness.", "I bowed at a lamp."]) as string[]) });
     }
   },
   tick: (s, _dt, ctx) => {
@@ -238,7 +239,7 @@ export const waltz: Mechanic<Waltz> = {
     if (s.at % 4 !== 0) s.at--;
     s.chosen = {};
     s.streak = 0;
-    ctx.fx({ t: "toast", text: "The music sweeps on without you.", tone: "bad" });
+    ctx.fx({ t: "toast", text: told(ctx, "late", "The music sweeps on without you."), tone: "bad" });
   },
   view: (s, role, ctx) => ({ at: s.at, total: s.cards.A.length, partnerMoves: s.cards[other(role)].slice(s.at, s.at + 3).map((m) => STEPS[m]), chosen: s.chosen[role] ?? null, partnerChosen: s.chosen[other(role)] !== undefined, stumbles: s.stumbles, left: s.limit ? Math.max(0, s.limit - (ctx.gt - s.beatAt)) / s.limit : null }),
   solved: (s) => s.at >= s.cards.A.length,
@@ -374,7 +375,7 @@ export const heart: Mechanic<Heart> = {
       if (reached(s)) {
         s.phase = "pulse";
         ctx.fx({ t: "sfx", id: "heartbeat" });
-        ctx.fx({ t: "toast", text: "Light runs all the way through. It needs a rhythm now: one, then the other, like footsteps.", tone: "good" });
+        ctx.fx({ t: "toast", text: told(ctx, "through", "Light runs all the way through. It needs a rhythm now: one, then the other, like footsteps."), tone: "good" });
       }
     } else if (a.type === "beat") {
       need(s.phase === "pulse", "NOT_NOW");

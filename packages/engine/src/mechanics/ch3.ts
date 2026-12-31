@@ -1,5 +1,6 @@
 import { type Mechanic, type Prop, type Role } from "../types";
 import { clamp, int, need, str, unknown } from "../util";
+import { told } from "./story1";
 import { near, type Spot } from "./ch1";
 
 /* ------------------------------------------------------------------ Kitchen data */
@@ -15,6 +16,10 @@ export const DISHES: Record<string, Dish> = Object.fromEntries(
     ["bun", "Honey Bun", "oven", ["flour", "honey", "butter"], 3, 8],
     ["prawns", "Pepper Prawns", "pan", ["prawn", "pepper", "lemon"], 2, 13],
     ["dumplings", "Moon Dumplings", "pot", ["flour", "prawn", "leek"], 1, 14],
+    ["loaf", "Sunrise Loaf", "oven", ["flour", "salt", "butter"], 3, 9],
+    ["porridge", "Miller's Porridge", "pot", ["cream", "honey", "salt"], 2, 8],
+    ["pancake", "Cloud Pancake", "pan", ["flour", "egg", "cream"], 3, 9],
+    ["tart", "Lemon Tart", "oven", ["flour", "lemon", "egg"], 3, 10],
     ["stew", "Keeper's Stew", "pot", ["potato", "onion", "fish", "pepper"], 2, 15],
   ] as [string, string, Dish["station"], string[], 1 | 2 | 3, number][]).map(([id, name, station, ings, until, price]) => [id, { id, name, station, ings, until, price }]),
 );
@@ -303,7 +308,7 @@ export const goat: Mechanic<Goat> = {
   init: (ctx) => ({ x: ctx.cfg.start[0], z: ctx.cfg.start[1], ry: 0, phase: "loose", pin: 0, eaten: 0, eatAt: ctx.gt + 6000, holding: null, wander: ctx.rand() * 6.28, speed: 0 }),
   act: (s, role, a, ctx) => {
     if (a.type === "hold") {
-      need(s.phase === "herd", "NOT_NOW", "The goat still has the menu. Get that back first.");
+      need(s.phase === "herd", "NOT_NOW", told(ctx, "loose", "The goat still has the menu. Get that back first."));
       if (a.on === true) {
         need(near(ctx, role, ctx.cfg.door, 2.4), "TOO_FAR");
         s.holding = role;
@@ -348,19 +353,19 @@ export const goat: Mechanic<Goat> = {
         s.phase = "herd";
         ctx.contribute("A", "corner");
         ctx.contribute("B", "corner");
-        ctx.fx({ t: "sfx", id: "goat" });
-        ctx.fx({ t: "toast", text: "The goat spits out the menu, deeply offended. Now get it out: one holds the door and keeps low, the other shoos.", tone: "good" });
+        ctx.fx({ t: "sfx", id: ctx.cfg.sound ?? "goat" });
+        ctx.fx({ t: "toast", text: told(ctx, "herd", "The goat spits out the menu, deeply offended. Now get it out: one holds the door and keeps low, the other shoos."), tone: "good" });
       }
     } else if (s.holding && Math.hypot(s.x - ctx.cfg.door[0], s.z - ctx.cfg.door[1]) < 1.9) {
       s.phase = "out";
       ctx.fx({ t: "sfx", id: "goat" });
-      ctx.fx({ t: "bubble", who: "goat", text: "Mehh. (It is taking a napkin. For the road.)" });
+      ctx.fx({ t: "bubble", who: "goat", text: told(ctx, "out", "Mehh. (It is taking a napkin. For the road.)") });
     }
     if (ctx.gt >= s.eatAt && s.phase === "loose") {
       s.eatAt = ctx.gt + 9000 * ctx.ease;
       s.eaten++;
       ctx.fx({ t: "sfx", id: "munch" });
-      ctx.fx({ t: "bubble", who: "goat", text: ["*eats the specials board*", "*eats a tablecloth*", "*eats the till receipt while maintaining eye contact*", "*eats someone's hat*"][(s.eaten - 1) % 4] });
+      ctx.fx({ t: "bubble", who: "goat", text: ((ctx.cfg.say?.eats ?? ["*eats the specials board*", "*eats a tablecloth*", "*eats the till receipt while maintaining eye contact*", "*eats someone's hat*"]) as string[])[(s.eaten - 1) % 4] });
     }
   },
   view: (s, role) => ({ goat: { x: s.x, z: s.z, ry: s.ry, speed: s.speed }, phase: s.phase, pin: s.pin / 750, eaten: s.eaten, holding: s.holding === role ? "me" : s.holding ? "partner" : null }),
@@ -396,7 +401,7 @@ export const torn: Mechanic<Torn> = {
         s.rips++;
         ctx.mistake();
         ctx.fx({ t: "sfx", id: "thud" });
-        ctx.fx({ t: "toast", text: ctx.pick(["That would be soup with a hinge in it.", "Technically a sentence. Not technically a recipe.", "Nobody should ever cook that."]), tone: "bad" });
+        ctx.fx({ t: "toast", text: ctx.pick((ctx.cfg.say?.rips ?? ["That would be soup with a hinge in it.", "Technically a sentence. Not technically a recipe.", "Nobody should ever cook that."]) as string[]), tone: "bad" });
       }
       s.pick = {};
     } else if (a.type === "word") {
@@ -432,7 +437,7 @@ export const twotone: Mechanic<TwoTone> = {
   act: (s, role, a, ctx) => {
     if (a.type !== "tap") unknown(a);
     const note = role === "A" ? 0 : 1;
-    ctx.fx({ t: "sfx", id: note ? "pot-hi" : "pot-lo" });
+    ctx.fx({ t: "sfx", id: note ? (ctx.cfg.hi ?? "pot-hi") : (ctx.cfg.lo ?? "pot-lo") });
     if (s.notes[s.at] === note) {
       s.at++;
       ctx.contribute(role, "song");
@@ -442,8 +447,8 @@ export const twotone: Mechanic<TwoTone> = {
       s.slips++;
       ctx.mistake();
       s.at = Math.floor(s.at / 4) * 4;
-      ctx.fx({ t: "sfx", id: "splash" });
-      ctx.fx({ t: "bubble", who: role, text: ctx.pick(["That was my elbow.", "There is dumpling on the ceiling.", "I was SURE that was me."]) });
+      ctx.fx({ t: "sfx", id: ctx.cfg.slip ?? "splash" });
+      ctx.fx({ t: "bubble", who: role, text: ctx.pick((ctx.cfg.say?.slips ?? ["That was my elbow.", "There is dumpling on the ceiling.", "I was SURE that was me."]) as string[]) });
     }
   },
   view: (s, role) => ({ at: s.at, total: s.notes.length, notes: s.notes.map((n, i) => (i < s.at || i % 2 === (role === "A" ? 0 : 1) ? n : null)), slips: s.slips }),

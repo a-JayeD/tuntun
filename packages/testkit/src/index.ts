@@ -1,5 +1,5 @@
 import { CHAPTERS } from "@tuntun/content";
-import { ALPHABET, MARKET_NOTES, STAGES, bellCount, type Action, type ClientView, type Role, type StageBeat } from "@tuntun/engine";
+import { ALPHABET, MARKET_NOTES, STAGES, WOOD, bellCount, runs, type Action, type ClientView, type Role, type StageBeat } from "@tuntun/engine";
 
 /**
  * A pair of bots that play the way two people on a call would: every decision uses only what the two
@@ -404,6 +404,103 @@ const solvers: Record<string, Solver> = {
     const tile = left[0];
     return act(tile % cols < a.cols ? "A" : "B", "rotate", { tile });
   },
+
+  launch: (a, b) => {
+    if (a.phase === "go") return a.pressed ? act("B", "go") : act("A", "go");
+    const next = b.pages.find((p: any) => p.plate === a.plate).steps[a.at];
+    return act("A", "flip", { switch: a.switches.findIndex((x: any) => x.shape === next.shape && x.tint === next.tint) });
+  },
+  pilot: (a, b) => {
+    if (!a.ready) return act("A", "go");
+    if (!b.ready) return act("B", "go");
+    const next = b.ahead[0] as boolean[] | null; if (!next) return wait(250);
+    const end = (l: number) => Math.max(0, Math.min(a.lanes - 1, l + a.drift)), good = [0, 1, 2, 3, 4].filter((l) => !next[end(l)]).sort((x, y) => Math.abs(x - a.lane) - Math.abs(y - a.lane));
+    if (!good.length) return b.charge >= 1 ? act("B", "clear", { ahead: 1, lane: next.indexOf(true) }) : wait(250);
+    if (good[0] !== a.lane) return act("A", "steer", { dir: Math.sign(good[0] - a.lane) });
+    const wall = b.ahead.findIndex((r: boolean[] | null) => r?.every(Boolean)); return wall > 0 && b.charge >= 2 ? act("B", "clear", { ahead: wall + 1, lane: a.lane }) : wait(250);
+  },
+  juggle: (a, b, m) => {
+    if (!a.ready) return act("A", "go");
+    if (!b.ready) return act("B", "go");
+    const all = [...a.theirs.map((x: any) => ({ ...x, r: "B" })), ...b.theirs.map((x: any) => ({ ...x, r: "A" }))].filter((x) => x.level < 72).sort((x, y) => x.level - (x.surge ? 15 : 0) - y.level + (y.surge ? 15 : 0));
+    const t = all.find((x) => m.last !== x.r) ?? all[0]; m.last = undefined; if (!t || t.level > 72) return wait(250);
+    m.last = t.r; m.idle = !m.idle; return m.idle ? act(t.r as Role, "tend", { which: t.id }) : wait(400);
+  },
+  signal: (a, b) => {
+    for (const k of ["tall", "wide", "shift"] as const) if (a.now[k] !== b.goal[k]) return act(k === "wide" ? "B" : "A", "knob", { which: k, dir: k === "shift" ? 1 : Math.sign(b.goal[k] - a.now[k]) });
+    return act("B", "lock");
+  },
+  stack: (a, b, m) => {
+    const free = b.blocks.filter((x: any) => !b.gaps.some((g: any) => g.done && g.pile.includes(x.id))), open = a.gaps.map((g: any, i: number) => ({ ...g, i })).filter((g: any) => !g.done), key = JSON.stringify([open.map((g: any) => g.i), b.blocks.length]);
+    if (m.key !== key) {
+      const solve = (left: any[], gs: any[]): any[] | null => { if (!gs.length) return []; for (let mask = 1; mask < 1 << left.length; mask++) { const p = left.filter((_, i) => mask & (1 << i)); if (p.length > 4 || p.reduce((n, x) => n + x.h, 0) !== gs[0].need || !p.some((x) => x.flat)) continue; const rest = solve(left.filter((x) => !p.includes(x)), gs.slice(1)); if (rest) return [{ gap: gs[0].i, ids: [...p].sort((x, y) => Number(y.flat) - Number(x.flat)).map((x) => x.id) }, ...rest]; } return null; };
+      m.plan = solve(free, open); m.key = key; if (!m.plan) throw new Error("stack: unsolvable");
+    }
+    const { gap, ids } = m.plan[0], pile = b.gaps[gap].pile as number[];
+    if (pile.some((x, i) => ids[i] !== x)) return act("B", "take", { gap });
+    return pile.length < ids.length ? act("B", "put", { block: ids[pile.length], gap }) : act("A", "climb", { gap });
+  },
+  sneak: (a, b) => {
+    if (a.mood !== "calm") return a.ready <= 0 ? act("A", "distract") : wait(250);
+    if (a.left < 900) return wait(250);
+    return act("B", b.squeaks.includes(b.at + 1) ? "hop" : "step");
+  },
+  bloom: (a, b, m) => {
+    // Try things and remember what each note did, exactly as two people would.
+    for (const [r, me, them] of [["A", a, b], ["B", b, a]] as const) {
+      if (them.mine) continue; const seen = them.open as boolean[], M = (m[r] ??= { masks: {}, last: null });
+      if (M.last) { const mask = seen.reduce((x: number, v: boolean, i: number) => (v !== M.last.was[i] ? x | (1 << i) : x), 0); if (mask) { M.masks[M.last.note] = mask; M.last = null; } else return wait(100); }
+      const unknownNote = Array.from({ length: me.notes }, (_, i) => i).find((i) => M.masks[i] === undefined), shut = seen.reduce((x: number, v: boolean, i: number) => (v ? x : x | (1 << i)), 0); let note = unknownNote;
+      if (note === undefined) for (let p = 1; p < 1 << me.notes; p++) { let x = 0; for (let i = 0; i < me.notes; i++) if (p & (1 << i)) x ^= M.masks[i]; if (x === shut) { note = Array.from({ length: me.notes }, (_, i) => i).find((i) => p & (1 << i)); break; } }
+      if (note === undefined) throw new Error("bloom: unsolvable"); M.last = { note, was: [...seen] }; return act(r, "sing", { note });
+    }
+    return wait(100);
+  },
+  blueprint: (a, b) => { const i = a.goal.findIndex((g: any, k: number) => b.slots[k]?.part !== g.part || b.slots[k]?.rot !== g.rot); return i < 0 ? act("A", "test") : act("B", "fit", { slot: i, part: a.goal[i].part, rot: a.goal[i].rot }); },
+  echo: (a, b) => (!a.heard ? act("A", "listen") : act("B", "key", { key: b.chart.indexOf(a.chart[a.seq[b.at]]) })),
+
+  rails: (a, b) => {
+    const want = a.signs.indexOf(b.parcel) + 7; if (runs(a.points, b.rusty) + 7 === want) return act("B", "send");
+    const path: [number, number][] = []; for (let n = want; n > 0; n = Math.floor((n - 1) / 2)) path.unshift([Math.floor((n - 1) / 2), n % 2 ? 0 : 1]);
+    return act("A", "throw", { point: path.find(([p, side]) => (a.points[p] ^ (b.rusty.includes(p) ? 1 : 0)) !== side)![0] });
+  },
+  match: (a, b, _m, _va, _vb, cfg) => { const t = cfg.things.find((x: any) => !a.cards.find((c: any) => c.id === x.id).done); void b; return a.mine === t.id ? act("B", "offer", { id: cfg.pairs[t.id] }) : act("A", "offer", { id: t.id }); },
+  mosaic: (_a, b) => { const i = b.tiles.findIndex((t: any, k: number) => t.piece !== k); if (i >= 0) return act("B", "trade", { from: i, to: b.tiles[i].piece }); const r = b.tiles.findIndex((t: any) => t.rot); return r >= 0 ? act("B", "spin", { tile: r }) : act("A", "agree"); },
+  untangle: (a, b) => { if (b.calm < 62) return act("A", "hum"); const top = a.ropes.find((r: any) => !r.cut && !a.over.some(([, y]: [number, number]) => y === r.tint)); return act("B", "cut", { tag: top.tag }); },
+  brew: (a, b) => {
+    if (a.put) { const n = b.stirred[a.way]; return n < a.stirs ? act("B", "stir", { way: a.way }) : act("A", "taste"); }
+    if (b.heat !== a.heat) return act("A", "fire", { dir: Math.sign(a.heat - b.heat) });
+    return act("B", "add", { bottle: b.bottles.findIndex((x: any) => x.tint === a.look.tint && x.shape === a.look.shape && x.does === a.look.does) });
+  },
+  level: (a, b) => { const off = [b.lift + a.lean + b.tip + a.twist, b.lift - a.lean + b.tip - a.twist, b.lift + a.lean - b.tip - a.twist, b.lift - a.lean - b.tip + a.twist].map((x) => x / 4), i = off.findIndex((x) => x !== 0); return act(i === 0 || i === 3 ? "A" : "B", "jack", { corner: i, dir: -Math.sign(off[i]) }); },
+  forks: (a, b) => { const d = (((a.sun - b.tilt) % 8) + 8) % 8; return d ? act("B", "tilt", { dir: d > 4 ? -1 : 1 }) : act("A", "take", { road: a.roads.findIndex((r: any) => r.id === b.shows.id) }); },
+  labyrinth: (a, b, m) => {
+    const D: Record<string, number> = { n: -WOOD, s: WOOD, w: -1, e: 1 }, back: Record<string, string> = { n: "s", s: "n", w: "e", e: "w" };
+    if (a.moves === 0) m.at = b.start; if (m.want !== undefined && a.moves > m.moves) m.at = m.want; m.moves = a.moves; m.want = undefined; (m.maps ??= {})[+b.night] = { right: b.right, down: b.down };
+    if (!m.maps[1 - +b.night]) return act("B", "light");
+    const pass = (k: number, c: number, dir: string) => { const t = c + D[dir]; if (t < 0 || t >= WOOD * WOOD || ((dir === "e" || dir === "w") && Math.floor(t / WOOD) !== Math.floor(c / WOOD))) return -1; const lo = Math.min(c, t); return (dir === "e" || dir === "w" ? m.maps[k].right[lo] : m.maps[k].down[lo]) ? t : -1; };
+    const from = `${m.at},${+b.night}`, prev: Record<string, [string, string]> = {}, seen = new Set([from]), q = [from]; let hit = "";
+    while (q.length && !hit) { const x = q.shift()!, [c, k] = x.split(",").map(Number); if (c === b.goal) { hit = x; break; } const go = (y: string, how: string) => { if (!seen.has(y)) { seen.add(y); prev[y] = [x, how]; q.push(y); } }; for (const dir of ["n", "e", "s", "w"]) { const t = pass(k, c, dir); if (t >= 0) go(`${t},${k}`, dir); } go(`${c},${1 - k}`, "light"); }
+    if (!hit) throw new Error("labyrinth: unsolvable"); let how = ""; for (let x = hit; x !== from; x = prev[x][0]) how = prev[x][1];
+    if (how === "light") return act("B", "light"); m.want = m.at + D[how]; return act("A", "walk", { dir: a.dizzy ? back[how] : how });
+  },
+  defend: (a, b) => {
+    const need = a.hits.map((h: number, i: number) => h - b.parts[i]), worst = need.indexOf(Math.max(...need));
+    if (need[worst] > 0 && b.crews > 0 && (need[worst] > 10 || a.helped)) return act("B", "mend", { part: worst });
+    if (!a.helped) return act("A", "call", { part: worst });
+    if (b.crews > 0) return act("B", "mend", { part: b.parts.indexOf(Math.min(...b.parts)) });
+    return act("A", "brace");
+  },
+  photo: (a, b, m) => {
+    const w = a.beasts.find((x: any) => x.id === a.want.id); m.cam ??= { x: 3, y: 1 };
+    // The one with the camera says where it points by what stands around it; the edges settle the rest.
+    const mark = b.seen.find((o: any) => o.kind === "mark"); if (mark) { const at = a.marks.find((k: any) => k.id === mark.id); m.cam = { x: at.x - mark.x, y: at.y - mark.y }; }
+    const dx = Math.sign(w.x - m.cam.x), dy = Math.sign(w.y - m.cam.y);
+    if (dx || dy) { m.cam = { x: m.cam.x + dx, y: m.cam.y + dy }; return act("B", "aim", { dx, dy }); }
+    if (a.still < 1200) return a.ready <= 0 ? act("A", "whistle") : wait(300);
+    return act("B", "snap");
+  },
+  recall: (a, b, _m, _va, _vb, cfg) => { const f = a.finder ? a : b, clue = a.finder ? b.clue : a.clue, id = cfg.memories.find((x: any) => x.clue === clue).id; void f; return act(a.finder ? "A" : "B", "light", { id }); },
 };
 void ALPHABET;
 

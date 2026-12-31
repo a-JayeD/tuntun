@@ -87,6 +87,7 @@ export function createEngine({ chapters, mechanics }: EngineOptions) {
 
   function enterBeat(s: GameState, fx: Fx[]) {
     const ch = chapterOf(s);
+    for (let b = ch.beats[s.beat]; b?.type === "cutscene" && b.when && s.flags[b.when.flag] !== b.when.is; b = ch.beats[s.beat]) s.beat++;
     if (s.beat >= ch.beats.length) {
       s.status = "complete";
       s.cutscene = null;
@@ -351,7 +352,7 @@ export function createEngine({ chapters, mechanics }: EngineOptions) {
       stage: {
         id: st.id, kind: st.kind, title: beat.title, index: stages.indexOf(beat) + 1, total: stages.length,
         scene: s.pos[seat].scene, partnerScene: s.pos[otherSeat(seat)].scene,
-        objective: beat.objective[role], partnerObjective: beat.objective[other(role)], checkpoint: beat.checkpoint,
+        objective: beat.objective[role], partnerObjective: beat.objective[other(role)], terms: beat.terms ?? {}, checkpoint: beat.checkpoint,
         contributed: { A: st.contrib.A.length > 0, B: st.contrib.B.length > 0 },
         view: mechanicOf(st.kind).view(snapshot.stage!.s, role, ctx),
         props: propsFor(snapshot, beat, role),

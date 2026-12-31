@@ -70,6 +70,8 @@ export interface CutsceneBeat {
   lines: Line[];
   choice?: ChoiceDef;
   journal?: string[];
+  /** Only told if the pair chose this earlier. Otherwise the story goes straight on. */
+  when?: { flag: string; is: string };
 }
 
 export interface KeepsakeDef {
@@ -91,6 +93,8 @@ export interface StageBeat {
   scene: Record<Role, string>;
   start?: Partial<Record<Role, [x: number, z: number]>>;
   objective: Record<Role, string>;
+  /** What a puzzle that appears in several chapters is called here: its costume, its buttons. */
+  terms?: Record<string, string>;
   checkpoint: { title: string; A: string; B: string; joint: string };
   props: Record<Role, Prop[]>;
   hints: Record<Role, string[]>;
@@ -226,7 +230,7 @@ export interface ClientView {
   };
   stage: null | {
     id: string; kind: string; title: string; index: number; total: number; scene: string; partnerScene: string;
-    objective: string; partnerObjective: string;
+    objective: string; partnerObjective: string; terms: Record<string, string>;
     checkpoint: StageBeat["checkpoint"]; contributed: Record<Role, boolean>;
     view: Record<string, unknown>; props: Prop[]; hints: string[]; hintsLeft: number; hintReadyAt: number;
     clue?: string; solved: boolean;

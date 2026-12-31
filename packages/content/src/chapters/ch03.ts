@@ -27,7 +27,7 @@ export const chapter03: ChapterDef = {
       id: "c3-arrive", scene: "pt_market", mood: "explore", title: "Pell Harbour",
       lines: [
         say("narrator", "Pell Harbour was painted by people who could not agree on a colour and decided to use all of them. The storm has been through it like a dog through washing."),
-        say("orsolo", "Boats are matchwood. Bakery's got no roof. The Lantern's been shut since old Marguerite passed. People are eating biscuits, standing up. In the dark."),
+        say("orsolo", "Boats are matchwood. Bakery's got no roof. The Lantern's been shut since old Em went away. People are eating biscuits, standing up. In the dark."),
         say("B", "There was a restaurant?"),
         say("orsolo", "There was THE restaurant. You didn't go there because you were hungry. You went there because it was Tuesday."),
         say("wren", "…There's a bird on your head.", { face: "shy" }),
@@ -84,7 +84,7 @@ export const chapter03: ChapterDef = {
     scene({
       id: "c3-between", scene: "pt_dining", mood: "emotional", title: "After closing",
       lines: [
-        say("ilka", "You two are doing it wrong, you know. Marguerite never had one person in the kitchen for a whole week. She said you get to thinking the food is about you."),
+        say("ilka", "You two are doing it wrong, you know. Em never had one person in the kitchen for a whole week. She said you get to thinking the food is about you."),
         say("A", "You knew her?"),
         say("ilka", "I kept the light at Aster Bay, once. I'd row over on Sundays. She'd shout at me through that hatch, I'd shout back. Best conversations of my life."),
         say("bastian", "There's a tune she used to bang out on the pots. Two notes. I've been trying to write the rest of it for nine years."),
@@ -150,7 +150,7 @@ export const chapter03: ChapterDef = {
       id: "song", mechanic: "twotone", title: "Two-Tone Supper", mood: "emotional", tuntun: "A",
       scene: { A: "pt_kitchen", B: "pt_kitchen" }, start: { A: [-1.6, 0.8], B: [1.6, 0.8] },
       objective: { A: "You have the low pot, and every other note. Work out the song between you.", B: "You have the high pot, and every other note. Work out the song between you." },
-      checkpoint: { title: "Finish Marguerite's dish", A: "Sound the low pot", B: "Sound the high pot", joint: "Play the whole recipe through" },
+      checkpoint: { title: "Finish Em's dish", A: "Sound the low pot", B: "Sound the high pot", joint: "Play the whole recipe through" },
       props: { A: [use("pot", "bigpot", -1.6, -0.6, "The low pot")], B: [use("pot", "bigpot", 1.6, -0.6, "The high pot")] },
       hints: {
         A: ["Each of you can see every other note of the *same* song.", "Low notes are yours to tap, even when only your partner can see them.", "Read it out like this: low, then ask, then high…"],

@@ -1,5 +1,6 @@
 import { other, type Mechanic, type Prop, type Role } from "../types";
 import { int, mod, need, str, unknown } from "../util";
+import { told } from "./story1";
 import { near, type Spot } from "./ch1";
 
 /* ------------------------------------------------------------------ 1. 8:17 (evidence) */
@@ -162,7 +163,7 @@ export const timeline: Mechanic<Timeline> = {
       else {
         ctx.mistake();
         ctx.fx({ t: "sfx", id: "thud" });
-        ctx.fx({ t: "toast", text: `The clock hands twitch, and stop. ${s.right} moment${s.right === 1 ? " is" : "s are"} in the right place.`, tone: "bad" });
+        ctx.fx({ t: "toast", text: `${told(ctx, "wrong", "The clock hands twitch, and stop.")} ${s.right} moment${s.right === 1 ? " is" : "s are"} in the right place.`, tone: "bad" });
       }
     } else unknown(a);
   },

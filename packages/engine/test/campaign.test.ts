@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { playChapter } from "@tuntun/testkit/simulate";
 
-describe.each([1, 2, 3, 4, 5])("chapter %i", (chapter) => {
+describe.each(Array.from({ length: 18 }, (_, i) => i + 1))("chapter %i", (chapter) => {
   const seeds = Number(process.env.SEEDS ?? 6);
   it.each(["casual", "adventure", "challenge"] as const)("can be finished by two players sharing only what they each see (%s)", (difficulty) => {
     for (let seed = 1; seed <= seeds; seed++) {

@@ -75,7 +75,7 @@ const cellar: SceneDef = {
     walls(b, 3.4, "#5c5048", { top: "#6a5d53" }); k.at({ z: -d / 2 }, () => stones(k, w, 3.2, "#756a5f", 0.6)); flags(k, w, d, "#5d554d", { size: 1.1 });
     for (const x of [-3.2, 3.2]) k.at({ x, z: -4.1 }, () => { for (let r = 0; r < 2; r++) for (let i = 0; i < 3 - r; i++) { k.cyl(0.36, 0.36, 0.7, "#7a5536", { rx: PI / 2, x: (i - (2 - r) / 2) * 0.76, y: 0.38 + r * 0.66, z: 0, n: 16 }); k.disc(0.33, "#8f6844", { rx: PI / 2, x: (i - (2 - r) / 2) * 0.76, y: 0.38 + r * 0.66, z: 0.705, n: 16 }); k.ring(0.34, 0.02, IRON, { x: (i - (2 - r) / 2) * 0.76, y: 0.38 + r * 0.66, z: 0.68, n: 16 }); } }); b.solid(-3.2, -4, 2.4, 1); b.solid(3.2, -4, 2.4, 1);
     for (let i = 0; i < 8; i++) k.at({ x: -4.6 + (i % 3) * 0.55, y: Math.floor(i / 3) * 0.32, z: 1.6 + (i % 2) * 0.3, ry: i }, () => k.ball(0.34, "#e2d4b0", { y: 0.2, sy: 0.6, n: 10 })); b.round(-4.1, 1.8, 0.8);
-    // Marguerite, laughing at whoever holds the camera.
+    // Em, laughing at whoever holds the camera.
     k.at({ x: 0, y: 1.35, z: -4.42 }, () => { k.box(1.1, 1.3, 0.07, BRASS); k.box(0.94, 1.14, 0.08, "#c9a878", { y: 0.08, z: 0.005 }); k.ball(0.2, "#e0b48c", { y: 0.82, z: 0.05, sz: 0.25 }); k.ball(0.23, "#4a2f22", { y: 0.88, z: 0.035, sz: 0.2 }); k.box(0.5, 0.42, 0.03, "#7a3b44", { y: 0.12, z: 0.05 }); k.box(0.3, 0.34, 0.035, "#f4efe4", { y: 0.12, z: 0.055 }); k.ball(0.075, "#e0b04e", { x: 0.24, y: 0.64, z: 0.07, sz: 0.4 }); k.ball(0.05, "#e0b04e", { x: 0.24, y: 0.75, z: 0.07, sz: 0.4 }); });
     b.lamp(0, 2.9, -3.6, "#ffcf8a", { i: 10, r: 6, glow: 1.0, op: 0.3 });
     k.bar([0, 3.4, 0.4], [0, 2.75, 0.4], 0.01, IRON); k.at({ y: 2.4, z: 0.4 }, () => lantern(k)); b.lamp(0, 2.5, 0.4, "#ffb765", { i: 22, r: 10, glow: 1.6 });
