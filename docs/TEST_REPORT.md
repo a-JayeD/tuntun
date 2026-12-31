@@ -2,7 +2,7 @@
 
 31 December 2026. This says what was checked, how, and what was not. "Passed" means somebody or something actually did it and looked at the result.
 
-**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. Two people have talked to each other through it. It has never run as an installed app on a phone.
+**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. Two people have talked to each other through it. The Android download has been installed and played on an emulated phone, not yet on a real one that we know of.
 
 ## What is still unproven
 
@@ -12,7 +12,8 @@ Read this part first.
 | --- | --- | --- |
 | **Voice on each kind of device** | Two players heard each other on the published game, but which devices and browsers they used was not written down. | The same two minutes of talking on a computer, an Android phone and an iPhone, noting which is which |
 | **Push to talk, mute, deafen and reconnecting on a real call** | They passed over a stand-in call. The two players reported that voice works, not each of these. | Trying each one during a real call |
-| **Android and iPhone apps** | No Android SDK, Mac or phone was available. The code bundles for both, and both native projects generate. Neither has been compiled or opened. | An EAS build, installed on one phone of each kind |
+| **The Android download on real phones** | It was installed and played on an emulated phone with Chrome, which draws in software. | Installing it on a phone or two |
+| **An iPhone app** | iPhones use the web version from the home screen. A store app needs an Apple Developer account; the Expo project for it compiles for Android but was never built for iPhone. | That account, and an EAS build |
 | **How long a chapter takes people** | Only bots have played. They finish in two to six minutes because they never talk, look around or wonder. 25 to 40 minutes is a design estimate. | Two people playing Chapter 1 |
 | **How it runs on a real graphics chip** | Tests drew the 3D world in software. The game lowers its own detail when it is slow, but that was only seen working in software too. | Opening it on an ordinary phone |
 | **How it sounds** | Every sound was measured (length, loudness, clipping, clean loops). Nobody has listened. | Ears |
@@ -27,7 +28,7 @@ Read this part first.
 | # | Test | Result | How it was checked |
 | --- | --- | --- | --- |
 | 1 | The web application loads | **Passed** | The published game, and the release build on a local Worker runtime, opened in Chromium. Safari and Firefox were not tried. |
-| 2 | The Android application builds and launches | **Not tested** | The JavaScript bundle compiles for Android and the native project generates. No APK has been made. |
+| 2 | The Android application builds and launches | **Passed** on an emulator | The published `tuntun.apk`, installed on an emulated Android 15 phone with Chrome 124. Android verified that it belongs to the site. It opened full screen and sideways with no address bar, and the player signed in, joined by number and reached the first puzzle with a pretend partner. |
 | 3 | iOS is buildable with the documented workflow | **Partly** | The bundle compiles and the Xcode project generates. The EAS build needs Expo and Apple accounts and has not been run. |
 | 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390, 667×320 and 820×1180, checking for sideways scrolling, small or cut-off buttons and unnamed controls. All of Chapter 1 was played at both phone sizes. A phone held upright is asked to turn. |
 | 5 | Desktop and mobile controls | **Passed** in browsers | Real key presses, clicks and touches: WASD, arrows, E, T, Escape, V to talk, click and tap to walk, joystick. Not tried on a physical touch screen. |
@@ -89,7 +90,7 @@ Read this part first.
 | Check | Result |
 | --- | --- |
 | Types, lint, asset list | Clean, in a fresh copy of the repository |
-| Unit tests (`pnpm test`) | 84 passed |
+| Unit tests (`pnpm test`) | 88 passed |
 | Migrations and seed, twice, then schema check | Passed, no drift |
 | Live server rules (`LIVE=rules`) | 19 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
@@ -101,10 +102,12 @@ Read this part first.
 | Everyday actions, joining by number, turning the phone (`tools/e2e/everyday.ts`) | 44 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
 | Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
-| Published game: joining by number, and who can reach the voice room (`tools/live-check.ts --no-chapter`) | 9 checks passed |
+| Published game: joining by number, and who can reach the voice room (`tools/live-check.ts --no-chapter`) | 8 checks passed |
 | Published game: invitation, lobby and first scene in two browsers | Passed, no page errors |
 | Release web build, Worker bundle | Builds; no test hooks inside |
-| Android and iOS JavaScript bundles, native projects | Build and generate |
+| The front page on an Android phone, a small phone, an iPhone size and a computer | No errors, nothing cut off, about 400 KB |
+| The Android download on an emulator (`.github/workflows/android.yml`) | Passed: installed, verified, opened full screen, microphone allowed, played to the first puzzle |
+| Expo project as a native Android app | Compiles; opens and reaches the map on an emulator. Not published |
 
 ## The published game
 
@@ -113,10 +116,13 @@ It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its 
 - **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
 - **Not played there:** Chapters 2 to 5. They passed on the same code locally.
 - **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Two people then talked to each other through it. (On the test machine, which cannot reach the media servers, the game says "Finding your voices again" and keeps trying.)
-- These checks left twelve guest players behind, all with names beginning "Test", and five journeys.
+- These checks leave guest players behind, all with names beginning "Test", and their journeys.
 
 ## Problems these tests found, now fixed
 
+- As a fully native app, the game closed as soon as it opened (code shrinking had removed a part it needed), and could later run out of memory on a slow phone. Both are fixed, but the download now uses the phone's Chrome instead, which is faster and always up to date.
+- On a small phone held sideways, the first page, the invitation and the lobby did not fit.
+- In the lobby, the voice bar slid under the panel on narrower phones.
 - On the published game only: no typeface loaded, and the invitation page's script was one step from the same fate. Cloudflare redirects names containing `@`, `[` or `+`, and the browser followed the redirect in circles. Built files now have plain names.
 - On the published game only: a missing script was answered with the home page and "keep this for a year", which could have left somebody with a broken copy after an update. It is now a 404 that is not kept.
 - Refreshing the page in the middle of a chapter waited for ever on "Opening the story".
