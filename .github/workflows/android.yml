@@ -20,7 +20,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17, cache: gradle }
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v5
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "gradle-${{ hashFiles('pnpm-lock.yaml') }}", restore-keys: gradle- }
       - run: pnpm install --frozen-lockfile
       - name: Number this build
         # Android only installs an update over an app whose number is lower.
