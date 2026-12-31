@@ -91,8 +91,8 @@ Read this part first.
 | Check | Result |
 | --- | --- |
 | Types, lint, asset list, sounds | Clean: 218 files, 32.6 MB |
-| Bangla (`pnpm bangla --check`) | None of 2,708 texts without it |
-| Unit tests (`pnpm test`) | 209 passed |
+| Bangla (`pnpm bangla --check`) | None of 2,704 texts without it |
+| Unit tests (`pnpm test`), among them every phrase the puzzles of all eighteen chapters hand to the screens | 228 passed |
 | Bot games of Chapters 6 to 18, 75 of each | 975 finished, none stuck |
 | Live server rules (`LIVE=rules`) | 19 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
@@ -127,7 +127,7 @@ Found while adding Chapters 6 to 18, the new people and the Bangla:
 
 - On a busy device the first frame could be stamped earlier than the clock, so time ran backwards for an instant. The new springy joints flew apart, and both players hung upside down on the end screen. Time can no longer run backwards, and a joint that goes wild starts again.
 - After everyone grew back to normal size, the cat was still as big as a house. The whale was inside the submarine.
-- Dozens of buttons and lists showed English words inside Bangla sentences. The browser runs now read the screens and report any that are left.
+- Things put together on screen ("cracked blue boat", "3 driftwood, 1 flint") were still in English in Chapters 2, 4 and 5, the very things the two have to describe to each other. The browser runs now read every screen and report what is left, and a test goes through the phrases of all eighteen chapters.
 - On phones held sideways, several puzzles did not fit: the four carvings of Chapter 1, the heart, the wall and the jacks among them.
 - Creatures that live in a place appeared twice in its scenes.
 
