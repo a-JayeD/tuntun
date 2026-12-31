@@ -82,6 +82,8 @@ export class World {
   /** Where the other player has been lately, so that they can be shown gliding along that line instead of hopping between messages. */
   private trail: (Position & { t: number })[] = [];
   private vel = { x: 0, z: 0 };
+  /** What a potion has done to them, for now. */
+  private odd: string | null = null; private lift = 0; private puffT = 0;
   mode: "play" | "scene" | "title" = "title";
   /** How much of the screen is covered by a panel, from the right and from the bottom (0..1), so the view can centre on what is left. */
   inset = { x: 0, y: 0 }; private room = { x: 0, y: 0 };
@@ -314,6 +316,7 @@ export class World {
     const l = this.live; l.t += dt; l.dt = dt; l.cueT += dt; l.calm = this.prefs.reduceMotion;
     uniforms.uTime.value = l.t;
     if (this.mode === "play") this.play(dt); else if (this.mode === "scene") this.scenePlay(dt);
+    this.oddities(dt);
     l.me.set(this.me.x, 0, this.me.z);
     for (const p of this.people.values()) if (p.object.visible) p.update(dt);
     if (this.bird.object.visible) this.bird.update(dt);
@@ -370,6 +373,14 @@ export class World {
     for (const p of this.props.values()) { if (!p.usable) continue; const d = Math.hypot(p.prop.x - m.x, p.prop.z - m.z) - (Math.cos(Math.atan2(p.prop.x - m.x, p.prop.z - m.z) - m.ry) > 0.3 ? 0.35 : 0); if (d < nd) { nd = d; near = p; } }
     this.setFocus(near?.prop.id ?? null);
     if (near) { this.marker.visible = true; this.marker.position.set(near.prop.x, 0, near.prop.z); this.marker.scale.setScalar((near.radius + 0.45) / 0.46 * (1 + Math.sin(this.live.t * 3.2) * 0.03)); } else this.marker.visible = false;
+  }
+  /** Potions: hair that glows, feet that leave the floor, somebody rather short. */
+  private oddities(dt: number) {
+    const v = this.view, odd = this.mode === "play" && v?.stage?.kind === "brew" ? ((v.stage.view as { odd?: string | null }).odd ?? null) : null, one = this.actor("B"), k = 1 - Math.exp(-dt * 4);
+    if (odd !== this.odd) { this.odd = odd; if (one instanceof Person) one.shine(odd === "hair" ? "#ffd070" : null); if (odd) for (const p of this.people.values()) p.jolt(0.8); }
+    this.lift += ((odd === "float" ? 0.75 : 0) - this.lift) * k;
+    for (const p of this.people.values()) { const o = p.object, was = (o.userData.size ??= o.scale.x) as number, goal = was * (odd === "small" && p === one ? 0.5 : 1); if (Math.abs(o.scale.x - goal) > 1e-4) o.scale.setScalar(o.scale.x + (goal - o.scale.x) * k); if (this.lift > 0.02 && this.mode === "play") { o.position.y += this.lift + Math.sin(this.live.t * 1.7 + o.position.x) * 0.08 * this.lift; if (this.lift > 0.2) p.anim = "float"; } }
+    if ((odd === "bubbles" || odd === "flour") && (this.puffT -= dt) < 0) { this.puffT = odd === "flour" ? 0.5 : 0.35; for (const p of odd === "flour" ? this.people.values() : [one]) if (p) this.bursts.spawn(odd === "flour" ? "steam" : "splash", p.object.position.x, 1.5, p.object.position.z, this.q === "low" ? 3 : 7); }
   }
   private setFocus(id: string | null) { if (id === this.focusId) return; this.focusId = id; if (!id) this.marker.visible = false; this.hooks.focus?.(id ? this.props.get(id)?.prop ?? null : null); }
   private collide(m: { x: number; z: number }, list: Collider[]) {

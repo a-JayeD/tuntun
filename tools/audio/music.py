@@ -22,6 +22,33 @@ C5:1 Eb5:1 Ab5:2 | G5:1.67 F5:.33 Eb5:2 | Ab4:1 C5:1 F5:2 | E5:3 C5:1 | D5:1 F5:
     "ch5": dict(bpm=98, beats=3, lead="musicbox", chords="Gm Gm D D D7 D7 Gm Gm Eb Bb Cm G Cm Gm D7 Gm Eb F Bb Gm Cm D7 Gm Gm", tune="""
 D5:2 G5:1 | Bb5:2 A5:1 | A5:2 F#5:1 | D5:3 | C5:2 F#5:1 | A5:2 G5:1 | G5:1 Bb5:1 D6:1 | D5:3 | G5:2 Eb5:1 | F5:2 D5:1 | Eb5:1 C5:1 G5:1 | B4:3 |
 Eb5:2 G5:1 | D5:2 Bb4:1 | A4:1 C5:1 F#5:1 | G5:3 | Bb5:2 G5:1 | A5:2 F5:1 | D6:1 Bb5:1 F5:1 | D5:3 | Eb5:1 G5:1 C6:1 | A5:1 F#5:1 D5:1 | G5:3 | r:3"""),
+    # Chapters 6 and 9: a long way up, or a long way down.
+    "orbit": dict(bpm=80, beats=4, lead="musicbox", chords="Em C G D Em C Am B Em C G D Am B Em Em", tune="""
+B4:1 E5:3 | G5:2 E5:2 | D5:1 B4:1 G4:2 | A4:3 r:1 | B4:1 E5:3 | G5:1 A5:1 G5:2 | E5:1 C5:1 A4:2 | B4:4 |
+E5:1 B5:3 | A5:1 G5:1 E5:2 | D5:2 G5:2 | F#5:3 D5:1 | E5:1 C5:1 A4:1 C5:1 | D#5:2 B4:2 | E5:4 | r:4"""),
+    # Chapters 7 and 15: small, busy, and very sure of itself.
+    "toy": dict(bpm=138, beats=4, lead="flute", chords="C C F G C Am Dm G C E7 Am F C G C C F F C C D7 D7 G G", tune="""
+G4:1 C5:1 G4:1 C5:1 | E5:1 D5:.5 C5:.5 G4:2 | A4:1 C5:1 F5:1 A5:1 | G5:3 r:1 | G5:.5 A5:.5 G5:1 E5:1 C5:1 | E5:1 C5:1 A4:2 | F5:.5 E5:.5 D5:1 A4:1 D5:1 | B4:2 G4:2 |
+G4:1 C5:1 G4:1 C5:1 | E5:1 G#5:1 B5:2 | A5:1 E5:1 C5:1 E5:1 | F5:1 A5:1 F5:2 | E5:1 G5:.5 E5:.5 C5:1 E5:1 | D5:1 B4:1 G4:2 | C5:3 r:1 | r:4 |
+A5:1 F5:1 C5:1 F5:1 | A5:.5 C6:.5 A5:1 F5:2 | G5:1 E5:1 C5:1 E5:1 | G5:3 r:1 | F#5:1 A5:1 F#5:1 D5:1 | C6:1 A5:1 F#5:2 | G5:1 D5:1 B4:1 D5:1 | G5:2 r:2"""),
+    # Chapters 8, 11 and 12: wheels, and somewhere to be.
+    "rail": dict(bpm=126, beats=4, lead="accordion", chords="Gm Gm F F Eb Bb Cm D Gm Gm F Bb Eb Cm D Gm Bb F Gm Dm Eb Bb D D", tune="""
+D5:1 G5:1.5 F5:.5 G5:1 | Bb5:2 A5:1 G5:1 | A5:1 F5:1 C5:2 | F5:1.5 G5:.5 A5:2 | G5:1 Eb5:1 Bb4:1 Eb5:1 | F5:1 D5:1 Bb4:2 | C5:1 Eb5:1 G5:1 Eb5:1 | D5:3 r:1 |
+D5:1 G5:1.5 F5:.5 G5:1 | Bb5:1 C6:1 D6:2 | C6:1 A5:1 F5:1 A5:1 | Bb5:3 F5:1 | G5:1 Bb5:1 G5:1 Eb5:1 | C5:1 Eb5:1 G5:2 | F#5:1 A5:1 D5:2 | G5:3 r:1 |
+D6:1.5 C6:.5 Bb5:1 F5:1 | A5:1 C6:1 A5:2 | Bb5:1 A5:1 G5:1 D5:1 | F5:1 E5:1 D5:2 | Eb5:1 G5:1 Bb5:1 G5:1 | F5:1 D5:1 Bb4:2 | A4:1 D5:1 F#5:1 A5:1 | D5:2 r:2"""),
+    # Chapters 10 and 13: somebody has lit the oven.
+    "hearth": dict(bpm=132, beats=3, lead="clarinet", chords="D D G D Bm Em A A D D G D Em A D D G G D Bm Em E7 A A", tune="""
+A4:1 D5:2 | F#5:1 E5:1 D5:1 | B4:1 D5:1 G5:1 | F#5:3 | D5:1 F#5:1 B5:1 | G5:2 E5:1 | C#5:1 E5:1 A5:1 | E5:3 |
+A4:1 D5:2 | F#5:1 G5:1 A5:1 | B5:2 G5:1 | A5:1 F#5:1 D5:1 | E5:1 G5:1 F#5:1 | E5:1 C#5:1 A4:1 | D5:3 | r:3 |
+B5:2 A5:1 | G5:1 D5:1 G5:1 | F#5:2 A5:1 | D5:3 | E5:1 G5:1 B5:1 | G#5:2 E5:1 | A5:1 C#5:1 E5:1 | A4:3"""),
+    # Chapters 14 and 17: older than any of the machines.
+    "wild": dict(bpm=168, beats=6, lead="flute", chords="Am Am G Am F C G E Am Am G C F G Am Am", tune="""
+E5:2 A5:1 A5:2 B5:1 | C6:2 B5:1 A5:3 | G5:2 B5:1 D6:2 B5:1 | A5:3 E5:3 | F5:2 A5:1 C6:2 A5:1 | G5:2 E5:1 C5:3 | D5:2 G5:1 B5:2 A5:1 | G#5:3 E5:3 |
+E5:2 A5:1 A5:2 B5:1 | C6:2 D6:1 E6:3 | D6:2 B5:1 G5:2 B5:1 | C6:3 G5:3 | A5:2 F5:1 C5:2 F5:1 | G5:2 D5:1 B4:3 | A4:2 C5:1 E5:3 | r:6"""),
+    # Chapters 16 and 18: everything so far, and what it was for.
+    "last": dict(bpm=84, beats=4, lead="clarinet", chords="Dm Bb F C Dm Bb Gm A D A Bm G D G A D", tune="""
+A4:1 D5:2 E5:1 | F5:2 D5:2 | C5:1 F5:2 A5:1 | G5:3 E5:1 | A4:1 D5:2 E5:1 | F5:1 G5:1 F5:2 | D5:1 Bb4:1 G4:1 Bb4:1 | A4:2 C#5:2 |
+A4:1 D5:2 E5:1 | A5:1.5 F#5:.5 E5:2 | F#5:1 D5:1 B4:1 D5:1 | G5:1.5 F#5:.5 D5:2 | F#5:1 A5:1 D6:2 | B5:1 A5:1 G5:2 | E5:2 C#5:1 A4:1 | D5:4"""),
 }
 STEMS = ["pad", "lead", "soft", "pulse", "dark", "drums"]
 
@@ -56,7 +83,7 @@ def render(name, stem):
             root, iv = chord(c)
             for j, v in enumerate(iv[:4]):
                 m = root + 12 + v + (12 if v < 4 and j else 0)
-                T.add(i * bar - 0.18, strings(hz(m), bar + 0.75, 0.42, 0.65, 900 if name in ("ch4", "ch5") else 1300), 0.3, (j - 1) * 0.45)
+                T.add(i * bar - 0.18, strings(hz(m), bar + 0.75, 0.42, 0.65, 900 if name in ("ch4", "ch5", "orbit") else 1300), 0.3, (j - 1) * 0.45)
             T.add(i * bar - 0.05, strings(hz(root), bar + 0.4, 0.2, 0.4, 420), 0.5)
         return level(reverb(T.x, 0.35, 2.4, 3000, True), 0.075)
     if stem == "lead":
@@ -84,7 +111,7 @@ def render(name, stem):
         for i, c in enumerate(chords):
             root, iv = chord(c)
             tones = [root + 24 + v for v in iv] + [root + 36]
-            if name == "ch2":
+            if name in ("ch2", "toy"):
                 pat = [0, 2, 1, 3, 0, 2, 3, 1]
                 for j, k in enumerate(pat):
                     T.add(i * bar + j * bar / 8, marimba(hz(tones[k % len(tones)])), 0.5 if j % 2 == 0 else 0.33, (-1) ** j * 0.4)
@@ -107,7 +134,7 @@ def render(name, stem):
                 for j in range(n):
                     k = [0, 2, 3, 1, 3, 2, 0, 2][j]
                     T.add(i * bar + j * bar / n, pluck(hz(tones[k % len(tones)]), 1.3, 0.6, 0.996), 0.4 if j % 3 else 0.55, np.sin(j) * 0.5)
-        return level(reverb(T.x, 0.2, 1.3, 4200, True), 0.075)
+        return level(reverb(T.x, 0.2, 1.3, 4200, True), 0.06 if name == "wild" else 0.075)
     if stem == "dark":
         root, _ = chord(chords[0])
         N = T.n

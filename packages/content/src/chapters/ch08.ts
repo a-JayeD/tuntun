@@ -14,7 +14,7 @@ export const chapter08: ChapterDef = {
     scene({ id: "c8-arrive", scene: "rail_station", mood: "mystery", title: t("The last departure", "শেষ ট্রেন"), lines: [
       say("narrator", "The map stops at a railway station with grass on the platform and a tree in the waiting room."),
       ours("A", "Nothing has come through here in forty years.", "চল্লিশ বছরে এখান দিয়ে কিছু যায়নি।"),
-      say("narrator", "A train comes through here.", { fx: [sfx("steam"), sfx("bell")], cue: "train" }),
+      say("narrator", "A train comes through here.", { fx: [sfx("steam"), sfx("whistle")], cue: "train" }),
       ours("B", "There's nobody driving it.", "ওটা তো কেউ চালাচ্ছে না!", { face: "surprised" }),
       say("narrator", "It stops exactly in front of them, and opens one door. The board above the platform turns over its last few letters with a sound like a pack of cards: THE LAST DEPARTURE."),
       say("tuntun", "TUN tun tun tun!", { tt: "happy", fx: [sfx("tuntun")] }),

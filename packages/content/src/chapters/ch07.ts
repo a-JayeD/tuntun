@@ -30,7 +30,7 @@ export const chapter07: ChapterDef = {
     scene({ id: "c7-cat", scene: "tin_rug", mood: "danger", title: t("The family pet", "বাড়ির পোষা প্রাণী"), lines: [
       say("narrator", "The switch is broken. Of course it is. But there is another workshop, on the far side of the bedroom, across the great carpet."),
       ours("A", "That hill just breathed.", "ওই টিলাটা এইমাত্র নিঃশ্বাস নিল।", { face: "worried" }),
-      say("housecat", "Prrrrrrrrrr.", { fx: [sfx("engine")], cue: "cat" }),
+      say("housecat", "Prrrrrrrrrr.", { fx: [sfx("purr")], cue: "cat" }),
       ours("B", "That isn't a hill.", "ওটা টিলা না।", { face: "surprised" }),
       say("tuntun", "(it has gone inside {A}'s collar and is pretending to be a button)", { tt: "hiding" }),
     ] }),

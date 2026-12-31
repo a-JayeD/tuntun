@@ -19,7 +19,15 @@ export const PLACE: Record<string, string> = {
   isl_beach: "shore", isl_camp: "night", isl_forest: "jungle", isl_ravine: "jungle", isl_mouth: "jungle", isl_cave: "cave", isl_summit: "storm",
   pt_market: "town", pt_dining: "town", pt_kitchen: "kitchen", pt_cellar: "cave", ct_square: "square", ct_workshop: "clock", ct_archive: "clock", ct_under: "clock",
   ht_cliff: "shore", ht_lobby: "hotel", ht_parlour: "hotel", ht_gallery: "hotel", ht_lift: "hotel", ht_ballroom: "hotel", ht_heart: "cave", ht_balcony: "sea",
+  orb_launch: "night", orb_bunker: "engine", orb_capsule: "engine", orb_deck: "tower", orb_core: "engine", tin_attic: "clock", tin_table: "clock", tin_rug: "clock", tin_city: "night", tin_clock: "clock",
+  rail_station: "night", rail_cab: "engine", rail_car: "engine", rail_roof: "storm", rail_coast: "shore", sea_sub: "engine", sea_archive: "cave", sea_grave: "cave", sea_station: "tower",
+  alc_path: "jungle", alc_shop: "kitchen", alc_garden: "jungle", mov_village: "town", mov_house: "clock", mov_edge: "tower", mov_new: "town", road_pass: "tower", road_fork: "jungle", road_camp: "night", road_dawn: "town",
+  bak_shop: "kitchen", bak_square: "town", jun_maze: "jungle", jun_canopy: "jungle", jun_temple: "jungle", jun_camp: "night", jun_heart: "cave", san_yard: "jungle", san_wood: "jungle", san_flood: "storm",
+  sto_valley: "town", sto_wall: "storm", sto_hall: "hotel", sto_vault: "cave", qui_ridge: "tower", qui_hide: "tower", qui_path: "tower", qui_lab: "clock",
+  cit_gate: "sea", cit_stair: "tower", cit_elian: "clock", cit_mira: "hotel", cit_hall: "cave", cit_core: "cave", cit_balcony: "sea",
 };
+/** Eleven tunes for eighteen chapters: neighbours in mood share one. */
+export const TRACK: Record<number, string> = { 1: "ch1", 2: "ch2", 3: "ch3", 4: "ch4", 5: "ch5", 6: "orbit", 7: "toy", 8: "rail", 9: "orbit", 10: "hearth", 11: "rail", 12: "rail", 13: "hearth", 14: "wild", 15: "toy", 16: "last", 17: "wild", 18: "last" };
 /** While somebody talks, everything that is not a voice steps back. */
 export const DUCK = { music: 0.38, ambient: 0.45, effects: 0.7 };
 export interface Volumes { music: number; effects: number; ambient: number }

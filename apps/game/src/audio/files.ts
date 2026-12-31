@@ -11,6 +11,12 @@ export const MUSIC: Record<string, { seconds: number; stems: Record<Stem, number
   ch3: { seconds: 37.894737, stems: { pad: require("../../assets/audio/music/ch3-pad.mp3"), lead: require("../../assets/audio/music/ch3-lead.mp3"), soft: require("../../assets/audio/music/ch3-soft.mp3"), pulse: require("../../assets/audio/music/ch3-pulse.mp3"), dark: require("../../assets/audio/music/ch3-dark.mp3"), drums: require("../../assets/audio/music/ch3-drums.mp3") } },
   ch4: { seconds: 36.226415, stems: { pad: require("../../assets/audio/music/ch4-pad.mp3"), lead: require("../../assets/audio/music/ch4-lead.mp3"), soft: require("../../assets/audio/music/ch4-soft.mp3"), pulse: require("../../assets/audio/music/ch4-pulse.mp3"), dark: require("../../assets/audio/music/ch4-dark.mp3"), drums: require("../../assets/audio/music/ch4-drums.mp3") } },
   ch5: { seconds: 44.081633, stems: { pad: require("../../assets/audio/music/ch5-pad.mp3"), lead: require("../../assets/audio/music/ch5-lead.mp3"), soft: require("../../assets/audio/music/ch5-soft.mp3"), pulse: require("../../assets/audio/music/ch5-pulse.mp3"), dark: require("../../assets/audio/music/ch5-dark.mp3"), drums: require("../../assets/audio/music/ch5-drums.mp3") } },
+  orbit: { seconds: 48.0, stems: { pad: require("../../assets/audio/music/orbit-pad.mp3"), lead: require("../../assets/audio/music/orbit-lead.mp3"), soft: require("../../assets/audio/music/orbit-soft.mp3"), pulse: require("../../assets/audio/music/orbit-pulse.mp3"), dark: require("../../assets/audio/music/orbit-dark.mp3"), drums: require("../../assets/audio/music/orbit-drums.mp3") } },
+  toy: { seconds: 41.73913, stems: { pad: require("../../assets/audio/music/toy-pad.mp3"), lead: require("../../assets/audio/music/toy-lead.mp3"), soft: require("../../assets/audio/music/toy-soft.mp3"), pulse: require("../../assets/audio/music/toy-pulse.mp3"), dark: require("../../assets/audio/music/toy-dark.mp3"), drums: require("../../assets/audio/music/toy-drums.mp3") } },
+  rail: { seconds: 45.714286, stems: { pad: require("../../assets/audio/music/rail-pad.mp3"), lead: require("../../assets/audio/music/rail-lead.mp3"), soft: require("../../assets/audio/music/rail-soft.mp3"), pulse: require("../../assets/audio/music/rail-pulse.mp3"), dark: require("../../assets/audio/music/rail-dark.mp3"), drums: require("../../assets/audio/music/rail-drums.mp3") } },
+  hearth: { seconds: 32.727273, stems: { pad: require("../../assets/audio/music/hearth-pad.mp3"), lead: require("../../assets/audio/music/hearth-lead.mp3"), soft: require("../../assets/audio/music/hearth-soft.mp3"), pulse: require("../../assets/audio/music/hearth-pulse.mp3"), dark: require("../../assets/audio/music/hearth-dark.mp3"), drums: require("../../assets/audio/music/hearth-drums.mp3") } },
+  wild: { seconds: 34.285714, stems: { pad: require("../../assets/audio/music/wild-pad.mp3"), lead: require("../../assets/audio/music/wild-lead.mp3"), soft: require("../../assets/audio/music/wild-soft.mp3"), pulse: require("../../assets/audio/music/wild-pulse.mp3"), dark: require("../../assets/audio/music/wild-dark.mp3"), drums: require("../../assets/audio/music/wild-drums.mp3") } },
+  last: { seconds: 45.714286, stems: { pad: require("../../assets/audio/music/last-pad.mp3"), lead: require("../../assets/audio/music/last-lead.mp3"), soft: require("../../assets/audio/music/last-soft.mp3"), pulse: require("../../assets/audio/music/last-pulse.mp3"), dark: require("../../assets/audio/music/last-dark.mp3"), drums: require("../../assets/audio/music/last-drums.mp3") } },
 };
 export const AMBIENCE: Record<string, number> = {
   "storm": require("../../assets/audio/ambience/storm.mp3"),
@@ -92,6 +98,10 @@ export const SFX: Record<string, number> = {
   "desk-bell": require("../../assets/audio/sfx/desk-bell.mp3"),
   "bell": require("../../assets/audio/sfx/bell.mp3"),
   "clock-stop": require("../../assets/audio/sfx/clock-stop.mp3"),
+  "cluck": require("../../assets/audio/sfx/cluck.mp3"),
+  "purr": require("../../assets/audio/sfx/purr.mp3"),
+  "whistle": require("../../assets/audio/sfx/whistle.mp3"),
+  "whale": require("../../assets/audio/sfx/whale.mp3"),
   "goat": require("../../assets/audio/sfx/goat.mp3"),
   "crab": require("../../assets/audio/sfx/crab.mp3"),
   "munch": require("../../assets/audio/sfx/munch.mp3"),

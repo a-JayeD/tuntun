@@ -32,7 +32,9 @@ else {
     let state = s;
     // Let the two bots play up to the wanted beat, so what is shown is a state the real game can be in.
     const memory = {}; let pace = Number(q.get("wait") ?? 0);
+    const when = (def.beats.find((b) => b.id === want) as { when?: { flag: string; is: string } } | undefined)?.when;
     for (let g = 0; g < 9000 && state.status === "playing" && (def.beats[state.beat].id !== want || pace-- > 0); g++) {
+      if (when && def.beats[state.beat].type === "cutscene") (state.flags as Record<string, unknown>)[when.flag] = when.is; // an ending the bots would not choose
       const d = decide(engine.project(state, "p1"), engine.project(state, "p2"), memory);
       try { if (d.kind === "move") engine.move(state, engine.seatOf(state, d.role), { x: d.x, z: d.z, ry: 0, anim: "run" }, 1500); else if (d.kind !== "wait") state = (d.kind === "travel" ? engine.travel(state, engine.seatOf(state, d.role), d.prop) : engine.dispatch(state, engine.seatOf(state, d.role), d.action)).state; } catch {}
       state = engine.tick(state, d.kind === "wait" ? 500 : 250).state;

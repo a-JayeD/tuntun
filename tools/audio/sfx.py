@@ -128,6 +128,10 @@ S = {
     "bell": lambda: mix((0, bell(hz("G4"), 3.2), 0.8), (0, bell(hz("G3"), 3.2), 0.5)),
     "clock-stop": lambda: mix(*[(i * (0.3 + 0.07 * i), block(700 if i % 2 else 900), 0.7) for i in range(5)], (2.6, hit(0.8, 74, 0.25), 1.1)),
     # creatures
+    "cluck": lambda: mix(*[(a, np.tanh(sweep(f, f * 0.62, d, 0.6) * 2.4) * env(N(d), 0.004, None, 0.03), g) for a, f, d, g in [(0, 820, 0.07, 0.7), (0.13, 860, 0.07, 0.7), (0.25, 840, 0.06, 0.6), (0.36, 980, 0.24, 1.0)]]),
+    "purr": lambda: lp(noise(N(1.7)), 260) * (0.5 + 0.5 * np.maximum(0, np.sin(2 * np.pi * 23 * t(1.7)))) * env(N(1.7), 0.25, None, 0.4) * 3,
+    "whistle": lambda: sum(reed(f, 1.15, "accordion") * g for f, g in [(466, 0.5), (554, 0.5), (698, 0.4)]) * env(N(1.15), 0.06, None, 0.35) + hp(noise(N(1.15)), 3000) * env(N(1.15), 0.05, 0.6, 0.3) * 0.12,
+    "whale": lambda: mix((0, sweep(150, 96, 1.5, 0.8) * env(N(1.5), 0.3, None, 0.5), 0.9), (0.9, sweep(98, 176, 1.2, 1.2) * env(N(1.2), 0.3, None, 0.6), 0.7), (0.2, sweep(302, 190, 1.4, 0.8) * env(N(1.4), 0.4, None, 0.5), 0.2)),
     "goat": lambda: np.tanh(sum(np.sin(2 * np.pi * np.cumsum(330 * (1 + 0.05 * np.sign(np.sin(2 * np.pi * 11 * t(0.75)))) * np.linspace(1.06, 0.9, N(0.75))) / SR * k) / k ** 0.8 for k in range(1, 12)) * 0.6) * (0.65 + 0.35 * np.sin(2 * np.pi * 11 * t(0.75))) * env(N(0.75), 0.05, None, 0.2) * 0.5,
     "crab": lambda: mix(*[(i * 0.055, block(2300 + 250 * (i % 3)), 0.5) for i in range(7)]),
     "munch": lambda: mix(*[(i * 0.19, nz(0.1, 1100, 1, 0.006, 0.03), 0.8) for i in range(3)]),

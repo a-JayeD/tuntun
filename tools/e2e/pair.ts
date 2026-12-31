@@ -59,7 +59,7 @@ async function press(s: Seat, a: any, v: ClientView): Promise<boolean> {
   switch (a.type) {
     case "continue": return click("continue");
     case "place": return st.kind === "fuses" ? (await click(`fuse-${a.fuse}`)) && click(`slot-${a.slot}`) : (await click(`mine-${a.card}`)) && click(`time-${a.slot}`);
-    case "aim": return (await steps("bearing", ((a.bearing - view.bearing + 540) % 360) - 180, [5, 30, 90])) && (await steps("elevation", a.elevation - view.elevation, [2, 10])) && (await sleep(450), true); // the wheel is sent once it stops turning
+    case "aim": if (a.bearing === undefined) break; return (await steps("bearing", ((a.bearing - view.bearing + 540) % 360) - 180, [5, 30, 90])) && (await steps("elevation", a.elevation - view.elevation, [2, 10])) && (await sleep(450), true); // the wheel is sent once it stops turning
     case "connect": return (await click(`wire-${a.wire}`)) && click(`terminal-${a.terminal}`);
     case "volt": return steps("volt", a.value - view.volt, [1, 3]);
     case "power": if (a.value === undefined) break; { let left = a.value - view.power; for (const z of [10, 3]) while (Math.abs(left) >= z) { if (!(await click(`power${left > 0 ? z : -z}`))) return false; left -= Math.sign(left) * z; } return true; }
@@ -69,9 +69,11 @@ async function press(s: Seat, a: any, v: ClientView): Promise<boolean> {
     case "raise": for (const h of a.holes) if (!(await click(`hole-${h}`))) return false; return click("do-raise");
     case "word": if (!(await s.has("word"))) return false; await s.id("word").fill(a.text); return click("do-word");
     case "swap": return (await click(`shelf-${a.from}`)) && click(`shelf-${a.to}`);
-    case "put": return (await click(`tray-${a.tray}`)) && click(`shelf-${a.slot}`);
+    case "fit": { if (!(await click(`part-${a.part}`))) return false; for (let i = 0; i < a.rot; i++) await click("turn-part"); break; }
+    case "spin": case "trade": { const picked = s.page.locator('[data-testid^="tile-"][aria-selected="true"]'), first = a.type === "spin" ? a.tile : a.from, on = (await picked.count()) ? await picked.first().getAttribute("data-testid") : null; if (on && on !== `tile-${first}`) await click(on); if (on !== `tile-${first}` && !(await click(`tile-${first}`))) return false; return a.type === "spin" ? click("spin-tile") : click(`tile-${a.to}`); }
+    case "put": if (a.block !== undefined) return (await click(`block-${a.block}`)) && click(`pile-${a.gap}`); return (await click(`tray-${a.tray}`)) && click(`shelf-${a.slot}`);
     case "call": if (a.slot === undefined) break; return click(`shelf-${a.slot}`);
-    case "key": return click("do-key");
+    case "key": if (a.key !== undefined) break; return click("do-key");
     case "brace": return click("do-brace");
     case "restock": if (await s.has("kitchen-tab-2")) await click("kitchen-tab-2"); break;
     case "bin": if (await s.has("kitchen-tab-1")) await click("kitchen-tab-1"); break;

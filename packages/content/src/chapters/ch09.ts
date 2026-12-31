@@ -40,7 +40,7 @@ export const chapter09: ChapterDef = {
       keepsake: hidden("k-jar", "A", "small", ["A label, in a child's hand: “My smallest memory. It's behind the big important ones, where nobody looks.”", "বাচ্চার হাতে লেখা একটা লেবেল: “আমার সবচেয়ে ছোট স্মৃতি। বড় বড় জরুরিগুলোর পেছনে, যেখানে কেউ তাকায় না।”"], [["small", -8.6, 3.4, "jars", ["The lowest shelf, at the back", "সবচেয়ে নিচের তাক, একদম পেছনে"]], ["grand", 8.4, 2.8, "vase", ["A very grand jar", "খুব জমকালো একটা বয়াম"], ["Somebody's speech. It is still going on.", "কারও একটা বক্তৃতা। এখনো চলছে।"]], ["chest", 8, -3.6, "trunk", ["A sea chest", "একটা জাহাজি সিন্দুক"], ["A crab lives here. It has done the place up nicely.", "এখানে একটা কাঁকড়া থাকে। ঘরটা বেশ সাজিয়েছে।"]]]) }),
     scene({ id: "c9-whale", scene: "sea_grave", mood: "emotional", title: t("What was knocking", "কে টোকা দিচ্ছিল"), lines: [
       say("narrator", "Behind the archive stands an old signal mast, bent like a question mark. Something is caught in it. Something with an eye as big as the submarine's door."),
-      say("deepling", "Hooooooooom.", { fx: [sfx("echo")], cue: "eye" }),
+      say("deepling", "Hooooooooom.", { fx: [sfx("whale")], cue: "eye" }),
       ours("A", "It's been knocking on the pipe. It's been asking for *help*.", "ও-ই পাইপে টোকা দিচ্ছিল। ও *সাহায্য* চাইছিল।", { face: "sad" }),
       ours("B", "For how long?", "কত দিন ধরে?"),
       ours("A", "We could go round. It's huge. If it panics —", "পাশ কাটিয়ে যেতে পারি। ও বিশাল। ভয় পেয়ে গেলে —"),
