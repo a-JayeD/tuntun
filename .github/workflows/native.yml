@@ -1,0 +1,44 @@
+# Not the app people download: that one is apps/android, and .github/workflows/android.yml tries it out.
+# This compiles the Expo project (apps/game) as a fully native app, which a later store release for iPhone would need. Run it by hand.
+name: Native build (Expo)
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: "native-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Where the app finds the game. It is compiled in, and public.
+      EXPO_PUBLIC_API_URL: ${{ vars.PUBLIC_URL || 'https://tuntun.aliarmanjayed1245.workers.dev' }}
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/cache@v5
+        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "gradle-${{ hashFiles('pnpm-lock.yaml') }}", restore-keys: gradle- }
+      - run: pnpm install --frozen-lockfile
+      - name: Number this build
+        # Android only installs an update over an app whose number is lower.
+        run: node -e 'const f="apps/game/app.json",fs=require("fs"),j=JSON.parse(fs.readFileSync(f));j.expo.android.versionCode=+process.env.N;if(process.env.TAG.startsWith("v"))j.expo.version=process.env.TAG.slice(1);fs.writeFileSync(f,JSON.stringify(j,null,2))'
+        env: { N: "${{ github.run_number }}", TAG: "${{ github.ref_name }}" }
+      - name: Make the native project
+        run: npx expo prebuild --platform android --no-install
+        working-directory: apps/game
+      - name: Build
+        run: |
+          mkdir -p ../../../out
+          for kind in $KINDS; do set -- ${kind/:/ }
+            ./gradlew :app:assembleRelease --console=plain -PreactNativeArchitectures=$2 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g"
+            cp app/build/outputs/apk/release/app-release.apk ../../../out/$1.apk
+          done
+          cd ../../../out && ls -l && sha256sum *.apk
+        working-directory: apps/game/android
+        env: { KINDS: "${{ 'tuntun:arm64-v8a,armeabi-v7a' }}" }
+      - uses: actions/upload-artifact@v6
+        with: { name: tuntun-apk, path: out/tuntun.apk, compression-level: 0 }
+

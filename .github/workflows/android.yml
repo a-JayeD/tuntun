@@ -1,82 +1,28 @@
-# Builds the Android app as a file anybody can install. A tag such as v0.2.0 also publishes it on the Releases page;
-# branches called android/… and the "Run workflow" button only build and try it.
-name: Android app
+# Installs the app that the website offers on an emulated phone with Chrome, opens it, and plays to the first puzzle with a
+# pretend partner. Runs when the app changes, and by hand. It leaves two guests on the server.
+name: Android download
 on:
-  push: { tags: ["v*"], branches: ["android/**"] }
+  push: { branches: [main], paths: ["apps/android/**", "apps/game/public/tuntun.apk", "apps/game/public/.well-known/**"] }
   workflow_dispatch: {}
 permissions: { contents: read }
-concurrency: { group: "android-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: android-download, cancel-in-progress: true }
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      # Where the app finds the game. It is compiled in, and public.
-      EXPO_PUBLIC_API_URL: ${{ vars.PUBLIC_URL || 'https://tuntun.aliarmanjayed1245.workers.dev' }}
-      EXPO_NO_TELEMETRY: 1
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: pnpm }
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17 }
-      - uses: actions/cache@v5
-        with: { path: "~/.gradle/caches\n~/.gradle/wrapper", key: "gradle-${{ hashFiles('pnpm-lock.yaml') }}", restore-keys: gradle- }
-      - run: pnpm install --frozen-lockfile
-      - name: Number this build
-        # Android only installs an update over an app whose number is lower.
-        run: node -e 'const f="apps/game/app.json",fs=require("fs"),j=JSON.parse(fs.readFileSync(f));j.expo.android.versionCode=+process.env.N;if(process.env.TAG.startsWith("v"))j.expo.version=process.env.TAG.slice(1);fs.writeFileSync(f,JSON.stringify(j,null,2))'
-        env: { N: "${{ github.run_number }}", TAG: "${{ github.ref_name }}" }
-      - name: Make the native project
-        run: npx expo prebuild --platform android --no-install
-        working-directory: apps/game
-      - name: Build
-        # Twice: once with the emulator's kind of processor for trying it out, and once without, for phones. A branch only needs the first.
-        run: |
-          mkdir -p ../../../out
-          for kind in $KINDS; do set -- ${kind/:/ }
-            ./gradlew :app:assembleRelease --console=plain -PreactNativeArchitectures=$2 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g"
-            cp app/build/outputs/apk/release/app-release.apk ../../../out/$1.apk
-          done
-          cd ../../../out && ls -l && sha256sum *.apk
-        working-directory: apps/game/android
-        env: { KINDS: "${{ startsWith(github.ref, 'refs/tags/') && 'emulator:x86_64 tuntun:arm64-v8a,armeabi-v7a' || 'emulator:x86_64' }}" }
-      - uses: actions/upload-artifact@v6
-        if: startsWith(github.ref, 'refs/tags/')
-        with: { name: tuntun-apk, path: out/tuntun.apk, compression-level: 0 }
-      - uses: actions/upload-artifact@v6
-        with: { name: emulator-apk, path: out/emulator.apk, compression-level: 0, retention-days: 3 }
-
   try:
-    name: Install it and open it
-    needs: build
+    name: Install it and play
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env: { PUBLIC_URL: "${{ vars.PUBLIC_URL || 'https://tuntun.aliarmanjayed1245.workers.dev' }}" }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with: { name: emulator-apk }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile && pip install --break-system-packages --quiet pillow
+      - run: curl -sSf -o tuntun.apk "$PUBLIC_URL/tuntun.apk" && ls -l tuntun.apk
       - name: Let the emulator use the processor directly
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, arch: x86_64, target: default, profile: pixel_6, cores: 4, ram-size: 4096M, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none", script: "SIGN_IN=${{ !startsWith(github.ref, 'refs/tags/') }} timeout -k 20 840 bash tools/try-android.sh" }
+        with: { api-level: 35, arch: x86_64, target: google_apis, profile: pixel_6, cores: 4, ram-size: 4096M, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none", script: timeout -k 20 840 bash tools/try-android.sh }
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: tuntun-screens, path: screens }
-
-  publish:
-    needs: [build, try]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/download-artifact@v7
-        with: { name: tuntun-apk }
-      - run: gh release create "$TAG" tuntun.apk --repo "$GITHUB_REPOSITORY" --title "Tuntun $TAG" --notes "Android app. Open tuntun.apk on your phone, and allow your browser to install apps when it asks."
-        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.ref_name }}" }
