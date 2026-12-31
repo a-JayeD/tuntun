@@ -93,7 +93,7 @@ async function settled(s: Seat, before: ClientView) {
 }
 /** Play the running chapter to its end, both sides, through the real screens. */
 export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
-  const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "", alive = Date.now(), said = 0, quiet = false;
+  const shown = new Set<string>(), tried = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "", alive = Date.now(), said = 0, quiet = false;
   const timings: Record<string, number> = {}; let stageAt = Date.now(), looked = 0;
   while (Date.now() - started < (o.limitMs ?? 540_000)) {
     const [a, b] = await Promise.all([p1.view(), p2.view()]);
@@ -117,7 +117,7 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     if (step.kind === "wait") { await sleep(Math.min(step.ms, 250)); continue; }
     const s = step.role === a.view.role ? p1 : p2, v = s === p1 ? a.view : b.view, note = JSON.stringify(step);
     if (process.env.TRACE === "2") console.log(`     ${note} panel=${(s === p1 ? a : b).panel} at ${v.pos[v.seat].x.toFixed(1)},${v.pos[v.seat].z.toFixed(1)}`);
-    if (stuck.key === note) stuck.n++; else Object.assign(stuck, { key: note, n: 0, since: Date.now() });
+    if (stuck.key === note) stuck.n++; else { Object.assign(stuck, { key: note, n: 0, since: Date.now() }); tried.clear(); }
     if (stuck.n > 30 && Date.now() - stuck.since > 20_000) throw new Error(`Stuck in ${key} as ${step.role}: ${note}\nview ${JSON.stringify(v.stage?.view ?? v.cutscene).slice(0, 1500)}\npanel ${(s === p1 ? a : b).panel}, at ${JSON.stringify(v.pos[v.seat])}`);
     if (step.kind === "move") { await s.walk(step.x, step.z); continue; }
     if (step.kind === "travel") { const p = v.stage!.props.find((x) => x.id === step.prop)!; await s.walk(p.x, p.z, p.id); await sleep(250); continue; }
@@ -133,7 +133,8 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     // Otherwise the control is on something that is not open yet.
     const me = v.pos[v.seat], off = (p: Prop) => Math.hypot(p.x - me.x, p.z - me.z), doors = v.stage!.props.filter((p) => p.opens && scene(p, v) && !p.disabled).sort((x, y) => off(x) - off(y)); // nearest first, as a person would
     if (!doors.length) { await sleep(200); continue; }
-    const p = doors[Math.min(stuck.n, 40) % doors.length]; await s.walk(p.x, p.z, p.id); await sleep(260);
+    if (doors.every((d) => tried.has(d.id))) tried.clear(); // each one once, or two that are close together would be all it ever sees
+    const p = doors.find((d) => !tried.has(d.id))!; tried.add(p.id); await s.walk(p.x, p.z, p.id); await sleep(260);
   }
   throw new Error(`Ran out of time in ${last}`);
 }
