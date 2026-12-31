@@ -37,7 +37,7 @@ export const chapter06: ChapterDef = {
       say("narrator", "There is a second capsule in the station's wall, and a second later {B} climbs out of it, green."),
       ours("B", "I was NOT going to sit in a bunker while you had breakfast in space.", "তুমি মহাকাশে নাশতা করবে আর আমি বাংকারে বসে থাকব? কক্ষনো না।", { face: "happy" }),
       say("recording", "“Asterion to all stations. This is the watch. We are here to warn you if something comes. — Something is coming. We do not know the language.”", { fx: [sfx("radio")] }),
-      ours("A", "It watched over the whole Threadway. It was a lighthouse for lighthouses.", "এটা পুরো Threadway পাহারা দিত। বাতিঘরদের বাতিঘর।"),
+      ours("A", "It watched over the whole Threadway. It was a lighthouse for lighthouses.", "এটা পুরো থ্রেডওয়ে পাহারা দিত। বাতিঘরদের বাতিঘর।"),
       say("narrator", "All the lights go out. Then they come back, slightly fewer than before, and the floor begins to lean.", { fx: [sfx("power-down"), { t: "shake", power: 0.8 }], mood: "danger" }),
       ours("B", "{A}? It's falling.", "{A}? স্টেশনটা পড়ে যাচ্ছে।", { face: "surprised" }),
     ] }),
@@ -54,7 +54,7 @@ export const chapter06: ChapterDef = {
     scene({ id: "c6-finale", scene: "orb_deck", mood: "emotional", title: t("The final signal", "শেষ সংকেত"), journal: ["asterion", "ch6-summary"], lines: [
       say("recording", "“The silence is spreading faster than we predicted. Do not let the final signal reach the ground.”", { fx: [sfx("radio")], mood: "mystery" }),
       ours("B", "It wasn't broken stations. Something was putting them out. One by one.", "স্টেশনগুলো নষ্ট হয়নি। কিছু একটা ওদের নিভিয়ে দিচ্ছিল। একটা একটা করে।"),
-      ours("A", "The Quiet Tide. It isn't just sitting there. It's *working*.", "Quiet Tide। ওটা চুপচাপ বসে নেই। ওটা *কাজ করছে*।", { face: "worried" }),
+      ours("A", "The Quiet Tide. It isn't just sitting there. It's *working*.", "নীরব জোয়ার। ওটা চুপচাপ বসে নেই। ওটা *কাজ করছে*।", { face: "worried" }),
       say("narrator", "They lean on the last lever together. Asterion groans, tips its great dish to the stars, and climbs, very slowly, back to where it belongs.", { fx: [sfx("beacon-full"), { t: "shake", power: 0.9 }], cue: "climb", mood: "victory" }),
       say("narrator", "Then something small lets go of the hull. It falls past the window, burning, turning, and as it goes by they both see it: two round eyes, not lit.", { cue: "falling", mood: "mystery" }),
       say("tuntun", "TUN! Tun-tun-TUN!", { tt: "scared", fx: [sfx("tuntun")] }),

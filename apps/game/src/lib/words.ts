@@ -1,7 +1,18 @@
-import { type Phrase, bangla } from "@tuntun/content";
+import { type Phrase, bangla, banglaShape } from "@tuntun/content";
 import { useSession } from "../state/session";
 
-/** A line of the story, or an instruction, in this player's mix of languages. Lines without a Bangla version stay English. */
-export const words = (english: string) => (useSession.getState().settings.access.bangla ? bangla(english) : english);
+const known = new Map<string, string>();
+/** What the players call themselves. Somebody named Star is not a তারা. */
+const people = new Set<string>();
+export function keepNames(...names: (string | undefined | null)[]) { for (const n of names) if (n && !people.has(n)) { people.add(n); known.clear(); } }
+const isName = (s: string) => people.has(s);
+/** Anything the game shows, in this player's language. What has no Bangla version stays as it is. */
+export function words(english: string): string {
+  if (!english || isName(english) || !useSession.getState().settings.access.bangla) return english;
+  let out = known.get(english); if (out !== undefined) return out;
+  // Spaces at the ends belong to the layout, not to the sentence.
+  const [, a, core, z] = /^(\s*)(.*?)(\s*)$/s.exec(english)!; out = bangla(core); if (out === core) out = banglaShape(core, isName) ?? core;
+  if (known.size > 4000) known.clear(); known.set(english, (out = a + out + z)); return out;
+}
 /** The same for the game's own instructions, which are known to have one. */
 export const tell = (p: Phrase) => words(p);

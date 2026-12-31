@@ -3,12 +3,13 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { ActivityIndicator, Animated, type GestureResponderEvent, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
+import { words } from "../lib/words";
 import { Icon } from "./icons";
 import { C, type Face, banglaFont, useSkin, useSpace } from "./theme";
 
 const WEB = Platform.OS === "web";
 /* ---------------------------------------------------------------- Text */
-export interface TProps extends TextProps { face?: Face; size?: number; color?: string; center?: boolean; lh?: number; up?: boolean }
+export interface TProps extends TextProps { face?: Face; size?: number; color?: string; center?: boolean; lh?: number; up?: boolean; /** Exactly these letters: somebody's name, a chat message, or a line that has been through `words` already. */ raw?: boolean }
 /** The script marks spoken stress with *stars*. A star still waiting for its partner is a line that is still being typed out. */
 const STRESS = /\*([A-Za-z\u0980-\u09ff][^*]*)(?:\*|$)/g;
 export const plain = (s: string) => s.replace(STRESS, "$1");
@@ -17,7 +18,8 @@ function stressed(s: string, fontFamily: string) {
   for (const m of s.matchAll(STRESS)) { if (m.index > at) out.push(s.slice(at, m.index)); out.push(<Text key={m.index} style={{ fontFamily }}>{m[1]}</Text>); at = m.index + m[0].length; }
   return at < s.length ? [...out, s.slice(at)] : out;
 }
-export function T({ face = "body", size = 17, color = C.text, center, lh, up, style, children, ...p }: TProps) {
+export function T({ face = "body", size = 17, color = C.text, center, lh, up, raw, style, children: given, ...p }: TProps) {
+  const children = raw ? given : Array.isArray(given) ? given.map((c) => (typeof c === "string" ? words(c) : c)) : typeof given === "string" ? words(given) : given;
   const s = useSkin(), z = size * s.scale, loud = s.font(face === "found" ? "foundItalic" : face === "foundItalic" ? "found" : face === "body" || face === "medium" ? "bold" : face === "bold" ? "heavy" : face);
   const own = !WEB && (Array.isArray(children) ? children : [children]).some((c) => typeof c === "string" && isBangla(c)) ? banglaFont(s.font(face)) : null, strong = own ? banglaFont(s.font("bold")) : loud;
   return <Text {...p} style={[{ fontFamily: own ?? s.font(face), fontSize: z, lineHeight: z * (lh ?? (face === "display" ? 1.18 : 1.34)), color: color === C.mute ? s.mute : color }, center && st.center, up && { letterSpacing: z * 0.06 }, style]}>{Array.isArray(children) ? children.map((c, i) => (typeof c === "string" && c.includes("*") ? <Text key={i}>{stressed(c, strong)}</Text> : c)) : typeof children === "string" && children.includes("*") ? stressed(children, strong) : children}</Text>;
@@ -32,7 +34,7 @@ const FILL: Record<Kind, [string, string, string, string]> = { gold: [C.brass, "
 export function Btn({ title, onPress, kind = "line", icon, after, busy, disabled, small, wide, hint, style, testID, quiet, label }: BtnProps) {
   const [bg, hover, fg, edge] = FILL[kind], s = useSkin(), off = disabled || busy, h = (small ? 40 : 50) * Math.max(1, s.scale * 0.94);
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label ?? title} accessibilityHint={hint} accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} onPress={() => { if (!quiet) sound.ui("tap"); onPress?.(); }}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={words(label ?? title)} accessibilityHint={hint && words(hint)} accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} onPress={() => { if (!quiet) sound.ui("tap"); onPress?.(); }}
       style={({ pressed, hovered, focused }: any) => [st.btn, { minHeight: h, paddingHorizontal: small ? 14 : 20, backgroundColor: pressed || hovered ? hover : bg, borderColor: edge }, kind === "gold" && st.lift, wide && st.stretch, off && { opacity: 0.45 }, pressed && { transform: [{ translateY: 1 }] }, focused && WEB && st.focus, style]}>
       {busy ? <ActivityIndicator color={fg} size="small" /> : icon ? <Icon name={icon} size={small ? 18 : 21} color={fg} /> : null}
       <T face="bold" size={small ? 15.5 : 17.5} color={fg} numberOfLines={2} style={st.shrink}>{title}</T>
@@ -44,7 +46,7 @@ export interface IconBtnProps { icon: string; label: string; onPress?(): void; o
 export function IconBtn({ icon, label, onPress, onPressIn, onPressOut, on, tone, size = 46, badge, disabled, style, testID, bare }: IconBtnProps) {
   const s = useSkin();
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={badge ? `${label}, ${badge} new` : label} accessibilityState={{ selected: on, disabled }} disabled={disabled} onPressIn={onPressIn} onPressOut={onPressOut} onPress={() => { if (onPress) { sound.ui("tap"); onPress(); } }} {...(WEB ? { title: label } as object : {})} hitSlop={4}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={badge ? `${words(label)}, ${badge}` : words(label)} accessibilityState={{ selected: on, disabled }} disabled={disabled} onPressIn={onPressIn} onPressOut={onPressOut} onPress={() => { if (onPress) { sound.ui("tap"); onPress(); } }} {...(WEB ? { title: words(label) } as object : {})} hitSlop={4}
       style={({ pressed, hovered, focused }: any) => [st.icon, { width: size, height: size, borderRadius: size / 2, borderColor: bare ? "transparent" : on ? tone ?? C.brass : s.line, backgroundColor: on ? "rgba(217,164,65,0.22)" : pressed || hovered ? "#1c3a4b" : bare ? "transparent" : s.panel }, disabled && { opacity: 0.4 }, focused && WEB && st.focus, style]}>
       <Icon name={icon} size={size * 0.47} color={tone ?? (on ? C.lamp : C.text)} />
       {badge ? <View style={st.badge}><T face="heavy" size={11} color="#2a1208">{badge > 9 ? "9+" : badge}</T></View> : null}
@@ -92,7 +94,7 @@ export function Slider({ label, value, onChange, min = 0, max = 1, step = 0.05, 
 }
 export function Toggle({ label, value, onChange, help }: { label: string; value: boolean; onChange(v: boolean): void; help?: string }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => { sound.ui("tap"); onChange(!value); }} style={({ focused }: any) => [st.toggle, focused && WEB && st.focus]}>
+    <Pressable accessibilityRole="switch" accessibilityLabel={words(label)} accessibilityState={{ checked: value }} onPress={() => { sound.ui("tap"); onChange(!value); }} style={({ focused }: any) => [st.toggle, focused && WEB && st.focus]}>
       <View style={{ flex: 1 }}><T size={16}>{label}</T>{help ? <T size={14} color={C.mute}>{help}</T> : null}</View>
       <View style={[st.rail, { backgroundColor: value ? C.brass : "#20394a" }]}><View style={[st.dot, { alignSelf: value ? "flex-end" : "flex-start", backgroundColor: value ? "#fff3d2" : "#a9bac3" }]} /></View>
     </Pressable>

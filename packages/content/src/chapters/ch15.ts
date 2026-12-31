@@ -17,7 +17,7 @@ export const chapter15: ChapterDef = {
       say("narrator", "A very small fox has seen Tuntun. It has decided something. It will not be talked out of it."),
       say("tuntun", "Tun? TUN! Tun tun tun —", { tt: "scared" }), ours("A", "It's just being friendly!", "ও তো শুধু ভাব করতে চাইছে!", { face: "happy" }), ours("B", "It has him by the *tail*.", "ও তো ওর *লেজ* কামড়ে ধরেছে!"),
       say("liora", "They've been coming in for weeks. Birds that won't fly south. Deer walking in circles. As if they'd all forgotten the way to somewhere. It started when it went so… *quiet*."),
-      ours("A", "The Tide. It isn't only people it's hushing.", "Quiet Tide। ও শুধু মানুষকে চুপ করাচ্ছে না।", { face: "worried" }),
+      ours("A", "The Tide. It isn't only people it's hushing.", "নীরব জোয়ার। ও শুধু মানুষকে চুপ করাচ্ছে না।", { face: "worried" }),
       ours("B", "What can we do? Right now. What needs doing first?", "আমরা কী করতে পারি? এখনই। কোনটা আগে দরকার?"), say("liora", "…Breakfast?"),
     ] }),
     part({ id: "feed", is: "match", title: ["Breakfast for Everybody", "সবার নাশতা"], mood: "funny", tuntun: "A", at: "san_yard", start: { A: [-4, 3.4], B: [4, 3.4] },

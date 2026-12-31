@@ -65,13 +65,13 @@ export function LiftB({ v, mate }: PanelProps) {
 /* ---- 4. The waltz */
 const MOVE = ["left", "right", "turn", "bow"] as const;
 const Step = ({ m, size = 54, color = C.text }: { m: string; size?: number; color?: string }) => <Svg width={size} height={size} viewBox="0 0 54 54"><Path d={{ left: "M46 27H9M22 13 8 27l14 14", right: "M8 27h37M32 13l14 14-14 14", turn: "M41 17A18 18 0 1 0 45 29M44 8v11H33", bow: "M15 46V31q0-10 10-10h12M44 21a6 6 0 1 0-12 0 6 6 0 0 0 12 0ZM15 46h9" }[m]!} stroke={color} strokeWidth={4.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
-export function Waltz({ v, mate }: PanelProps) {
+export function Waltz({ v, mate, t, brief }: PanelProps) {
   return <>
-    <Say with={{ mate }}>{"Your dance card has {mate}'s steps on it, and theirs has yours. Tell them what comes next, and step together."}</Say>
-    <Paper pad={13}><T face="found" size={18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={i ? 44 : 74} color={C.ink} /><T face="found" size={i ? 15 : 20} color={C.ink}>{cap(m)}</T></View>)}</Row></Paper>
+    {brief ? <T size={16.5} color={C.mute}>{brief}</T> : <Say with={{ mate }}>{"Your dance card has {mate}'s steps on it, and theirs has yours. Tell them what comes next, and step together."}</Say>}
+    <Paper pad={13}><T face="found" size={18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={i ? 44 : 74} color={C.ink} /><T face="found" size={i ? 15 : 20} color={C.ink}>{t(m, cap(m))}</T></View>)}</Row></Paper>
     {v.left !== null ? <Bar label="The bar is ending" value={v.left} max={1} tone={C.coral} /> : null}
-    <Head>Your step</Head><Row gap={9}>{MOVE.map((m, i) => <Tile key={m} a={{ type: "step", move: i }} on={v.chosen === i} label={cap(m)} style={{ flex: 1, minHeight: 88 }}><Step m={m} size={46} color={v.chosen === i ? C.lamp : C.text} /><T size={14.5} face="bold">{cap(m)}</T></Tile>)}</Row>
-    <Both mine={v.chosen !== null} theirs={v.partnerChosen} mate={mate} done="Chosen" /><Bar label="The waltz" value={v.at} max={v.total} text={`${v.at} of ${v.total}`} tone={C.leaf} />
+    <Head>Your step</Head><Row gap={9}>{MOVE.map((m, i) => <Tile key={m} a={{ type: "step", move: i }} on={v.chosen === i} label={t(m, cap(m))} style={{ flex: 1, minHeight: 88 }}><Step m={m} size={46} color={v.chosen === i ? C.lamp : C.text} /><T size={14.5} face="bold">{t(m, cap(m))}</T></Tile>)}</Row>
+    <Both mine={v.chosen !== null} theirs={v.partnerChosen} mate={mate} done="Chosen" /><Bar label={t("title", "The waltz")} value={v.at} max={v.total} text={`${v.at} of ${v.total}`} tone={C.leaf} />
   </>;
 }
 
@@ -89,11 +89,11 @@ export function LettersB({ v, mate }: PanelProps) {
 }
 
 /* ---- 6. The heart */
-export function Heart({ v, mate }: PanelProps) {
+export function Heart({ v, mate, brief }: PanelProps) {
   const { w, h } = useSpace(), S = Math.min(82, ((w > h ? 430 : w) - 90) / 4.4), left = v.side === "left";
   if (v.phase === "pulse") return <View style={{ alignItems: "center", gap: 15 }}><T size={19} center>{words("It is beating. Take turns: you, then them, then you. Do not hurry it.")}</T><Tile a={{ type: "beat" }} label="Beat" size={190} on={!v.lastByMe} style={{ borderRadius: 100 }}><Svg width={130} height={118} viewBox="0 0 130 118"><Path d="M65 108Q8 70 10 36 14 8 40 10q18 2 25 20 7-18 25-20 26-2 30 26 2 34-55 72Z" fill={v.lastByMe ? "#7a3a35" : "#d2604c"} stroke="#f5d48c" strokeWidth={4} /></Svg></Tile><Bar label="Heartbeats" value={v.beats} max={v.of} text={`${v.beats} of ${v.of}`} tone={C.coral} /><T color={C.mute}>{v.lastByMe ? `${mate}'s turn` : "Your turn"}</T></View>;
   return <>
-    <Say with={{ mate }}>{"Lamplight has to run from the left of the heart to the right. You can turn only your half, and you cannot see {mate}'s. Tell them which row your light reaches the middle on."}</Say>
+    {brief ? <T size={16.5} color={C.mute}>{brief}</T> : null}<Say with={{ mate }}>{"Lamplight has to run from the left of the heart to the right. You can turn only your half, and you cannot see {mate}'s. Tell them which row your light reaches the middle on."}</Say>
     <Row gap={6} style={{ justifyContent: "center" }}>
       {left ? <Edge n={v.rows} S={S} on={(r) => r === v.edge} kind="in" /> : <Edge n={v.rows} S={S} on={(r) => v.seam[r]} kind="seam" />}
       <View style={{ gap: 3 }}>{Array.from({ length: v.rows }, (_, r) => <Row key={r} gap={3}>{v.tiles.slice(r * v.cols, r * v.cols + v.cols).map((t: any) => <Tile key={t.id} a={{ type: "rotate", tile: t.id }} label={`Row ${r + 1}, pipe ${(t.id % 6) + 1}, ${t.lit ? "lit" : "dark"}`} size={S} style={{ padding: 0, borderRadius: 7, width: S }}><Pipe bits={t.bits} lit={t.lit} S={S - 4} /></Tile>)}</Row>)}</View>

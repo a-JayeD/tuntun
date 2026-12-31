@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { ApiFail, api, say } from "../../lib/api";
-import { tell } from "../../lib/words";
+import { keepNames, tell } from "../../lib/words";
 import { useSession } from "../../state/session";
 import { useTogether } from "../../state/together";
 import { Backdrop } from "../../ui/backdrop";
@@ -13,7 +13,7 @@ import { C, useSpace } from "../../ui/theme";
 
 export default function Invited() {
   const { code } = useLocalSearchParams<{ code: string }>(), { status, me } = useSession(), go = useRouter(), { short } = useSpace(), task = useTask(), [card, setCard] = useState<{ invite: InviteCard; mine: boolean } | null>(null), [bad, setBad] = useState<string | null>(null);
-  useEffect(() => { if (status !== "in") return; let on = true; api.findInvite(code).then((c) => on && setCard(c)).catch((e) => { if (on) setBad(e instanceof ApiFail && e.status === 404 ? "This invitation has expired or already been used. Ask your partner for a new number." : say(e)); }); return () => { on = false; }; }, [code, status]);
+  useEffect(() => { if (status !== "in") return; let on = true; api.findInvite(code).then((c) => { keepNames(c.invite.from.name); if (on) setCard(c); }).catch((e) => { if (on) setBad(e instanceof ApiFail && e.status === 404 ? "This invitation has expired or already been used. Ask your partner for a new number." : say(e)); }); return () => { on = false; }; }, [code, status]);
   const from = card?.invite.from, out = status !== "in";
   // Two digits only knock. Keep asking until the person who sent them answers, or this page is closed.
   const [wait, setWait] = useState<{ knock: string; here: boolean } | null>(null), [no, setNo] = useState(false), number = /^\d\d$/.test(code);

@@ -122,7 +122,7 @@ function Bubble({ id, who, text, spots }: { id: number; who: string; text: strin
   const st = useAnimatedStyle(() => { const s = spots.value; let x = 0.5, y = 0.66; for (let i = 0; i < s.length; i += 3) if (s[i] === id) { x = s[i + 1]; y = s[i + 2]; } return { transform: [{ translateX: Math.max(8, Math.min(w - side - W - 8, x * w - W / 2)) }, { translateY: y * h }] }; });
   return (
     <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: W, height: 0, justifyContent: "flex-end", alignItems: "center" }, st]}>
-      <Rise from={8}><View accessibilityLiveRegion="polite" style={{ backgroundColor: C.paper, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 13, borderBottomWidth: 3, borderColor: sp.seat ? SEAT[sp.seat] : C.brass }}>{sp.name ? <T size={13} face="bold" color={C.inkSoft}>{sp.name}</T> : null}<T size={16} color={C.ink}>{named(text)}</T></View></Rise>
+      <Rise from={8}><View accessibilityLiveRegion="polite" style={{ backgroundColor: C.paper, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 13, borderBottomWidth: 3, borderColor: sp.seat ? SEAT[sp.seat] : C.brass }}>{sp.name ? <T size={13} face="bold" color={C.inkSoft}>{sp.name}</T> : null}<T size={16} color={C.ink} raw>{named(text)}</T></View></Rise>
       <View style={{ width: 12, height: 12, backgroundColor: C.paper, transform: [{ rotate: "45deg" }], marginTop: -8, marginBottom: 6 }} />
     </Animated.View>
   );

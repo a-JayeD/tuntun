@@ -23,10 +23,10 @@ export const chapter14: ChapterDef = {
       A: ["You are in it. Say what grows around you, and which ways are open. Mind the mushrooms.", "তুমি ভেতরে। চারপাশে কী জন্মেছে আর কোন কোন দিক খোলা, বলো। মাশরুম থেকে সাবধান।"], B: ["You are above it. The paths are different by sunlight and by moonlight, and you hold the mirror.", "তুমি উপরে। সূর্যের আলোয় এক পথ, চাঁদের আলোয় আরেক, আর আয়না তোমার হাতে।"],
       done: [["Reach the great tree", "বিশাল গাছটায় পৌঁছানো"], ["Walked on trust", "বিশ্বাসে ভর করে হেঁটেছ"], ["Moved the sun about", "সূর্যকে এদিক-ওদিক করেছ"], ["Got lost together, and then stopped", "একসাথে হারিয়েছ, তারপর আর হারাওনি"]],
       terms: { night: t("Moonlight", "চাঁদের আলো"), day: t("Sunlight", "সূর্যের আলো") }, props: { A: [use("ways", "crosspaths", 0, 0, t("Look at the paths", "পথগুলো দেখো"))], B: [use("mirror", "sunmirror", 0, -1.6, t("The map and the mirror", "মানচিত্র আর আয়না"))] } }),
-    scene({ id: "c14-temple", scene: "jun_temple", mood: "mystery", title: t("Older than the Threadway", "Threadway-র চেয়েও পুরোনো"), lines: [
+    scene({ id: "c14-temple", scene: "jun_temple", mood: "mystery", title: t("Older than the Threadway", "থ্রেডওয়ের চেয়েও পুরোনো"), lines: [
       say("narrator", "The roots have grown around a temple the way that hands go round a cup. In front of it is a green pool, and on the pool are flowers, all shut."),
       ours("B", "He writes that trees, birds, insects and water have always sent each other messages. Miles and miles.", "উনি লিখেছেন, গাছ, পাখি, পোকা আর পানি সবসময়ই একে অন্যকে খবর পাঠিয়েছে। মাইলের পর মাইল।"),
-      ours("A", "So nobody *invented* the Threadway. They copied it.", "তার মানে Threadway কেউ *আবিষ্কার* করেনি। নকল করেছিল।", { face: "surprised" }),
+      ours("A", "So nobody *invented* the Threadway. They copied it.", "তার মানে থ্রেডওয়ে কেউ *আবিষ্কার* করেনি। নকল করেছিল।", { face: "surprised" }),
       say("narrator", "Somebody hums, without meaning to. On the far side of the pool, one flower opens.", { fx: [sfx("pot-hi")] }),
       ours("B", "Do that again.", "আবার করো তো।"),
     ] }),

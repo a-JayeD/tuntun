@@ -9,7 +9,7 @@ import { C, useSkin } from "../../ui/theme";
 import { act } from "../live";
 
 /** What every close-up gets: its own half of the puzzle, exactly as the server sent it. */
-export interface PanelProps<V = any> { v: V; role: Role; prop: Prop | null; mate: string }
+export interface PanelProps<V = any> { v: V; role: Role; prop: Prop | null; mate: string; /** What this chapter calls something, or the usual word. "skin" says which costume the puzzle wears. */ t(key: string, usual: string): string; /** What this player has to do, when the puzzle belongs to a chapter that dresses it up. */ brief?: string }
 /** A stable name for a button that sends an action, so tests press what players press. */
 export const actionId = (a: Action) => `do-${a.type}${Object.entries(a).filter(([k]) => k !== "type").map(([, v]) => `-${Array.isArray(v) ? v.join("_") : v}`).join("")}`;
 export const Do = ({ a, ...p }: Omit<BtnProps, "onPress"> & { a: Action }) => <Btn testID={actionId(a)} {...p} onPress={() => void act(a)} />;
@@ -17,7 +17,7 @@ export const Do = ({ a, ...p }: Omit<BtnProps, "onPress"> & { a: Action }) => <B
 export function Tile({ a, onPress, label, children, on, tone = C.brass, disabled, size = 62, style, testID, dim }: { a?: Action; onPress?(): void; label: string; children: ReactNode; on?: boolean; tone?: string; disabled?: boolean; size?: number; style?: StyleProp<ViewStyle>; testID?: string; dim?: boolean }) {
   const s = useSkin();
   return (
-    <Pressable testID={testID ?? (a ? actionId(a) : undefined)} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on, disabled: !!disabled }} disabled={disabled} onPress={() => { sound.ui("tap"); if (a) void act(a); onPress?.(); }}
+    <Pressable testID={testID ?? (a ? actionId(a) : undefined)} accessibilityRole="button" accessibilityLabel={words(label)} accessibilityState={{ selected: !!on, disabled: !!disabled }} disabled={disabled} onPress={() => { sound.ui("tap"); if (a) void act(a); onPress?.(); }}
       style={({ pressed, hovered, focused }: any) => [{ minWidth: size, minHeight: size, padding: 5, borderRadius: 12, borderWidth: on || focused ? 2 : 1, borderColor: focused ? "#ffe9b0" : on ? tone : s.line, backgroundColor: on ? `${tone}30` : pressed || hovered ? "#1c3a4b" : "#10222f", alignItems: "center", justifyContent: "center" }, (disabled || dim) && { opacity: 0.42 }, style]}>{children}</Pressable>
   );
 }
@@ -55,5 +55,5 @@ export function Steps({ label, value, onStep, steps, disabled, id }: { label: st
   const s = useSkin(), all = [...steps.map((x) => -x).reverse(), ...steps], B = (d: number) => <Pressable key={d} testID={`${id}${d > 0 ? "+" : "-"}${Math.abs(d)}`} accessibilityRole="button" accessibilityLabel={`${label} ${d > 0 ? "up" : "down"} ${Math.abs(d)}`} disabled={disabled} onPress={() => { sound.ui("tap"); onStep(d); }} style={({ pressed, hovered, focused }: any) => ({ minWidth: 46, minHeight: 46, paddingHorizontal: 6, borderRadius: 11, borderWidth: focused ? 2 : 1, borderColor: focused ? "#ffe9b0" : s.line, backgroundColor: pressed || hovered ? "#1c3a4b" : "#10222f", alignItems: "center", justifyContent: "center", opacity: disabled ? 0.4 : 1 })}><T face="bold" size={16}>{`${d > 0 ? "+" : "−"}${Math.abs(d)}`}</T></Pressable>;
   return <View style={{ gap: 6 }}><T size={16}>{label}</T><Row gap={6} style={{ justifyContent: "center" }} wrap>{all.filter((x) => x < 0).map(B)}<View accessibilityLiveRegion="polite" style={{ minWidth: 74, alignItems: "center" }}><T face="heavy" size={22} color={C.lamp}>{value}</T></View>{all.filter((x) => x > 0).map(B)}</Row></View>;
 }
-export const Both = ({ mine, theirs, mate, done = "Ready" }: { mine: boolean; theirs: boolean; mate: string; done?: string }) => <Row gap={14} wrap><T size={15.5} color={mine ? C.leaf : C.mute}>{`You: ${mine ? done : "not yet"}`}</T><T size={15.5} color={theirs ? C.leaf : C.mute}>{`${mate}: ${theirs ? done : "not yet"}`}</T></Row>;
+export const Both = ({ mine, theirs, mate, done = "Ready" }: { mine: boolean; theirs: boolean; mate: string; done?: string }) => <Row gap={14} wrap><T size={15.5} color={mine ? C.leaf : C.mute}>{`${words("You")}: ${words(mine ? done : "not yet")}`}</T><T size={15.5} color={theirs ? C.leaf : C.mute}>{`${mate}: ${words(theirs ? done : "not yet")}`}</T></Row>;
 export const cap = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);

@@ -24,6 +24,7 @@
     "build:web": "pnpm --filter @tuntun/game build:web",
     "deploy": "pnpm build:web && pnpm --filter @tuntun/server run deploy",
     "build:web:test": "TEST=1 pnpm build:web",
+    "bangla": "tsx tools/untranslated.mjs",
     "assets": "node tools/assets.mjs",
     "icons": "node tools/icons.mjs",
     "voice:setup": "node tools/voice-setup.mjs"

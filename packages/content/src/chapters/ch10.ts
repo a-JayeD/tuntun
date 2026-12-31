@@ -24,7 +24,7 @@ export const chapter10: ChapterDef = {
       ours("B", "That chimney just coughed up a green cloud and said ‘sorry’.", "চিমনিটা এইমাত্র সবুজ ধোঁয়া কেশে ‘দুঃখিত’ বলল।", { face: "surprised" }),
       say("narrator", "Inside, everything glows, drips, or has an opinion.", { scene: "alc_shop" }),
       say("elowen", "Don't sit on the stool, dears, it bites. Don't answer the kettle. I'm Elowen. What have you broken?"),
-      ours("A", "It's a memory. We think it's the two people who built the Threadway.", "এটা একটা স্মৃতি। আমাদের মনে হয়, যারা Threadway বানিয়েছিল তাদের দুজনের।"),
+      ours("A", "It's a memory. We think it's the two people who built the Threadway.", "এটা একটা স্মৃতি। আমাদের মনে হয়, যারা থ্রেডওয়ে বানিয়েছিল তাদের দুজনের।"),
       say("elowen", "Oh, I can *mend* one. I've spent thirty years learning how. I wrote it all down in a book. And then," ), say("elowen", "the book read itself, and left. Three of the things we need are still in the garden. You'll have to go by the poem."),
     ] }),
     part({ id: "garden", is: "match", title: ["Go by the Poem", "কবিতা ধরে খোঁজো"], mood: "explore", tuntun: "A", at: "alc_garden", start: { A: [-3, 3], B: [3, 3] },

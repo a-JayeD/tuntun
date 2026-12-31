@@ -2,7 +2,9 @@ import type { CampaignView, ChapterResult, DuoSummary, InviteCard } from "@tuntu
 import { create } from "zustand";
 import { api } from "../lib/api";
 import { remember } from "../lib/store";
+import { keepNames } from "../lib/words";
 import { room, roomBus, useRoom } from "./room";
+import { useSession } from "./session";
 
 interface Together {
   loaded: boolean; duos: DuoSummary[]; invites: InviteCard[]; active: string | null; campaign: CampaignView | null; lastResult: ChapterResult | null;
@@ -28,3 +30,7 @@ export const useTogether = create<Together>((set, get) => ({
 roomBus.on("completed", () => void useTogether.getState().refresh().catch(() => {}));
 roomBus.on("joined", () => { void api.duos().then(({ duos }) => useTogether.setState({ duos })).catch(() => {}); void useTogether.getState().refresh().catch(() => {}); });
 useRoom.subscribe((s, p) => { if (s.link === "removed" && p.link !== "removed") { void remember.set("duo", null); useTogether.setState({ active: null, campaign: null, loaded: false }); } });
+// People keep their names, whatever language the rest of the game is in.
+useTogether.subscribe((s) => keepNames(...s.duos.map((d) => d.partner?.name), ...s.invites.map((i) => i.from.name)));
+useRoom.subscribe((s) => keepNames(...(s.lobby?.members ?? []).map((m) => m.name), ...s.knocks.map((k) => k.who.name)));
+useSession.subscribe((s) => keepNames(s.me?.name));

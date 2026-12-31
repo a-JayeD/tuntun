@@ -30,7 +30,7 @@ export function Cutscene({ onMenu }: { onMenu(): void }) {
       {line ? (
         <Pressable testID="next-line" accessibilityRole="button" accessibilityLabel={plain(`${who?.name ? `${who.name}: ` : ""}${text}`)} accessibilityHint="Continues the story for both of you" onPress={next} style={{ position: "absolute", left: 0, right: 0, bottom: 0, minHeight: Math.max(sp.short ? 112 : 158, bar) + i.bottom, paddingBottom: i.bottom + 14, paddingTop: 16, paddingHorizontal: Math.max(20, (sp.w - 780) / 2), backgroundColor: "rgba(5,11,17,0.93)", borderTopWidth: 2, borderColor: who?.seat ? SEAT[who.seat] : narr ? "transparent" : C.brass }}>
           {who?.name ? <T face="display" size={19} color={who.seat ? SEAT[who.seat] : C.lamp} style={{ marginBottom: 3 }}>{who.name}</T> : null}
-          <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} lh={1.36} accessibilityLiveRegion="polite" center={narr}>{done ? text : text.slice(0, at)}{done ? null : <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} color="transparent">{text.slice(at)}</T>}</T>
+          <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} lh={1.36} accessibilityLiveRegion="polite" center={narr} raw>{done ? text : text.slice(0, at)}{done ? null : <T face={narr ? "foundItalic" : line.who === "recording" ? "found" : "body"} size={sp.w < 600 ? 19 : 22} color="transparent" raw>{text.slice(at)}</T>}</T>
           <View style={{ position: "absolute", right: 18, bottom: i.bottom + 12, opacity: done ? 1 : 0.25 }}><Icon name="right" size={20} color={C.lamp} /></View>
         </Pressable>
       ) : c.choice ? (
