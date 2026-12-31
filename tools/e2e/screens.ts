@@ -13,6 +13,7 @@ const problems: string[] = [];
 /** What a person with thumbs would trip over. */
 async function look(p: Seat, name: string) {
   await sleep(700); await p.shot(`${shots}/${name}.png`, 2);
+  for (const t of new Set(await p.english())) console.log(`english ${name}\t${t}`); // names and numbers aside, there should be none
   const found = await p.page.evaluate(() => {
     const out: string[] = [], W = innerWidth, H = innerHeight, d = document.scrollingElement!;
     if (d.scrollWidth > W + 1) out.push(`scrolls sideways to ${d.scrollWidth}`);

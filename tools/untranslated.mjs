@@ -18,6 +18,7 @@ function scan() {
       if (ts.isPropertyAssignment(n) && SKIP.has(n.name.getText().replace(/"/g, ""))) return;
       if (ts.isCallExpression(n) && /(^|\.)(Error|querySelector|play|ui|get|set|test|includes|join|push|replace|post|request|error|log|warn|emit|on|act)$/.test(n.expression.getText()) && !/\btoast$/.test(n.expression.getText())) { n.arguments.forEach((a) => { if (!ts.isStringLiteral(a)) go(a); }); return; }
       if (ts.isJsxText(n)) add(n.text, f);
+      else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && ts.isCallExpression(n.parent) && /^(words|labels)$/.test(n.parent.expression.getText())) add(n.text, f); // asked for in so many words
       else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) { if (ts.isBinaryExpression(n.parent) && /[=!]==?/.test(n.parent.operatorToken.getText())) return; if (/^[A-Z“…].*[a-z]|[a-z,]+ [a-z]+ ?[a-z]*/.test(n.text) && !/^[A-Z][a-zA-Z]+$/.test(n.text) || (/^[A-Z][a-z]+$/.test(n.text) && !/^(Escape|Space|Enter|Bearer)$/.test(n.text))) if (!/^[\w-]+\/|#[0-9a-f]{3}|rgba|^M[\d ]|px|deg|\d ?ms/.test(n.text)) add(n.text, f); }
       else if (ts.isTemplateExpression(n)) { let i = 0; const s = n.head.text + n.templateSpans.map((x) => `{${"abcdef"[i++]}}${x.literal.text}`).join(""); if (/[a-z]{2} |[A-Z][a-z]+|[a-z]{3}/.test(s.replace(/\{\w\}/g, "")) && !/[<>;=]|rgba|scale|rotate|\/|^\{a\}-|translate|deg/.test(s)) add(s, f); n.templateSpans.forEach((x) => go(x.expression)); return; }
       ts.forEachChild(n, go);
@@ -26,6 +27,9 @@ function scan() {
   }
   // What the puzzles themselves say: messages, bubbles and refusals.
   for (const f of [...files("packages/engine/src"), "apps/server/src/room/duo-room.ts"]) { const src = ts.createSourceFile(f, readFileSync(f, "utf8"), ts.ScriptTarget.Latest, true), go = (n) => { if (ts.isImportDeclaration(n)) return; if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && /[a-z]{2} |[a-z][.!?…]["”)]?$/.test(n.text) && !/^\w+$/.test(n.text)) add(n.text, f.replace(/.*packages\//, "/src/")); else if (ts.isTemplateExpression(n)) { let i = 0; const s = n.head.text + n.templateSpans.map((x) => `{${"abcdef"[i++]}}${x.literal.text}`).join(""); if (/[a-z]{2} /.test(s)) add(s, f.replace(/.*packages\//, "/src/")); n.templateSpans.forEach((x) => go(x.expression)); } else ts.forEachChild(n, go); }; go(src); }
+  // What the server says when it has to refuse something.
+  for (const f of files("apps/server/src")) for (const m of readFileSync(f, "utf8").matchAll(/new Fail\(\d+, "[A-Z_]+", "([^"]*)"/g)) add(m[1], f);
+  for (const m of readFileSync("packages/protocol/src/schema.ts", "utf8").matchAll(/, "([A-Z][^"]+[.])"\)/g)) add(m[1], "schema.ts");
   return out;
 }
 const told = () => { for (const c of CHAPTERS) for (const b of c.beats) { add(b.title ?? "", `${c.number}`); if (b.type !== "stage") continue; for (const r of ["A", "B"]) { add(b.objective[r], `${c.number}`); b.hints[r].forEach((h) => add(h, `${c.number}`)); b.props[r].forEach((p) => add(p.label, `${c.number}/label`)); } Object.values(b.checkpoint).forEach((x) => add(x, `${c.number}/done`)); b.keepsake?.spots.forEach((s) => { add(s.label, `${c.number}/spot`); add(s.junk ?? "", `${c.number}/spot`); }); add(b.keepsake?.clue ?? "", `${c.number}/clue`); } };

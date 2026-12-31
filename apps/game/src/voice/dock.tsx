@@ -35,7 +35,7 @@ export function VoiceDock({ compact }: { compact?: boolean }) {
   const pState = !partner ? "" : !partner.voice.joined ? "not in voice" : partner.voice.deafened ? "can't hear you right now" : partner.voice.muted ? "muted" : v.partnerSpeaking ? "speaking" : "listening";
   return (
     <>
-      <View testID="voice-dock" accessibilityLabel={words(`${state}. ${partner ? `${partner.name} is ${pState}.` : ""}`)} style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 5, borderRadius: 30, borderWidth: 1, borderColor: hot && v.speaking ? SEAT[seat] : s.line, backgroundColor: s.panel }}>
+      <View testID="voice-dock" accessibilityLabel={[words(state), partner && words(`${partner.name} is ${pState}.`)].filter(Boolean).join(". ")} style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 5, borderRadius: 30, borderWidth: 1, borderColor: hot && v.speaking ? SEAT[seat] : s.line, backgroundColor: s.panel }}>
         {on ? <IconBtn testID="mute" icon={v.muted || v.mic === "denied" ? "micOff" : "mic"} label={v.muted ? "Unmute your microphone" : "Mute your microphone"} size={42} tone={v.muted ? C.coral : hot ? SEAT[seat] : undefined} on={hot} onPress={() => voice.mute()} /> : <IconBtn testID="join-voice" icon="mic" label={v.status === "off" || v.status === "error" ? "Join voice" : state} size={42} tone={C.dim} disabled={v.status === "connecting" || v.status === "waiting"} onPress={() => (v.status === "unavailable" ? setOpen(true) : joinVoice())} />}
         {on ? <Meter level={v.level} on={hot} tone={SEAT[seat]} /> : null}
         {!compact ? <Pressable accessibilityRole="button" accessibilityLabel={words("Voice settings")} onPress={() => setOpen(true)} style={{ paddingHorizontal: 4, maxWidth: 190, minHeight: 38, justifyContent: "center" }}>
@@ -77,8 +77,8 @@ export function VoicePrefs() {
 export function Devices({ list, value, label, onPick }: { list: { id: string; label: string }[]; value: string | null; label: string; onPick(id: string): void }) {
   const s = useSkin(); if (list.length < 2) return null;
   return (
-    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label}><T size={16}>{label}</T>
-      {list.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: d.id === value }} accessibilityLabel={d.label} onPress={() => onPick(d.id)} style={{ flexDirection: "row", gap: 10, alignItems: "center", minHeight: 42, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: d.id === value ? C.brass : s.line }}><Icon name={d.id === value ? "check" : "minus"} size={16} color={d.id === value ? C.brass : C.dim} /><T size={15.5} style={{ flex: 1 }} numberOfLines={1}>{d.label}</T></Pressable>)}
+    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={words(label)}><T size={16}>{label}</T>
+      {list.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: d.id === value }} accessibilityLabel={words(d.label)} onPress={() => onPick(d.id)} style={{ flexDirection: "row", gap: 10, alignItems: "center", minHeight: 42, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: d.id === value ? C.brass : s.line }}><Icon name={d.id === value ? "check" : "minus"} size={16} color={d.id === value ? C.brass : C.dim} /><T size={15.5} style={{ flex: 1 }} numberOfLines={1}>{d.label}</T></Pressable>)}
     </View>
   );
 }

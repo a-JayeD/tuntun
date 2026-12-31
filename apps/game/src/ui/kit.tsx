@@ -69,7 +69,7 @@ export function Field({ label, error, help, style, ...p }: TextInputProps & { la
   return (
     <View style={[{ gap: 6 }, style]}>
       <Label color={C.text}>{label}</Label>
-      <TextInput {...p} accessibilityLabel={label} placeholderTextColor={C.dim} onFocus={(e) => { setFocus(true); p.onFocus?.(e); }} onBlur={(e) => { setFocus(false); p.onBlur?.(e); }}
+      <TextInput {...p} accessibilityLabel={words(label)} placeholderTextColor={C.dim} onFocus={(e) => { setFocus(true); p.onFocus?.(e); }} onBlur={(e) => { setFocus(false); p.onBlur?.(e); }}
         style={[st.input, { fontFamily: s.font("medium"), fontSize: 18 * s.scale, borderColor: error ? C.coral : focus ? C.brass : s.line, backgroundColor: s.panelSolid }, WEB && ({ outlineStyle: "none" } as object), p.multiline && { minHeight: 90, paddingTop: 12, textAlignVertical: "top" }]} />
       {error ? <T size={14.5} color={C.coral} accessibilityLiveRegion="polite">{error}</T> : help ? <T size={14.5} color={C.mute}>{help}</T> : null}
     </View>
@@ -83,7 +83,7 @@ export function Slider({ label, value, onChange, min = 0, max = 1, step = 0.05, 
   return (
     <View style={{ gap: 4 }}>
       <Row style={{ justifyContent: "space-between" }}><T size={16}>{label}</T><T size={15} face="bold" color={C.mute}>{text}</T></Row>
-      <View accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityValue={{ min: Math.round(min * 100), max: Math.round(max * 100), now: Math.round(value * 100), text }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]} onAccessibilityAction={(e) => put(value + (e.nativeEvent.actionName === "increment" ? step : -step))}
+      <View accessible accessibilityRole="adjustable" accessibilityLabel={words(label)} accessibilityValue={{ min: Math.round(min * 100), max: Math.round(max * 100), now: Math.round(value * 100), text }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]} onAccessibilityAction={(e) => put(value + (e.nativeEvent.actionName === "increment" ? step : -step))}
         {...(WEB ? { tabIndex: 0, onKeyDown: (e: any) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key as string]; if (d) { e.preventDefault(); e.stopPropagation(); put(value + d * step); } } } as object : {})}
         onLayout={(e: LayoutChangeEvent) => (w.current = e.nativeEvent.layout.width)} onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={from} onResponderMove={from} style={st.slide}>
         <View pointerEvents="none" style={st.track}><View style={{ width: `${k * 100}%`, height: "100%", backgroundColor: tone, borderRadius: 4 }} /></View>
@@ -103,11 +103,11 @@ export function Toggle({ label, value, onChange, help }: { label: string; value:
 export function Pick<V extends string | number>({ label, options, value, onChange, small }: { label?: string; options: { value: V; label: string; icon?: string; disabled?: boolean }[]; value: V; onChange(v: V): void; small?: boolean }) {
   const s = useSkin(), tight = useSpace().w < 430 && options.length > 4;
   return (
-    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label}>
+    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={label && words(label)}>
       {label ? <T size={16}>{label}</T> : null}
       <View style={[st.seg, { borderColor: s.line }]}>
         {options.map((o) => { const on = o.value === value; return (
-          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={o.label} accessibilityState={{ checked: on, disabled: o.disabled }} disabled={o.disabled} onPress={() => { sound.ui("tap"); onChange(o.value); }} style={({ hovered, focused }: any) => [st.segItem, { minHeight: small ? 36 : 44, backgroundColor: on ? C.brass : hovered ? "rgba(214,226,232,0.08)" : "transparent" }, o.disabled && { opacity: 0.35 }, tight && { paddingHorizontal: 1 }, focused && WEB && st.focus]}>
+          <Pressable key={String(o.value)} accessibilityRole="radio" accessibilityLabel={words(o.label)} accessibilityState={{ checked: on, disabled: o.disabled }} disabled={o.disabled} onPress={() => { sound.ui("tap"); onChange(o.value); }} style={({ hovered, focused }: any) => [st.segItem, { minHeight: small ? 36 : 44, backgroundColor: on ? C.brass : hovered ? "rgba(214,226,232,0.08)" : "transparent" }, o.disabled && { opacity: 0.35 }, tight && { paddingHorizontal: 1 }, focused && WEB && st.focus]}>
             {o.icon ? <Icon name={o.icon} size={17} color={on ? "#231705" : C.text} /> : null}<T face="bold" size={tight ? 13 : small ? 14 : 15.5} color={on ? "#231705" : C.text} numberOfLines={1}>{o.label}</T>
           </Pressable>); })}
       </View>

@@ -27,7 +27,7 @@ export const Head = ({ children }: { children: ReactNode }) => <T face="bold" si
 export function Bar({ label, value, max = 100, tone = C.brass, text, mark }: { label: string; value: number; max?: number; tone?: string; text?: string; mark?: [number, number] }) {
   const k = Math.max(0, Math.min(1, value / max));
   return (
-    <View accessibilityLabel={words(`${label}: ${text ?? `${Math.round(k * 100)} percent`}`)} style={{ gap: 4, alignSelf: "stretch" }}>
+    <View accessibilityLabel={`${words(label)}: ${text ? words(text) : `${Math.round(k * 100)} percent`}`} style={{ gap: 4, alignSelf: "stretch" }}>
       <Row style={{ justifyContent: "space-between" }}><T size={15.5}>{label}</T><T size={15.5} face="bold">{text ?? `${Math.round(k * 100)}%`}</T></Row>
       <View style={{ height: 13, borderRadius: 7, backgroundColor: "#0a1722", overflow: "hidden" }}>{mark ? <View style={{ position: "absolute", left: `${(mark[0] / max) * 100}%`, width: `${((mark[1] - mark[0]) / max) * 100}%`, top: 0, bottom: 0, backgroundColor: "rgba(127,199,138,0.35)" }} /> : null}<View style={{ height: "100%", width: `${k * 100}%`, borderRadius: 7, backgroundColor: tone }} /></View>
     </View>
@@ -39,7 +39,7 @@ const arc = (cx: number, cy: number, r: number, a: number, b: number) => { const
 export function Gauge({ value, min, max, from = -120, to = 120, size = 150, label, unit = "", zones = [], ticks = 6, hide }: { value: number; min: number; max: number; from?: number; to?: number; size?: number; label: string; unit?: string; zones?: [number, number, string][]; ticks?: number; hide?: boolean }) {
   const s = useSkin(), ang = (v: number) => from + ((Math.max(min, Math.min(max, v)) - min) / (max - min)) * (to - from), a = ang(value), [nx, ny] = at(75, 75, 47, a);
   return (
-    <View accessibilityLabel={words(`${label}${hide ? "" : `: ${Math.round(value)}${unit}`}`)} style={{ alignItems: "center" }}>
+    <View accessibilityLabel={`${words(label)}${hide ? "" : `: ${Math.round(value)}${unit}`}`} style={{ alignItems: "center" }}>
       <Svg width={size} height={size} viewBox="0 0 150 150">
         <Circle cx={75} cy={75} r={70} fill="#0c1d29" stroke={C.brass} strokeWidth={5} />
         {zones.map(([z0, z1, c], i) => <Path key={i} d={arc(75, 75, 57, ang(z0), ang(z1))} stroke={c} strokeWidth={9} fill="none" />)}

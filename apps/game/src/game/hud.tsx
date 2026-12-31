@@ -66,7 +66,7 @@ const Objective = memo(function Objective() {
   useEffect(() => { setOpen(true); setBoth(false); if (!small) return; const t = setTimeout(() => setOpen(false), 9000); return () => clearTimeout(t); }, [st.id, small]);
   const mate = speaker(view.role === "A" ? "B" : "A").name;
   return (
-    <Pressable testID="objective" accessibilityRole="button" accessibilityLabel={plain(`${st.title}. ${named(st.objective)}`)} accessibilityHint="Shows what your partner is trying to do" onPress={() => { sound.ui("tap"); if (!open) setOpen(true); else if (!both) setBoth(true); else { setBoth(false); if (small) setOpen(false); } }} style={{ flexShrink: 1, alignItems: "center" }}>
+    <Pressable testID="objective" accessibilityRole="button" accessibilityLabel={plain(`${words(st.title)}. ${named(st.objective)}`)} accessibilityHint="Shows what your partner is trying to do" onPress={() => { sound.ui("tap"); if (!open) setOpen(true); else if (!both) setBoth(true); else { setBoth(false); if (small) setOpen(false); } }} style={{ flexShrink: 1, alignItems: "center" }}>
       <Panel pad={0} style={{ paddingVertical: 8, paddingHorizontal: 16, maxWidth: 520 }}>
         <T face="display" size={small ? 16 : 18.5} center numberOfLines={1}>{st.title}</T>
         {open ? <T size={small ? 14.5 : 16} center style={{ marginTop: 2 }}>{named(st.objective)}</T> : null}
@@ -88,7 +88,7 @@ function ActionButton() {
   return (
     <Rise key={focus.id} from={8}>
       <GestureDetector gesture={tap}>
-        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={label} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: short ? Math.max(170, w * 0.3 - 20) : 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
+        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={words(label)} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: short ? Math.max(170, w * 0.3 - 20) : 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
           {go ? <Fill ms={busy!.ms} /> : null}
           {KEYLESS ? <Icon name={focus.goto ? "right" : focus.act ? "point" : "eye"} size={22} color={C.lamp} /> : <View style={{ minWidth: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: C.lamp, alignItems: "center", justifyContent: "center" }}><T face="heavy" size={15} color={C.lamp}>E</T></View>}
           <T face="bold" size={17} style={{ flexShrink: 1 }}>{label}</T>
