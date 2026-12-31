@@ -449,7 +449,7 @@ const solvers: Record<string, Solver> = {
     // Try things and remember what each note did, exactly as two people would.
     for (const [r, me, them] of [["A", a, b], ["B", b, a]] as const) {
       if (them.mine) continue; const seen = them.open as boolean[], M = (m[r] ??= { masks: {}, last: null });
-      if (M.last) { const mask = seen.reduce((x: number, v: boolean, i: number) => (v !== M.last.was[i] ? x | (1 << i) : x), 0); if (mask) { M.masks[M.last.note] = mask; M.last = null; } else return wait(100); }
+      if (M.last) { const mask = seen.reduce((x: number, v: boolean, i: number) => (v !== M.last.was[i] ? x | (1 << i) : x), 0); if (mask) { M.masks[M.last.note] = mask; M.last = null; } else if ((M.idle = (M.idle ?? 0) + 1) % 6) return wait(150); else return act(r, "sing", { note: M.last.note }); } // nothing happened: whoever it was had not reached the switches yet
       const unknownNote = Array.from({ length: me.notes }, (_, i) => i).find((i) => M.masks[i] === undefined), shut = seen.reduce((x: number, v: boolean, i: number) => (v ? x : x | (1 << i)), 0); let note = unknownNote;
       if (note === undefined) for (let p = 1; p < 1 << me.notes; p++) { let x = 0; for (let i = 0; i < me.notes; i++) if (p & (1 << i)) x ^= M.masks[i]; if (x === shut) { note = Array.from({ length: me.notes }, (_, i) => i).find((i) => p & (1 << i)); break; } }
       if (note === undefined) throw new Error("bloom: unsolvable"); M.last = { note, was: [...seen] }; return act(r, "sing", { note });

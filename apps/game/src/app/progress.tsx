@@ -35,7 +35,7 @@ export default function Progress() {
   return (
     <Page title="Your progress" onBack={() => (go.canGoBack() ? go.back() : go.replace("/map"))} testID="progress">
       {task.error ? <Note tone="bad">{task.error}</Note> : null}
-      <T size={19}>{duo?.partner ? `You and ${duo.partner.name} have finished ${done} of the 5 chapters that exist so far, found ${campaign?.keepsakes.length ?? 0} of ${KEEPSAKES.length} keepsakes, and played for ${clock(campaign?.totals.playMs ?? 0)} together.` : "Progress belongs to a pair. Invite someone, and this page will start to fill."}</T>
+      <T size={19}>{duo?.partner ? `You and ${duo.partner.name} have finished ${done} of ${CHAPTER_REGISTRY.length} chapters, found ${campaign?.keepsakes.length ?? 0} of ${KEEPSAKES.length} keepsakes, and played for ${clock(campaign?.totals.playMs ?? 0)} together.` : "Progress belongs to a pair. Invite someone, and this page will start to fill."}</T>
       <Panel pad={0}>{CHAPTER_REGISTRY.map((c, i) => { const card = campaign?.chapters[i], st = card?.status ?? (c.status === "upcoming" ? "upcoming" : i ? "locked" : "unlocked"), open = st !== "locked" && st !== "upcoming"; return (
         <Row key={c.id} gap={13} style={{ padding: 13, borderTopWidth: i ? 1 : 0, borderColor: "rgba(214,226,232,0.1)", opacity: open ? 1 : 0.62 }}>
           <View style={{ width: 32, alignItems: "center" }}>{st === "complete" ? <Icon name="check" color={C.leaf} /> : open ? <T face="heavy" size={18} color={C.lamp}>{c.number}</T> : <T size={17} color={C.dim}>{c.number}</T>}</View>

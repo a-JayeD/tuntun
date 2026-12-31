@@ -66,11 +66,12 @@ export function LiftB({ v, mate }: PanelProps) {
 const MOVE = ["left", "right", "turn", "bow"] as const;
 const Step = ({ m, size = 54, color = C.text }: { m: string; size?: number; color?: string }) => <Svg width={size} height={size} viewBox="0 0 54 54"><Path d={{ left: "M46 27H9M22 13 8 27l14 14", right: "M8 27h37M32 13l14 14-14 14", turn: "M41 17A18 18 0 1 0 45 29M44 8v11H33", bow: "M15 46V31q0-10 10-10h12M44 21a6 6 0 1 0-12 0 6 6 0 0 0 12 0ZM15 46h9" }[m]!} stroke={color} strokeWidth={4.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>;
 export function Waltz({ v, mate, t, brief }: PanelProps) {
+  const { short } = useSpace();
   return <>
-    {brief ? <T size={16.5} color={C.mute}>{brief}</T> : <Say with={{ mate }}>{"Your dance card has {mate}'s steps on it, and theirs has yours. Tell them what comes next, and step together."}</Say>}
-    <Paper pad={13}><T face="found" size={18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={i ? 44 : 74} color={C.ink} /><T face="found" size={i ? 15 : 20} color={C.ink}>{t(m, cap(m))}</T></View>)}</Row></Paper>
+    {short && v.at > 0 ? null : brief ? <T size={16.5} color={C.mute}>{brief}</T> : <Say with={{ mate }}>{"Your dance card has {mate}'s steps on it, and theirs has yours. Tell them what comes next, and step together."}</Say>}
+    <Paper pad={short ? 6 : 13}><T face="found" size={short ? 15 : 18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={words(`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`)} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={short ? (i ? 30 : 46) : i ? 44 : 74} color={C.ink} /><T face="found" size={i ? (short ? 13 : 15) : short ? 17 : 20} color={C.ink}>{t(m, cap(m))}</T></View>)}</Row></Paper>
     {v.left !== null ? <Bar label="The bar is ending" value={v.left} max={1} tone={C.coral} /> : null}
-    <Head>Your step</Head><Row gap={9}>{MOVE.map((m, i) => <Tile key={m} a={{ type: "step", move: i }} on={v.chosen === i} label={t(m, cap(m))} style={{ flex: 1, minHeight: 88 }}><Step m={m} size={46} color={v.chosen === i ? C.lamp : C.text} /><T size={14.5} face="bold">{t(m, cap(m))}</T></Tile>)}</Row>
+    {short ? null : <Head>Your step</Head>}<Row gap={9}>{MOVE.map((m, i) => <Tile key={m} a={{ type: "step", move: i }} on={v.chosen === i} label={t(m, cap(m))} style={{ flex: 1, minHeight: short ? 62 : 88, padding: short ? 3 : undefined }}><Step m={m} size={short ? 30 : 46} color={v.chosen === i ? C.lamp : C.text} /><T size={14.5} face="bold">{t(m, cap(m))}</T></Tile>)}</Row>
     <Both mine={v.chosen !== null} theirs={v.partnerChosen} mate={mate} done="Chosen" /><Bar label={t("title", "The waltz")} value={v.at} max={v.total} text={`${v.at} of ${v.total}`} tone={C.leaf} />
   </>;
 }

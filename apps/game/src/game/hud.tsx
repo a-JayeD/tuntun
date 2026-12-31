@@ -6,7 +6,7 @@ import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reani
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
 import { TOUCH } from "../lib/platform";
-import { tell } from "../lib/words";
+import { tell, words } from "../lib/words";
 import { partnerOf, room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
 import { ChatSheet } from "../ui/chat";
@@ -113,7 +113,7 @@ export function useHint() {
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
   return !!st && !st.solved && st.hintsLeft > 0 && gameNow() >= st.hintReadyAt;
 }
-function Caption() { const c = useHud((h) => h.caption), s = useSkin(); return c ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ backgroundColor: s.panelSolid, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 11, marginBottom: 8 }}><T size={14.5} color={C.mute}>{`[${c}]`}</T></View> : null; }
+function Caption() { const c = useHud((h) => h.caption), s = useSkin(); return c ? <View pointerEvents="none" accessibilityLiveRegion="polite" style={{ backgroundColor: s.panelSolid, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 11, marginBottom: 8 }}><T size={14.5} color={C.mute}>{`[${words(c)}]`}</T></View> : null; }
 
 /* ------------------------------------------------------------- Speech */
 export function Bubbles({ spots }: { spots: SharedValue<number[]> }) { const list = useHud((h) => h.bubbles); return <View pointerEvents="none" style={{ position: "absolute", inset: 0 }}>{list.map((b) => <Bubble key={b.id} id={b.id} who={b.who} text={b.text} spots={spots} />)}</View>; }

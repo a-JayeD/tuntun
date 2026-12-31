@@ -87,7 +87,7 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
   .two { margin: 46px 0 0; }
   .two figure { width: 86%; }
   .two figure + figure { margin-top: 38px; }
-  .row { display: grid; grid-template-columns: repeat(5, 1fr); margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .row { display: grid; grid-template-columns: repeat(6, 1fr); row-gap: 26px; margin-inline: 0; padding-inline: 0; overflow: visible; }
 }
 @media (max-height: 480px) and (orientation: landscape) { .hero { padding-top: 22px; } }
 @media (prefers-reduced-motion: reduce) { .two path { animation: none; stroke-dashoffset: 0; } html { scroll-behavior: auto; } }
@@ -103,10 +103,10 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
       <nav class="ways" id="ways" aria-label="Play Tuntun">
         <a class="way main" id="download" href="/tuntun.apk" download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M7.500 10.5 12 15l4.500-4.500M4.500 16v2.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/></svg>
-          <span><b>Download the game</b><small id="download-note">Android app, under 1 MB</small></span></a>
+          <span><b lang="bn">খেলাটা নামাও</b><small id="download-note" lang="bn">অ্যান্ড্রয়েড অ্যাপ, 1 MB-এর কম</small></span></a>
         <a class="way" id="web" href="/start">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500Z"/></svg>
-          <span><b id="web-name">Play on the web</b><small lang="bn">কিছু install করতে হবে না</small></span></a>
+          <span><b id="web-name" lang="bn">ওয়েবে খেলো</b><small lang="bn">কিছু নামাতে হবে না</small></span></a>
       </nav>
     </div>
     <div class="two" id="two">
@@ -115,38 +115,51 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
       <svg aria-hidden="true"><path id="thread" pathLength="1"/></svg>
     </div>
   </div>
-  <p class="say" lang="bn">একই ধাঁধা, দুই ফোনে দুই রকম। দরজাটা তোমার সামনে, কিন্তু কোনটার পর কোনটা চাপতে হবে, সেটা লেখা বন্ধুর journal-এ। Game-এর ভেতরেই voice chat আছে।</p>
+  <p class="say" lang="bn">একই ধাঁধা, দুই ফোনে দুই রকম। দরজাটা তোমার সামনে, কিন্তু কোনটার পর কোনটা চাপতে হবে, সেটা লেখা বন্ধুর খাতায়। খেলার ভেতরেই একে অন্যের সাথে কথা বলা যায়।</p>
 </div></header>
 
 <main class="wrap">
-  <section aria-labelledby="h-story"><h2 id="h-story">Five chapters are ready</h2>
+  <section aria-labelledby="h-story"><h2 id="h-story" lang="bn">আঠারোটা অধ্যায়, একটাই গল্প</h2>
     <ul class="row">
-      <li><img src="/welcome/ch1.webp" width="640" height="360" loading="lazy" alt="A harbour town with boarded-up windows"><b>The Lighthouse at Low Tide</b><span lang="bn">ঝড়ের রাতে আটকে পড়া</span></li>
-      <li><img src="/welcome/ch2.webp" width="640" height="360" loading="lazy" alt="Two travellers and a brass bird on a beach"><b>The Island That Breathes</b><span lang="bn">দ্বীপে বেঁচে থাকা</span></li>
-      <li><img src="/welcome/ch3.webp" width="640" height="360" loading="lazy" alt="A small restaurant with an orange wall"><b>The Last Lantern</b><span lang="bn">দুজনে মিলে restaurant</span></li>
-      <li><img src="/welcome/ch4.webp" width="640" height="360" loading="lazy" alt="A town square at night"><b>The Missing Hour</b><span lang="bn">হারানো এক ঘণ্টার খোঁজে</span></li>
-      <li><img src="/welcome/ch5.webp" width="640" height="360" loading="lazy" alt="A ballroom where ghosts are dancing"><b>The Rooms That Remember</b><span lang="bn">ভূতুড়ে hotel</span></li>
+      <li><img src="/welcome/ch1.webp" width="640" height="360" loading="lazy" alt="A harbour town with boarded-up windows"><b lang="bn">ভাটার বাতিঘর</b><span>The Lighthouse at Low Tide</span></li>
+      <li><img src="/welcome/ch2.webp" width="640" height="360" loading="lazy" alt="Two travellers and a brass bird on a beach"><b lang="bn">যে দ্বীপ শ্বাস নেয়</b><span>The Island That Breathes</span></li>
+      <li><img src="/welcome/ch3.webp" width="640" height="360" loading="lazy" alt="A small restaurant with an orange wall"><b lang="bn">শেষ লণ্ঠন</b><span>The Last Lantern</span></li>
+      <li><img src="/welcome/ch4.webp" width="640" height="360" loading="lazy" alt="A town square at night"><b lang="bn">হারানো এক ঘণ্টা</b><span>The Missing Hour</span></li>
+      <li><img src="/welcome/ch5.webp" width="640" height="360" loading="lazy" alt="A ballroom where ghosts are dancing"><b lang="bn">যে ঘরগুলো মনে রাখে</b><span>The Rooms That Remember</span></li>
+      <li><img src="/welcome/ch6.webp" width="640" height="360" loading="lazy" alt="A small rocket on a mountain launch pad"><b lang="bn">নীরব কক্ষপথ</b><span>The Silent Orbit</span></li>
+      <li><img src="/welcome/ch7.webp" width="640" height="360" loading="lazy" alt="Two tiny people on a carpet beside a sleeping cat"><b lang="bn">ঘরভরা দানব</b><span>Giants in Our House</span></li>
+      <li><img src="/welcome/ch8.webp" width="640" height="360" loading="lazy" alt="A red train pulling into a station in a pine forest"><b lang="bn">অসম্ভব এক্সপ্রেস</b><span>The Impossible Express</span></li>
+      <li><img src="/welcome/ch9.webp" width="640" height="360" loading="lazy" alt="A very large, gentle creature caught in ropes under the sea"><b lang="bn">নীলের নিচে</b><span>Below the Blue</span></li>
+      <li><img src="/welcome/ch10.webp" width="640" height="360" loading="lazy" alt="A wooden attic full of glowing bottles, with a cauldron"><b lang="bn">আলকেমিস্টের রান্নাঘর</b><span>The Alchemist's Kitchen</span></li>
+      <li><img src="/welcome/ch11.webp" width="640" height="360" loading="lazy" alt="A village of small wooden houses with coloured roofs"><b lang="bn">মহা স্থানান্তর</b><span>The Great Relocation</span></li>
+      <li><img src="/welcome/ch12.webp" width="640" height="360" loading="lazy" alt="A yellow car on a mountain road"><b lang="bn">যে পথ মনে রাখে</b><span>The Road That Remembers</span></li>
+      <li><img src="/welcome/ch13.webp" width="640" height="360" loading="lazy" alt="A bakery with lavender ovens, and a chicken"><b lang="bn">ভোরের আগে জাগো</b><span>Rise Before Dawn</span></li>
+      <li><img src="/welcome/ch14.webp" width="640" height="360" loading="lazy" alt="A temple in the jungle beside a green pool"><b lang="bn">সবুজ গোলকধাঁধা</b><span>The Green Labyrinth</span></li>
+      <li><img src="/welcome/ch15.webp" width="640" height="360" loading="lazy" alt="A round house with a grass roof and a green cross, with animals"><b lang="bn">ছোট্ট আশ্রয়</b><span>The Little Sanctuary</span></li>
+      <li><img src="/welcome/ch16.webp" width="640" height="360" loading="lazy" alt="A great stone hall with a fire"><b lang="bn">ঝড়ের বিরুদ্ধে ঘর</b><span>A Home Against the Storm</span></li>
+      <li><img src="/welcome/ch17.webp" width="640" height="360" loading="lazy" alt="A stag in a golden forest"><b lang="bn">নীরব অরণ্য</b><span>The Quiet Wild</span></li>
+      <li><img src="/welcome/ch18.webp" width="640" height="360" loading="lazy" alt="A red city with one very tall tower, across the water"><b lang="bn">শেষ শহর</b><span>The Last City</span></li>
     </ul>
   </section>
-  <section aria-labelledby="h-install" id="install"><h2 id="h-install" lang="bn">যেভাবে install করবে</h2>
+  <section aria-labelledby="h-install" id="install"><h2 id="h-install" lang="bn">যেভাবে বসাবে</h2>
     <ol class="steps" lang="bn">
-      <li><span>Download শেষ হলে <b>tuntun.apk</b> খোলো।</span></li>
-      <li><span>ফোন জিজ্ঞেস করলে browser-কে app install করার অনুমতি দাও।</span></li>
-      <li><span><b>Install</b> চাপো। App-টা Play Store থেকে আসেনি বলে ফোন সাবধান করতে পারে। তখন More details, তারপর Install anyway।</span></li>
+      <li><span>নামানো শেষ হলে <b>tuntun.apk</b> খোলো।</span></li>
+      <li><span>ফোন জিজ্ঞেস করলে ব্রাউজারকে অ্যাপ বসানোর অনুমতি দাও।</span></li>
+      <li><span><b>Install</b> চাপো। অ্যাপটা প্লে স্টোর থেকে আসেনি বলে ফোন সাবধান করতে পারে। তখন <b>More details</b>, তারপর <b>Install anyway</b>।</span></li>
     </ol>
-    <p class="aside" lang="bn">ফোনে Google Chrome থাকতে হবে, কারণ game-টা Chrome দিয়েই চলে। নতুন update নিজে নিজে চলে আসে, আবার download করতে হয় না।</p>
-    <p class="aside" lang="bn" id="iphone">iPhone-এ এই file চলে না। Safari-তে এই page খুলে Share চাপো, তারপর Add to Home Screen।</p>
+    <p class="aside" lang="bn">ফোনে গুগল ক্রোম থাকতে হবে, কারণ খেলাটা ক্রোম দিয়েই চলে। নতুন সংস্করণ নিজে নিজে চলে আসে, আবার নামাতে হয় না।</p>
+    <p class="aside" lang="bn" id="iphone">আইফোনে এই ফাইল চলে না। সাফারিতে এই পাতা খুলে <b>Share</b> চাপো, তারপর <b>Add to Home Screen</b>।</p>
   </section>
-  <footer class="end">For two players, each on their own phone or computer. Headphones make the voices clearer.</footer>
+  <footer class="end" lang="bn">দুজনের খেলা, যার যার নিজের ফোন বা কম্পিউটারে। হেডফোন থাকলে গলা আরও পরিষ্কার শোনা যায়।</footer>
 </main>
 <script>
   // The most useful way in comes first. An iPhone cannot open the Android file, and a computer has no use for it.
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/i.test(ua), $ = (id) => document.getElementById(id);
   if (!android) { $("ways").prepend($("web")); $("web").classList.add("main"); $("download").classList.remove("main"); }
-  if (ios) { $("download").href = "#iphone"; $("download").removeAttribute("download"); $("download").querySelector("b").textContent = "Put it on your home screen"; $("download-note").textContent = "For iPhone and iPad, from Safari"; }
-  else if (!android) $("download-note").textContent = "For Android phones, under 1 MB";
+  if (ios) { $("download").href = "#iphone"; $("download").removeAttribute("download"); $("download").querySelector("b").textContent = "হোম স্ক্রিনে রাখো"; $("download-note").textContent = "আইফোন আর আইপ্যাড, সাফারি থেকে"; }
+  else if (!android) $("download-note").textContent = "অ্যান্ড্রয়েড ফোনের জন্য, 1 MB-এর কম";
   $("download").addEventListener("click", () => { if (android) setTimeout(() => $("install").scrollIntoView(), 700); });
-  try { if (localStorage.getItem("tuntun.duo")) $("web-name").textContent = "Carry on playing"; } catch { /* private window */ }
+  try { if (localStorage.getItem("tuntun.duo")) $("web-name").textContent = "চালিয়ে যাও"; } catch { /* private window */ }
   // The thread runs from one player's phone to the other's, wherever they have landed.
   const box = $("two"), [a, b] = box.querySelectorAll("img"), draw = () => {
     const o = box.getBoundingClientRect(), p = a.getBoundingClientRect(), q = b.getBoundingClientRect(), x1 = p.left - o.left + p.width * .285, y1 = p.top - o.top + p.height * .5, x2 = q.left - o.left + q.width * .29, y2 = q.top - o.top + q.height * .52, m = (y1 + y2) / 2;

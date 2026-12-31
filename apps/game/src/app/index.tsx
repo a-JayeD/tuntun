@@ -29,7 +29,7 @@ export default function Landing() {
     <View style={{ flex: 1 }}>
       <Backdrop far={opening ? 1 - line / OPENING.length : 0} shade={opening ? 0.3 : 0.12} />
       {opening ? (
-        <Pressable testID="opening" accessibilityRole="button" accessibilityLabel={`${words(OPENING[line])} Continue`} onPress={next} style={[StyleSheet.absoluteFill, { justifyContent: "flex-end", alignItems: "center", padding: 28, paddingBottom: Math.max(56, sp.h * 0.13) + i.bottom }]}>
+        <Pressable testID="opening" accessibilityRole="button" accessibilityLabel={words(`${words(OPENING[line])} Continue`)} onPress={next} style={[StyleSheet.absoluteFill, { justifyContent: "flex-end", alignItems: "center", padding: 28, paddingBottom: Math.max(56, sp.h * 0.13) + i.bottom }]}>
           <Rise key={line} from={8}><T face="found" size={sp.w < 600 ? 24 : 32} center lh={1.34} style={{ maxWidth: 760, textShadowColor: "#000", textShadowRadius: 14 }}>{words(OPENING[line])}</T></Rise>
           <Btn title="Skip the opening" kind="quiet" small onPress={skip} testID="skip-opening" style={{ position: "absolute", right: 16 + i.right, top: 14 + i.top }} />
         </Pressable>

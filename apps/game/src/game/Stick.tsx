@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanima
 import { useSettings } from "../state/session";
 import { C, useSkin } from "../ui/theme";
 import { live } from "./live";
+import { words } from "../lib/words";
 
 /** The thumb pad. A gesture handler rather than a touch responder, so the other thumb stays free. */
 export function Stick() {
@@ -16,7 +17,7 @@ export function Stick() {
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * R * 0.52 }, { translateY: y.value * R * 0.52 }] }));
   return (
     <GestureDetector gesture={pan}>
-      <View testID="stick" accessibilityLabel="Movement pad" style={{ width: R * 2, height: R * 2, borderRadius: R, borderWidth: 2, borderColor: s.line, backgroundColor: "rgba(9,20,31,0.42)", alignItems: "center", justifyContent: "center" }}>
+      <View testID="stick" accessibilityLabel={words("Movement pad")} style={{ width: R * 2, height: R * 2, borderRadius: R, borderWidth: 2, borderColor: s.line, backgroundColor: "rgba(9,20,31,0.42)", alignItems: "center", justifyContent: "center" }}>
         <Animated.View style={[{ width: R * 0.86, height: R * 0.86, borderRadius: R, backgroundColor: "rgba(255,213,138,0.4)", borderWidth: 2, borderColor: C.lamp }, knob]} />
       </View>
     </GestureDetector>

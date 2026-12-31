@@ -29,7 +29,8 @@ const launch: SceneDef = {
     for (const [x, z] of [[-6.6, 1.6], [6.6, 1.2]]) { k.at({ x, z }, () => { k.bar([0, 0, 0], [0, 2.6, 0], 0.05, IRON); k.box(0.5, 0.3, 0.2, "#fff0c4", { l: "glow", y: 2.6 }); }); b.beam("#fff0c4", 7, 0.15, 1.6, 0.2, { x, y: 2.7, z, rz: Math.sign(x) * 1.9, rx: 0.3 }); }
     b.lamp(0, 2.2, 1.2, "#ffd98a", { i: 14, r: 9, glow: 0.2, op: 0 }); b.lamp(-3.9, 7.2, -3.8, "#ff5a3a", { fake: true, glow: 1.6 }); b.weather("snow", [22, 8, 14], 0.35);
     // In cutscenes nobody has put a capsule here for them, so the place keeps its own.
-    b.marks = { A: [-1.2, 2.8, 0.5], B: [0.7, 3.0, -0.5], tuntun: [-0.25, 2.35, 1.25] };
+    const ship = b.piece({ z: -1.6 }, (kk) => { kk.turn([[1.5, 0.5], [1.42, 1.4], [1.05, 2.8], [0.6, 3.7], [0.28, 4.1], [0.001, 4.2]], "#e4dccb", { n: 20, g: 0.4 }); kk.cyl(1.55, 1.5, 0.18, "#b5452f", { y: 0.5, n: 20 }); kk.ring(1.27, 0.05, "#b5452f", { y: 2.1, rx: PI / 2, n: 22 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785; kk.bar([Math.cos(a) * 1.2, 0.55, Math.sin(a) * 1.2], [Math.cos(a) * 1.75, 0, Math.sin(a) * 1.75], 0.06, IRON); } kk.cyl(0.42, 0.42, 0.1, BRASS, { y: 2.0, z: 1.18, rx: PI / 2 - 0.26, n: 18 }); kk.cyl(0.33, 0.33, 0.12, "#8fd8e8", { l: "glow", y: 2.0, z: 1.19, rx: PI / 2 - 0.26, n: 18 }); kk.box(0.7, 1.0, 0.13, "#ffd98a", { l: "glow", y: 0.7, z: 1.43, rx: -0.1 }); }); b.every(({ kind }) => { ship.visible = !kind; });
+    b.marks = { "eye-wide": [3.6, 8.6, 1.6], "at-wide": [-0.8, -2.4, 3.0], A: [-1.2, 2.8, 0.5], B: [0.7, 3.0, -0.5], tuntun: [-0.25, 2.35, 1.25] };
   },
 };
 const bunker: SceneDef = {
@@ -111,7 +112,7 @@ const tabletop: SceneDef = {
     k.at({ x: 0.6, z: -5.9 }, () => { k.cyl(1.5, 1.4, 0.5, BRASS, { n: 24 }); k.cyl(0.16, 0.16, 7, BRASS, { y: 0.5, n: 12 }); k.turn([[2.6, 6.6], [1.0, 9.2], [0.9, 9.2], [2.5, 6.6]], "#f0c98a", { n: 24 }); k.disc(2.3, "#fff3cc", { l: "glow", y: 6.8, rx: PI, n: 24 }); }); b.round(0.6, -5.9, 1.6); b.lamp(0.6, 6.4, -4.8, "#ffe0a0", { i: 40, r: 16, glow: 5, op: 0.5 });
     k.at({ x: 0, y: 0.3, z: 6.6, rz: PI / 2 - 0.02 }, () => { k.cyl(0.32, 0.32, 9, "#e6b83f", { y: -4.5, n: 6 }); k.cyl(0.32, 0.04, 1.0, "#f0d9b0", { y: 4.5, n: 6 }); }); k.at({ x: -9.6, z: 3.4, ry: 0.8 }, () => { k.ball(0.9, "#cfd8dc", { sy: 0.3, sz: 1.35, y: 0.24, n: 18 }); k.bar([0, 0.24, 1.1], [0.3, 0.4, 5.4], 0.14, "#cfd8dc"); }); k.at({ x: 9.4, z: 3.6 }, () => { for (let i = 0; i < 3; i++) k.cyl(1.0, 1.0, 0.36, ["#c98f4e", "#d9a066", "#b97f42"][i], { x: i * 0.25, y: i * 0.38, n: 22 }); }); b.round(9.6, 3.6, 1.1);
     for (let i = 0; i < 26; i++) k.rock(k.range(0.06, 0.2), "#d9a868", { x: k.range(-10, 10), z: k.range(-1, 6), y: 0.05 }); const c = cat(b.q); b.add(c.object, { x: 24, y: -14, z: -24, s: 16, ry: -0.7 }); b.every(({ dt }) => c.update(dt * 0.5)); b.weather("dust", [22, 7, 14], 1);
-    b.marks = { A: [-1, 2.6, 0.5], B: [1, 2.6, -0.5] };
+    b.marks = { "eye-wide": [0, 8.2, 1.2], "at-wide": [0, -10, 3.2], A: [-1, 2.6, 0.5], B: [1, 2.6, -0.5] };
   },
 };
 const carpet: SceneDef = {
@@ -127,7 +128,7 @@ const carpet: SceneDef = {
     // Whoever goes across is shown wherever the rules say they have got to.
     let at = 0; b.pose = ({ kind, view, dt, t }, r) => { if (kind !== "sneak" || r !== "B" || view.at === undefined) return null; const goal = view.at / Math.max(1, view.of); if (goal < at - 0.2) at = goal; at += Math.sign(goal - at) * Math.min(Math.abs(goal - at), dt * 0.1); if (at < 0.005) return null; const hop = Math.abs(goal - at) > 0.004; return { x: -5.2 + at * 15.6, y: 0, z: 2.4 + Math.sin(at * 9) * 0.5, ry: PI / 2, anim: hop ? "sneak" : Math.sin(t * 0.8) > 0.9 ? "shrug" : "idle" }; };
     k.box(2.6, 3.2, 0.3, "#2a1f1c", { x: 11.6, z: -6.8 }); b.lamp(10.5, 5, 2, "#ffd9a0", { i: 24, r: 14, glow: 1 }); b.lamp(-9, 4, 3, "#ffb98a", { i: 18, r: 12, glow: 0.6 }); b.weather("dust", [25, 6, 14], 1);
-    b.marks = { A: [-6.6, 3.4, 0.7], B: [-5.2, 3.9, -0.4], tuntun: [-5.90, 2.95, 1.25], "eye-cat": [-2.4, 6.2, 1.1], "at-cat": [2.8, -3.2, 2.0] };
+    b.marks = { "eye-wide": [-8.2, 7.0, 1.7], "at-wide": [1.0, -3.4, 1.9], A: [-6.6, 3.4, 0.7], B: [-5.2, 3.9, -0.4], tuntun: [-5.90, 2.95, 1.25], "eye-cat": [-2.4, 6.2, 1.1], "at-cat": [2.8, -3.2, 2.0] };
   },
 };
 const toycity: SceneDef = {
@@ -259,7 +260,7 @@ const grave: SceneDef = {
     k.at({ x: 5.4, z: -2.6, rz: 1.12, ry: 0.4 }, () => { for (let s = 0; s < 4; s++) { const a = s * 1.571 + 0.785; k.bar([Math.cos(a) * 0.7, -1, Math.sin(a) * 0.7], [Math.cos(a) * 0.3, 10, Math.sin(a) * 0.3], 0.07, "#8a5a48"); for (let i = 0; i < 8; i++) k.bar([Math.cos(a) * (0.7 - i * 0.05), i * 1.25 - 1, Math.sin(a) * (0.7 - i * 0.05)], [Math.cos(a + 1.571) * (0.65 - i * 0.05), i * 1.25, Math.sin(a + 1.571) * (0.65 - i * 0.05)], 0.035, "#8a5a48"); } });
     const C = ["#e2604c", "#5b9bd1", "#e6b83f", "#6fb27a", "#b98ae0"], ropes = C.map((col, i) => b.piece({}, (kk) => { const x = -3.4 + i * 1.9; kk.pipe([[x - 0.8, 0.05, -1.3], [x - 0.3, 2.6, -1.7], [x, 5.3, -3.6], [x + 0.5, 5.1, -5.6], [x + 0.9, 0.1, -7.4]], 0.11, col, { n: 8 }); })); b.every(({ kind, view, solved }) => ropes.forEach((r, i) => { r.visible = kind === "untangle" && !solved ? !view.ropes?.[i]?.cut && !view.ends?.[i]?.cut : !kind; }));
     strands(k, 26, [-13, 13, -d / 2, -d / 2 + 1.4], [2, 5], ["#256b58", "#2f7a5f"], 0.06); strands(k, 8, [-12, -8, 3.4, 6.4], [1, 2.4], ["#2f7a5f", "#3f8f6a"], 0.05); under(b, 8); b.lamp(-3.6, 3.4, -0.6, "#ffd98a", { i: 18, r: 10, glow: 1.2 }); b.lamp(4, 3, 1, "#7fe0ff", { i: 14, r: 10, glow: 0.6 });
-    b.on("eye", () => {}); b.marks = { A: [-2.6, 3.4, 0.6], B: [-0.8, 3.8, -0.5], tuntun: [-1.70, 2.95, 1.25], "eye-eye": [-4.4, 4.2, 2.6], "at-eye": [-3.0, -2.2, 3.1] };
+    b.on("eye", () => {}); b.marks = { "eye-wide": [-5.6, 8, 2.3], "at-wide": [0.6, -4, 3.0], A: [-2.6, 3.4, 0.6], B: [-0.8, 3.8, -0.5], tuntun: [-1.70, 2.95, 1.25], "eye-eye": [-4.4, 4.2, 2.6], "at-eye": [-3.0, -2.2, 3.1] };
   },
 };
 const nine: SceneDef = {

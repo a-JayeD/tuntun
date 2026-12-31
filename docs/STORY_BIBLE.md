@@ -1,14 +1,14 @@
 # Story bible
 
-**Spoilers for everything.** Chapters 1–5 are written and playable. Chapters 6–18 are plans: a title, a premise, a link to the mystery and a list of planned assets, and nothing in the app pretends otherwise. The source of truth for all eighteen is `packages/content/src/registry.ts`; the dialogue is in `packages/content/src/chapters/`.
+**Spoilers for everything.** All eighteen chapters are written and playable. Titles and places are in `packages/content/src/registry.ts`; the dialogue is in `packages/content/src/chapters/`. Each chapter should feel like a different film, in one continuous story.
 
 ## The truth underneath
 
 The **Threadway** was a network of eighteen stations that carried voices between people who could not otherwise reach one another. Each station needs two people: *one to speak, one to listen*. Stations signed off with two tones, **low then high**, which meant *I heard you*.
 
-It was built by **Marguerite Vale**, a cook who thought a message was a kind of meal, and **Eskil Arne**, who built birds. Tuntun was one of them: a courier, made to carry letters.
+It was built by two friends, **Mira**, who listened, and **Elian**, who made things. They were ordinary children once, who liked building toys together. One of those toys was a small brass bird: **Tuntun**. When they were small, Elian called Mira *Mara*, and nobody else ever did.
 
-One night somebody sent a false message down the line, in the keepers' own voices: *come to the water, it is safe*. Nineteen boats followed it. Marguerite and Eskil never learned who sent it. In grief they built the **Quiet Tide**, a silence that swallows any message that might hurt someone. It worked, and it went on working. It cannot tell a lie from a lullaby, because nobody taught it the difference.
+Then came the **Night of the Boats**. In a storm, a testing device broke open, and the network called nineteen rescue boats the wrong way, in its own makers' voices. Nobody meant it. Mira wanted to make sure it could never happen again, and built the **Quiet Tide**: a silence that swallows any message that might hurt someone. Elian could not live with the silence, and left to mend what could be mended. Neither of them was wrong. The Tide worked, and it went on working. It cannot tell a lie from a lullaby, because nobody taught it the difference.
 
 So the lights went out one by one. The Quiet Tide is not a villain. It is *a promise somebody forgot to end*. All eighteen stations, lit together by pairs who will both speak and listen, could teach it the difference.
 
@@ -25,8 +25,9 @@ So the lights went out one by one. The Quiet Tide is not a villain. It is *a pro
 | Who | What they want | What they are hiding |
 | --- | --- | --- |
 | **Tuntun** | Both of you, in the same place | It used to carry the letters. It remembers more than it can say. |
-| **Marguerite Vale** (recordings) | Somebody to finish it | The signal, inside a recipe |
-| **Eskil Arne** (recordings) | Silence, then not | There were two birds |
+| **Mira**, called *M.*, *Em* and *Mara* (recordings) | That it never happens again | What the network did, and that she wrote no letters |
+| **Elian**, called *E.* (recordings) | To mend it | That he was sorry, forty milestones too late |
+| **The Quiet Tide** | To keep everybody safe | Nothing. It never learned how. |
 | **Orsolo**, harbourmaster | His town to eat sitting down | Nothing. He is constitutionally incapable. |
 | **Mrs Pell**, retired teacher | Everyone to tell the truth, except her | Thirty years of soup |
 | **Wren**, nine | To ring the bell | Where the cellar is, now |
@@ -37,7 +38,7 @@ So the lights went out one by one. The Quiet Tide is not a villain. It is *a pro
 | **The Receptionist**, deceased | Correct paperwork | Guilt |
 | **The Admiral**, a goat | His table back | The reservations book, internally |
 
-## Chapters 1–5: playable
+## The eighteen chapters
 
 ### 1. The Lighthouse at Low Tide
 *Escape together. Aster Bay.* A wet postcard: *when the lights disappear, find the place where our voices began.* A wave throws the pair to opposite ends of a lighthouse, joined by one speaking tube. They wake a bird, hold back the sea, repower the house and open a sealed stair. The ghostly footsteps upstairs were a loose bearing, turned by the other player.
@@ -50,7 +51,7 @@ So the lights went out one by one. The Quiet Tide is not a villain. It is *a pro
 **Choices:** how to share the night watch; what to tell the crew.
 
 ### 3. The Last Lantern
-*Restaurant. Pell Harbour.* A storm-battered town has nowhere to be together. One cooks without knowing the orders; the other knows everything and may not touch a pan. They swap, because Marguerite always did.
+*Restaurant. Pell Harbour.* A storm-battered town has nowhere to be together. One cooks without knowing the orders; the other knows everything and may not touch a pan. They swap, because Em, who ran the kitchen, always did.
 **Ending:** her torn recipe is a score. Pots answer pots, low then high, and Ilka knows what it means. Then the clock stops at 8:17.
 **Choices:** one improvement for the kitchen, which changes play; the name on the sign.
 
@@ -61,41 +62,78 @@ So the lights went out one by one. The Quiet Tide is not a villain. It is *a pro
 
 ### 5. The Rooms That Remember
 *Haunted hotel. The Bellwether.* One sees rooms as they are and the other hears them as they were. A very organised dead receptionist. A waltz where each can see only the other's steps. Letters never sent.
-**Ending:** Marguerite's recording explains the nineteen boats and the Quiet Tide. Above the clouds something blinks, low then high.
+**Ending:** M. and E. talk about nineteen boats, and one of them stops in the middle of a sentence. The Quiet Tide has a name. Above the clouds something blinks, low then high.
 **Choices:** what becomes of the letters; what the house should remember of them.
 
-## Chapters 6–18: planned, not built
+### 6. The Silent Orbit
+*Space adventure. Asterion.* A station above the clouds is calling, and it has begun to fall. One flies; the other is the only voice from the ground. They wake it, steady it and clear up its last recording.
+**Ending:** the Tide is not asleep. It is putting out the lights by itself.
 
-| # | Title | Kind | Place | How it joins the mystery |
-| --- | --- | --- | --- | --- |
-| 6 | **The Silent Orbit**<br>A relay station has been circling above the clouds for forty years, asking the same question. One of them flies the capsule; the other is the only voice from the ground. | Space Mission | Relay Six | The false signal passed through Relay Six. Its log knows when, but not who. |
-| 7 | **Giants in Our House**<br>An inventor's miniature repair cabin works rather too well, and a kitchen becomes a mountain range with a cat in it. | Tiny Trouble | Inventor's Cottage | Eskil Arne's workshop, seen from the height of a teaspoon. The blueprints of Tuntun are here, and there were two birds. |
-| 8 | **The Impossible Express**<br>A train with no driver visits stations that were never built. One runs the engine; the other runs along the roof. | Crazy Train | The Moving Station | The Threadway's courier line. It has been trying to deliver one parcel since the night of the nineteen boats. |
-| 9 | **Below the Blue**<br>An underwater town is running out of quiet. One dives; one holds the air, the light and the way home. | Ocean Rescue | Station Nine | The nineteen boats rest here. Not everyone aboard was lost, and their grandchildren have questions. |
-| 10 | **The Alchemist's Kitchen**<br>Two halves of one spellbook, one cauldron, and a village that has started floating. | Potion Partners | Wick Hollow | The first attempt to teach the Quiet Tide feeling was made in this cauldron. It worked on the furniture. |
-| 11 | **The Great Relocation**<br>An entire street has to be moved before the tide comes, including the piano, the aunt and the bees. | Moving Day | Hinge Street | The station is a house. Someone still lives in it, and she remembers Marguerite's laugh. |
-| 12 | **The Road That Remembers**<br>One drives, one reads the map, and the road keeps changing its mind to avoid a particular place. | Mystery Road Trip | Milestone Forty | The road leads around the site of the first Threadway argument. Eskil and Marguerite did not part as friends. |
-| 13 | **Rise Before Dawn**<br>A bakery that must finish by sunrise in a town where the sun has become unreliable. | Crazy Bakery | The Early Oven | Bread was the network's oldest message: still warm means still here. |
-| 14 | **The Green Labyrinth**<br>A station swallowed by jungle, guarded by statues that only move when nobody is describing them. | Jungle Treasure Hunt | The Overgrowth | Holds the original voice recordings: every keeper's hello, and one that does not belong. |
-| 15 | **The Little Sanctuary**<br>Forty animals, two volunteers, one inspection. The otters have unionised. | Pet Chaos | Mossgate | Animals never lost the signal. The second bird has been hiding here, among the owls. |
-| 16 | **A Home Against the Storm**<br>Build something that will stand, for people who have stopped believing anything will. | Build Our Castle | The Last Beach | The Quiet Tide arrives in person. It is not angry. It is frightened, and very large. |
-| 17 | **The Quiet Wild**<br>At the edge of the map, one tracks and one waits, for a creature that only appears to people who have stopped talking. | Wildlife Photographer | The White Reach | Learning when silence is a gift. The Tide has to be shown the difference, and first they have to learn it. |
-| 18 | **The Last City**<br>The heart of the Threadway is a city with two thrones and no ruler. Every choice they have made together comes back to be answered. | Two Minds, One Empire | Lumen | All eighteen stations speak at once. The players must decide what the network should refuse to carry, and who gets to decide. |
+### 7. Giants in Our House
+*Tiny trouble. The Inventor's House.* A machine shrinks them to the size of a thumb. The table is a mountain range and the cat is the weather.
+**Ending:** a photograph of the inventors, young, laughing, with something small and brass on the bench. *M. says it will fly. E. says it will not. Both are right.*
 
-### The shape of what is left
+### 8. The Impossible Express
+*Train adventure. The Last Departure.* A train with no driver and strong opinions, a conductor called Mr. Wren, and ten thousand letters that never arrived. They return some of them, and run along the roof.
+**Ending:** one envelope is for the inventors. The tracks go on, into the sea.
 
-- **6–9, what happened.** The signal passed through a satellite, a workshop, a train and the sea floor. The pair learn *when*, *how* and *who was lost*, but not who sent it.
-- **10–13, who they were.** Marguerite and Eskil as people: their first attempt, their house, their quarrel, their bread.
-- **14–17, what silence is for.** Recordings, animals, a storm, a creature that comes only when nobody is talking. The Tide learns, and so do they.
-- **18, what to do about it.** Every choice since the postcard is answered. The network can be lit again. The question is what it should refuse to carry, and who decides.
+### 9. Below the Blue
+*Ocean rescue. Station Nine.* Half a city under the sea with its lights on, broken memories in glass, and something enormous caught in the old mast. They set it free.
+**Ending:** the Threadway kept memories as well as carrying messages, and the Tide was built to protect.
 
-### Threads already planted for later
+### 10. The Alchemist's Kitchen
+*Potion partners. Wick Hollow.* One recipe, a shelf without labels, a garden of impossible plants, and side effects that rhyme.
+**Ending:** a jar plays back the inventors' quarrel: is silence a kind of protection?
 
-| Planted in | Thread | Pays off in |
+### 11. The Great Relocation
+*Moving day. Tolliver's Slope.* A village is sliding off a mountain and will not leave without its piano. They pack it, carry it, bridge it and level it.
+**Ending:** a letter never finished, to somebody called Mara. The two friends were coming apart before the network did.
+
+### 12. The Road That Remembers
+*Mystery road trip. Milestone Forty.* A yellow car called Marigold, a map that is only true from one side, and Elias, who has kept other people's post for thirty years.
+**Ending:** they drove this road together to mend what broke. Only one of them drove back.
+
+### 13. Rise Before Dawn
+*Crazy bakery. Anya's Bakery.* An oven gone cold two hours before a festival for four hundred. There is also a chicken, called the Duchess, who has a lawyer.
+**Ending:** baked into the door, the inventors' first promise: whatever they made would bring people together.
+
+### 14. The Green Labyrinth
+*Jungle treasure hunt. The Great Tree.* Paths that move with the light. One walks; the other holds the sun.
+**Ending:** trees, birds and water were sending messages long before any wire. The Threadway was only a copy.
+
+### 15. The Little Sanctuary
+*Animal rescue. Liora's Sanctuary.* Forty patients, one caretaker, a rising river and not one of them left behind.
+**Ending:** the raven says it in the right voice. A connection is not only a machine; it needs somebody to care. Tuntun is happy here, and both its eyes light at once.
+
+### 16. A Home Against the Storm
+*Build our castle. The Last Shelter.* A ruin with very good foundations, a builder, a mason, an engineer, eleven children and the worst sky anyone remembers.
+**Ending:** behind a sealed door, both halves of the Night of the Boats. The Tide has counted every light they lit.
+
+### 17. The Quiet Wild
+*Wildlife photographer. The Listening Station.* A forest full of animals with their mouths open and not one sound. Rowan has been photographing what cannot be heard.
+**Ending:** the names, Mira and Elian, and who made Tuntun: both of them, for each other.
+
+### 18. The Last City
+*The finale. The First Connection.* A stair that counts to two. Two rooms, two memories, neither of them wrong. Eighteen lights, one for everything they have been through. Tuntun's two tones are the last key.
+**The choice, which both must make together:**
+
+| Choice | Ending |
+| --- | --- |
+| Teach it to protect without silencing | **The Listening Tide.** The true ending. The Tide learns to listen, and asks before it acts. |
+| Destroy it completely | **Very Loud, and Very Bright.** Every voice comes back at once, the true and the false. Somebody will have to be careful. |
+| Leave it running, just as it is | **Safe and Sound.** Everyone is safe, and it is very quiet. |
+
+## Tuntun, from first to last
+
+An odd bird (1–4), a mischievous friend with favourites and grudges (5–13), somebody who remembers being made (14–17), and the key (18). It never says a word, and it never gives an answer. *Every adventure mattered.*
+
+## Threads, and where they are tied
+
+| Planted in | Thread | Tied in |
 | --- | --- | --- |
-| 1 | The postcard has no sender | 14, 18 |
-| 2 | A voice reading out the names of boats | 9 |
-| 3 | *E. took this*, and one bird where there were two | 7, 15 |
-| 4 | The tin swallow is half of a pair | 15 |
-| 5 | *We never found out who* | 6, 12, 18 |
-| 5 | The letters, and whether they were taken | 8, 11, 18 |
+| 1 | The postcard has no sender | 18 |
+| 3 | *E. took this*, and a spoon marked M. | 7, 17 |
+| 5 | A sentence one of them could not finish | 16 |
+| 8 | The letter for the inventors | 18 |
+| 11 | *Mara* | 17 |
+| 12 | A mirror thrown, an apology at milestone forty | 18 |

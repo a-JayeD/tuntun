@@ -28,6 +28,8 @@ export class Tuntun implements Creature {
   private talk = 0;
   private lamp: THREE.Sprite;
   private eyes: THREE.Sprite[] = [];
+  /** Mended: both eyes light at once, one in each player's colour. */
+  whole = false;
   private shadow = blob(0.2, 0.45);
   private hop = 0;
   private flap = 0;
@@ -99,7 +101,7 @@ export class Tuntun implements Creature {
     p.key.rotation.z += dt * (m === "sleepy" ? 0.5 : m === "scared" ? 9 : 2.2 + this.flap * 6);
     p.legL.rotation.x = p.legR.rotation.x = air ? 0.9 : 0; if (!air && sp > 0.15) { p.legL.rotation.x = Math.sin(t * 22) * 0.6; p.legR.rotation.x = -p.legL.rotation.x; }
     const shine = m === "sleepy" ? 0.15 : 0.5 + (this.talk > 0 ? 0.35 : 0);
-    for (const g of this.eyes) (g.material as THREE.SpriteMaterial).opacity += (shine - (g.material as THREE.SpriteMaterial).opacity) * e;
+    this.eyes.forEach((g, i) => { const m = g.material as THREE.SpriteMaterial; m.opacity += (shine * (this.whole ? 1.25 : 1) - m.opacity) * e * (this.whole || !i ? 1 : 0.3); m.color.set(this.whole ? ["#ffcf70", "#6fe0d4"][i % 2] : "#ffcf70"); }); // the dented side is always a little late
     this.shadow.position.y = 0.02 - o.position.y / o.scale.y; (this.shadow.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.45 - o.position.y * 0.25);
   }
   free() { dispose(this.object); }

@@ -4,7 +4,7 @@
 
 A 3D story adventure for exactly two people, on Android, iPhone and the web. Each of you sees half of every problem, so you have to talk. There is a small brass bird.
 
-Chapters 1–5 are playable. Chapters 6–18 are planned and shown on the map as *upcoming*. See [the test report](docs/TEST_REPORT.md) for exactly what has and has not been checked.
+All eighteen chapters are playable, in Bangla or English. See [the test report](docs/TEST_REPORT.md) for exactly what has and has not been checked.
 
 ## Run it on your computer
 

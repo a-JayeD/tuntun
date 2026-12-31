@@ -25,5 +25,10 @@ export const OUTFITS: OutfitDef[] = [
   { id: "lantern", name: "Lantern apron", blurb: "The stains are load-bearing.", top: "#7c2f33", bottom: "#2f2a2c", trim: "#f2e3bf", boots: "#231c1c", cut: "waistcoat", unlock: "full-house" },
   { id: "detective", name: "Detective's coat", blurb: "Collar up at all times.", top: "#6d6153", bottom: "#37352f", trim: "#b7a888", boots: "#29231d", cut: "coat", unlock: "case-closed" },
   { id: "evening", name: "Hollow Tide evening wear", blurb: "You have been here before. You looked wonderful.", top: "#223a3f", bottom: "#182326", trim: "#d6c08a", boots: "#101416", cut: "jacket", unlock: "checked-out" },
+  { id: "flight", name: "Flight suit", blurb: "Rated for one enormous fall.", top: "#dcd6c8", bottom: "#5a6470", trim: "#d9622f", boots: "#2b3036", cut: "jumper", unlock: "star-sailors" },
+  { id: "conductor", name: "Conductor's coat", blurb: "Smells of coal, steam and excellent manners.", top: "#7a2430", bottom: "#2a2a34", trim: "#e6b04a", boots: "#1d181a", cut: "coat", unlock: "all-aboard" },
+  { id: "baker", name: "Dawn smock", blurb: "Flour never quite comes out.", top: "#a98bc0", bottom: "#6a5a4c", trim: "#f6ecd6", boots: "#4a3a30", cut: "smock", unlock: "still-warm" },
+  { id: "ranger", name: "Wood jacket", blurb: "Does not rustle.", top: "#5f6b45", bottom: "#4a4434", trim: "#c9a45a", boots: "#33291f", cut: "jacket", unlock: "held-still" },
+  { id: "listener", name: "Listener's coat", blurb: "For somebody who heard, and answered.", top: "#e6dac0", bottom: "#2f4a5c", trim: "#e6b04a", boots: "#2a211d", cut: "coat", unlock: "listening-tide" },
 ];
 export const DEFAULT_LOOK: Look = { build: 1, height: 1, skin: 2, hair: 1, hairColour: 1, face: 0, outfit: "harbour", accent: 0, extra: 0 };

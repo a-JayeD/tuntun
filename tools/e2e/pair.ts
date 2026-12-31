@@ -43,6 +43,8 @@ export class Seat {
     await this.page.waitForFunction(() => (globalThis as any).__draw <= 0 || !document.querySelector("canvas"), undefined, { timeout: 20_000 }).catch(() => {});
     await this.page.screenshot({ path });
   }
+  /** Words in Latin letters that are on the screen now, for a player who reads Bangla. */
+  english() { return this.page.evaluate(() => { const out: string[] = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent!.trim(), e = n.parentElement!; if (/[A-Za-z]{2}/.test(t) && !/^(SCRIPT|STYLE|TITLE|NOSCRIPT)$/.test(e.tagName) && e.getClientRects().length) out.push(t.slice(0, 160)); } return out; }).catch(() => [] as string[]); }
   view() { return this.page.evaluate(() => { const g = globalThis as any; return g.__room ? { view: g.__room.getState().view, paused: g.__room.getState().paused, link: g.__room.getState().link, problem: g.__room.getState().problem, result: g.__room.getState().result, walking: g.__world?.walking ?? false, me: g.__world ? { ...g.__world.me } : null, panel: g.__hud?.getState().panel?.id ?? null } : null; }) as Promise<{ view: ClientView | null; paused: boolean; link: string; problem: unknown; result: any; walking: boolean; me: any; panel: string | null } | null>; }
   async walk(x: number, z: number, prop: string | null = null) {
     await this.page.evaluate(([a, b, p]) => (globalThis as any).__world?.walk(a, b, p), [x, z, prop] as const);
@@ -83,7 +85,7 @@ async function press(s: Seat, a: any, v: ClientView): Promise<boolean> {
 const same = (x: any, y: any) => Object.keys(x).every((k) => x[k] === y[k]);
 const scene = (p: Prop, v: ClientView) => !(p.look as any)?.scene || (p.look as any).scene === v.pos[v.seat].scene;
 
-export interface PlayOptions { /** Stop early. */ until?(v: ClientView): boolean; onStage?(stage: string, n: number): Promise<void>; /** The first time each role uses a close-up in a stage. */ onPanel?(stage: string, role: Role, seat: Seat): Promise<void>; onLine?(cut: string, i: number): Promise<void>; onSolved?(stage: string): Promise<void>; limitMs?: number; trace?: boolean }
+export interface PlayOptions { /** Collects whatever is still in English on the screens. */ english?: Map<string, string>; /** Stop early. */ until?(v: ClientView): boolean; onStage?(stage: string, n: number): Promise<void>; /** The first time each role uses a close-up in a stage. */ onPanel?(stage: string, role: Role, seat: Seat): Promise<void>; onLine?(cut: string, i: number): Promise<void>; onSolved?(stage: string): Promise<void>; limitMs?: number; trace?: boolean }
 /** Give a press time to come back from the server, so that nothing is pressed twice. */
 async function settled(s: Seat, before: ClientView) {
   const was = JSON.stringify(before.stage?.view);
@@ -92,7 +94,7 @@ async function settled(s: Seat, before: ClientView) {
 /** Play the running chapter to its end, both sides, through the real screens. */
 export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
   const shown = new Set<string>(), memory: Memory = {}, started = Date.now(), stuck = { key: "", n: 0, since: Date.now() }; let last = "", alive = Date.now(), said = 0, quiet = false;
-  const timings: Record<string, number> = {}; let stageAt = Date.now();
+  const timings: Record<string, number> = {}; let stageAt = Date.now(), looked = 0;
   while (Date.now() - started < (o.limitMs ?? 540_000)) {
     const [a, b] = await Promise.all([p1.view(), p2.view()]);
     if (a?.result && b?.result) return { result: a.result, timings, ms: Date.now() - started };
@@ -107,6 +109,7 @@ export async function playThrough(p1: Seat, p2: Seat, o: PlayOptions = {}) {
     const key = a.view.cutscene ? `c:${a.view.cutscene.id}` : `s:${a.view.stage!.id}`;
     if (key !== last) { if (last) timings[last] = Date.now() - stageAt; stageAt = Date.now(); last = key; if (o.trace) console.log(`  ${((Date.now() - started) / 1000).toFixed(0)}s ${key}`); await sleep(500); if (a.view.stage) await o.onStage?.(a.view.stage.id, a.view.stage.index); continue; }
     if (a.view.beat !== b.view.beat || a.view.cutscene?.index !== b.view.cutscene?.index) { await sleep(80); continue; }
+    if (o.english && a.view.stage && Date.now() - looked > 700) { looked = Date.now(); for (const t of (await Promise.all([p1.english(), p2.english()])).flat()) o.english.set(t, key); }
     if (a.view.stage?.solved) await o.onSolved?.(a.view.stage.id);
     if (a.view.cutscene && !a.view.cutscene.choice) { await o.onLine?.(a.view.cutscene.id, a.view.cutscene.index); }
     const step = decide(a.view, b.view, memory);

@@ -21,7 +21,7 @@ export default function Together() {
       {duos.map((d) => { const here = d.id === active ? lobby?.members.some((m) => m.seat !== d.seat && m.online) ?? false : !!d.partner?.online; return (
         <Panel key={d.id} style={d.id === active ? { borderColor: C.brass } : undefined}>
           <Row gap={14} wrap><Thread me={{ look: me.look, seat: d.seat, here: true }} them={d.partner ? { look: d.partner.look, seat: d.seat === "p1" ? "p2" : "p1", here } : null} size={48} />
-            <View style={{ flex: 1, minWidth: 170 }}><T face="bold" size={18}>{d.partner ? `You and ${d.partner.name}` : "Waiting for someone"}</T><T color={C.mute}>{d.partner ? here ? "Here now" : `Last here ${ago(d.partner.lastSeen)}` : "Nobody has joined yet"}{d.partner ? ` · ${d.completed.length} of 5 chapters finished` : ""}</T></View></Row>
+            <View style={{ flex: 1, minWidth: 170 }}><T face="bold" size={18}>{d.partner ? `You and ${d.partner.name}` : "Waiting for someone"}</T><T color={C.mute}>{d.partner ? here ? "Here now" : `Last here ${ago(d.partner.lastSeen)}` : "Nobody has joined yet"}{d.partner ? ` · ${d.completed.length} of 18 chapters finished` : ""}</T></View></Row>
           {d.partner ? null : d.code ? <View style={{ marginTop: 14 }}><InviteCardView duoId={d.id} code={d.code} /></View> : <Btn small title="Make a new invitation" style={{ marginTop: 12 }} onPress={() => void task.run(async () => { await api.invite(d.id); await load(); })} />}
           {d.partner ? <Btn small style={{ marginTop: 14 }} kind={d.id === active ? "line" : "gold"} title={d.id === active ? "Back to the map" : "Travel with them"} onPress={() => void task.run(async () => { await open(d.id); go.replace("/map"); })} /> : null}
         </Panel>); })}

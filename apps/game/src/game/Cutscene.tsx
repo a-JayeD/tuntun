@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
-import { tell } from "../lib/words";
+import { tell, words } from "../lib/words";
 import { room, useRoom } from "../state/room";
 import { useSettings } from "../state/session";
 import { Icon } from "../ui/icons";
@@ -37,7 +37,7 @@ export function Cutscene({ onMenu }: { onMenu(): void }) {
         <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingBottom: i.bottom + 18, paddingTop: 18, paddingHorizontal: Math.max(16, (sp.w - 720) / 2), gap: 11, backgroundColor: "rgba(5,11,17,0.93)", borderTopWidth: 2, borderColor: C.brass }} testID="choice">
           <Title size={23} center>{named(c.choice.prompt)}</Title>
           {c.choice.options.map((o) => { const mine = c.choice!.mine === o.id, theirs = c.choice!.partner === o.id; return (
-            <Pressable key={o.id} testID={`choose-${o.id}`} accessibilityRole="radio" accessibilityState={{ checked: mine }} accessibilityLabel={`${named(o.label)}${theirs ? `. ${mate} chose this.` : ""}`} onPress={() => { sound.ui("tap"); void room.choose(o.id); }} style={({ hovered, focused }: any) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 12, borderWidth: focused ? 2 : 1, borderColor: mine ? SEAT[view.seat] : focused ? "#ffe9b0" : s.line, backgroundColor: mine ? "rgba(255,213,138,0.13)" : hovered ? "rgba(214,226,232,0.08)" : "transparent" })}>
+            <Pressable key={o.id} testID={`choose-${o.id}`} accessibilityRole="radio" accessibilityState={{ checked: mine }} accessibilityLabel={words(`${named(o.label)}${theirs ? `. ${mate} chose this.` : ""}`)} onPress={() => { sound.ui("tap"); void room.choose(o.id); }} style={({ hovered, focused }: any) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 12, borderWidth: focused ? 2 : 1, borderColor: mine ? SEAT[view.seat] : focused ? "#ffe9b0" : s.line, backgroundColor: mine ? "rgba(255,213,138,0.13)" : hovered ? "rgba(214,226,232,0.08)" : "transparent" })}>
               <T size={18} style={{ flex: 1 }}>{named(o.label)}</T>{mine ? <Tag text="You" seat={view.seat} /> : null}{theirs ? <Tag text={mate} seat={other} /> : null}
             </Pressable>); })}
           <T size={15} color={C.mute} center>{c.choice.mine && c.choice.partner && c.choice.mine !== c.choice.partner ? tell("You picked different things. Talk it over, and agree.") : c.choice.mine ? `Waiting for ${mate} to agree.` : tell("This only happens if you both choose the same.")}</T>

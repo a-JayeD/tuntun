@@ -161,7 +161,7 @@ export class World {
   /** Take a new authoritative view. `seat` is the local player. */
   sync(v: ClientView) {
     const was = this.view; this.view = v;
-    const live = this.live; live.role = v.role; live.mood = v.mood;
+    const live = this.live; live.role = v.role; live.mood = v.mood; this.bird.whole = v.chapter > 15 || (v.chapter === 15 && !!v.cutscene?.id.includes("finale"));
     if (v.cutscene) {
       const c = v.cutscene, line = c.line;
       this.mode = "scene"; live.kind = null; live.view = {}; live.solved = false;
@@ -278,7 +278,7 @@ export class World {
     if (cue) { this.live.cue = cue; this.live.cueT = 0; this.cur!.b.cues.get(cue)?.(); }
     const a = this.actor(who);
     const heard = a && a.object.visible;
-    if (a instanceof Person) { a.face = face ?? "calm"; if (/!|\?!/.test(text) && !face) a.face = "surprised"; if (heard) { a.say(secs); if (face === "happy") a.play("cheer", 1.1); else if (text.endsWith("?")) a.play("shrug", 1.3); } }
+    if (a instanceof Person) { a.face = face ?? "calm"; if (!face && /!/.test(text)) a.face = /\?!/.test(text) || this.live.mood === "danger" ? "surprised" : "happy"; if (heard) { a.say(secs); if (face === "happy") a.play("cheer", 1.1); else if (text.endsWith("?")) a.play("shrug", 1.3); } }
     else if (heard) a!.say(secs);
     this.shot.n++;
     const key = `${this.view!.cutscene!.id}/${this.view!.cutscene!.index}`;
@@ -303,6 +303,8 @@ export class World {
       s.drift.set(-Math.sin(face) * 0.09, 0, -Math.cos(face) * 0.09); s.fov = 34;
       return;
     }
+    // The first look at a place is a proper look at it.
+    { const m = l.b.marks["eye-wide"], at = l.b.marks["at-wide"]; if (kind === "wide" && m && at && this.view?.cutscene?.index === 0) { s.eye.set(m[0], m[2], m[1]); s.at.set(at[0], at[2], at[1]); s.drift.set(0.1, 0.03, -0.12); s.fov = tall ? 56 : 42; return; } }
     const c = l.env.cam ?? {}, dist = (c.dist ?? 9.5) * 0.8 * (tall ? 1.35 : 1), yaw = side * 0.34 + (n % 3) * 0.08;
     let cx = 0, cz = 0, k = 0; for (const p of this.people.values()) if (p.object.visible) { cx += p.object.position.x; cz += p.object.position.z; k++; }
     if (k) { cx /= k; cz /= k; }

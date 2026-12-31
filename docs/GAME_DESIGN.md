@@ -51,6 +51,34 @@ Progress is saved at every step. Either player can pause for both, and if somebo
 | 5 | The Last Waltz | Sees only their partner's steps | The same | Dancing |
 | 5 | Letters Never Sent | Reads the envelope, finds the keepsake | Hears the letter, finds the ghost. Then they swap | Quiet |
 | 5 | The Mechanical Heart | Left half | Right half. Light must cross between them | Everything at once |
+| 6 | Ten, Nine, Eight | Sits among switches with no names | Has four checklists, and must find out which ship it is | Mission control |
+| 6 | Up Through the Wreckage | Steers, and feels the drift | Sees what is coming, and can clear a little of it | "LEFT. The other left!" |
+| 6 | The Long Way Down | Keeps up tanks they cannot read | Reads the other's tanks, and has their own | Spinning plates |
+| 6, 9, 12, 17 | A lost voice | Height and place of a wave | Its width, and what it should look like | Tuning in |
+| 7 | The North Face of the Bookshelf | Sees how high each gap is | Has a heap of things, some of which roll | Very bad masonry |
+| 7, 15 | Something asleep | Watches it, and can settle it | Crosses, step by step, past what squeaks | Holding your breath |
+| 7, 14 | Each other's garden | Controls the partner's side | The same | "What did that do?" |
+| 7, 11, 16 | Parts and a plan | Has the plan | Has the parts, and can turn them | Flat-pack, with feelings |
+| 8, 15 | Its own language | Hears what it says, and knows half the words | Has the keys, and the other half | Learning a language |
+| 8 | Points of Order | Sets seven points | Knows where each parcel goes, and which points are rusty | Railway logic |
+| 8 | Along the Roof | Crosses the roof of a train | Holds the rope and calls the tunnels. Then they swap | One Rope, at speed |
+| 8, 10, 11, 12, 14, 15 | What belongs with what | Half of each pair | The other half | Reading aloud |
+| 9 | A Dropped Window | Remembers the picture | Has the pieces, and can turn them | Puzzle by telephone |
+| 9 | Hold Still, Big One | Sees which rope lies on top; can calm it | Has the ends, and the knife | Gentleness |
+| 10, 13 | A recipe | Has the recipe and the fire | Has the shelf, the thermometer and the spoon | Side effects |
+| 11 | Mind the Piano | Sees only the partner's next move | The same | The waltz, with a piano |
+| 11, 16 | Four jacks | Two corners and two bubbles | The other two | "Down a bit. No. *Your* down." |
+| 12, 17 | A road that is sometimes there | Sees the light, and the names of the roads | Turns a map that is only true from one side | Trusting a map |
+| 13 | The Duchess; Four Hundred People; Baked Into the Door | The goat, the restaurant and the torn page again, wearing an apron | | Old friends |
+| 14 | Paths in Two Colours | Walks a wood that rearranges itself | Has the map, and decides whether it is day | Being somebody's sun |
+| 14, 18 | A heart | Left half | Right half | Chapter 5, grown up |
+| 15 | Not One of Them | Pumps, blind | The same | Nobody left behind |
+| 16 | What Do We Mend First? | Sees where the storm will hit | Has the crews, and the state of the walls | Triage |
+| 16, 18 | A night in pieces | Half of what happened | The other half | Two sides of a story |
+| 17 | Hold Still, Please | Sees the whole valley; can whistle | Sees one small square, and has the camera | Patience |
+| 17, 18 | Two tones | Low | High | One song, two people |
+| 18 | The Stair That Counts to Two | Sees only the partner's step | The same | Climbing together |
+| 18 | Everything We Carried Here | Remembers something, in words | Finds its light. Then they swap | "Oh. That was *us*." |
 
 Answers are generated from a seed, so a second play is different and an answer cannot be looked up.
 
@@ -76,7 +104,7 @@ A worried, loyal, dented brass bird with one eye that lights slightly late. It r
 
 ## Rewards
 
-- **Keepsakes:** two in each chapter, hidden, with a riddle that one player hears and the other can act on. They stay findable after the stage is solved.
+- **Keepsakes:** two in each of the first five chapters and one in each of the others, hidden, with a riddle that one player hears and the other can act on. They stay findable after the stage is solved.
 - **Journal:** clues and messages as they are found.
 - **Memory album:** one page per finished chapter, with your time, your choices and how the work was shared.
 - **Outfits** for things done together. Nothing is sold, and nothing expires.
@@ -94,7 +122,9 @@ A worried, loyal, dented brass bird with one eye that lights slightly late. It r
 
 ## Two languages
 
-The story is written in English, and parts of it are told in Bangla with the English words people mix in anyway: what the two players' characters say, choices, objectives and hints. The narrator, the townspeople and everything a puzzle needs word for word (labels, documents, recordings, witnesses) stay in English, so that both players always read the same clue. Each player can turn the Bangla off under Settings → Reading. The lines are in `packages/content/src/bangla`, the instructions inside each puzzle too, and a test fails if one is missing or no longer matches.
+Everything the players are told to do is in Bangla: goals, hints, buttons, cards, forms, puzzle messages and menus, and what the two players' own characters say. Narration, recordings and what other people say stay in English. Two puzzles are about English letters (the torn pages in chapters 3 and 13, and the reel in chapter 4) and keep them. Each player can turn the Bangla off under Settings → Reading, and the two may choose differently: answers are compared by what they are, not by how they are worded. People's names are never translated.
+
+The words are in `packages/content/src/bangla` for chapters 1–5 and the interface, and beside each English line in chapters 6–18. `pnpm bangla` lists whatever has no Bangla yet, and the checks on GitHub fail if that is anything at all.
 
 ## Finding each other
 

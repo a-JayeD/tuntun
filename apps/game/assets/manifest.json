@@ -1825,8 +1825,8 @@
    "path": "apps/game/src/world/scenes/story1.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 57374,
-   "sha256": "226dcd77ec5253f7c378c04a5c37a0df016e3dc0b441451f3dee08cff37720e3"
+   "bytes": 58361,
+   "sha256": "ff6dae61c494a670634e5d5c2f89f062656a61e42d5e63ed50489dc245457424"
   },
   {
    "id": "model/scenes/story2",
@@ -1834,8 +1834,8 @@
    "path": "apps/game/src/world/scenes/story2.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 55428,
-   "sha256": "125c73245def166a7467ecd4700c2be6dda1b88453763cf089b2f716c2c89ccc"
+   "bytes": 56127,
+   "sha256": "cefb891c1a717b60cb2db3f9abc357e72c6dc6ecf69cbc83b4cf4805be75cebd"
   },
   {
    "id": "model/scenes/story3",
@@ -1843,8 +1843,8 @@
    "path": "apps/game/src/world/scenes/story3.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 48047,
-   "sha256": "9b145f70b67dac18b2cf3f352e033e6b4c27c28744dd1ecb32ff06bf3c19a9f2"
+   "bytes": 48332,
+   "sha256": "10b8beaf4b164cd43bec7880188d8eacefbf527284f131385bbc20ac36ba7dd8"
   },
   {
    "id": "font/web/HindSiliguri-Bangla-400Regular",
