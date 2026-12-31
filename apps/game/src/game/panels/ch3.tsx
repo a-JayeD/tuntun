@@ -1,4 +1,4 @@
-import { labels, words } from "../../lib/words";
+import { labels, spoken, words } from "../../lib/words";
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -34,7 +34,7 @@ export function KitchenA({ v }: PanelProps) {
     <Row style={{ justifyContent: "space-between" }}><T face="bold">{`Served ${v.served} of ${v.goal}`}</T><T color={v.pass >= 4 ? C.coral : C.mute}>{`${v.pass} of 4 on the pass`}</T></Row>
     <Row gap={8}>{v.stations.map((s: any, i: number) => <View key={s.id} style={{ flex: 1, alignItems: "center", gap: 5, borderRadius: 13, paddingVertical: 8, backgroundColor: "#10222f" }}><Pot kind={s.id} stage={s.stage} size={70} /><T size={15} face="bold" color={s.stage === 4 ? C.coral : s.stage < 0 ? C.mute : C.lamp}>{s.stage < 0 ? cap(s.id) : STAGE[s.stage]}</T>{s.ings ? <Do small kind="gold" a={{ type: "plate", station: i }} title="Plate" disabled={v.pass >= 4} /> : <Do small a={{ type: "cook", station: i }} title="Cook" disabled={!v.board.length} />}</View>)}</Row>
     <Row style={{ justifyContent: "space-between" }}><Head>Chopping board</Head><Do small a={{ type: "clear" }} title="Clear" kind="quiet" disabled={!v.board.length} /></Row>
-    <Row gap={7} style={{ minHeight: 48, borderRadius: 12, paddingHorizontal: 9, backgroundColor: "#6b4a26" }}>{v.board.length ? v.board.map((i: string, k: number) => <View key={k} accessibilityLabel={words(i)}><Food id={i} size={40} /></View>) : <T size={15.5} color="#e9d6b0">Empty. Ask your partner for the recipe.</T>}</Row>
+    <Row gap={7} style={{ minHeight: 48, borderRadius: 12, paddingHorizontal: 9, backgroundColor: "#6b4a26" }}>{v.board.length ? v.board.map((i: string, k: number) => <View key={k} accessibilityLabel={spoken(i)}><Food id={i} size={40} /></View>) : <T size={15.5} color="#e9d6b0">Empty. Ask your partner for the recipe.</T>}</Row>
     <Head>Pantry</Head>
     <Row gap={7} wrap>{Object.entries(v.stock).map(([k, n]) => <Tile key={k} a={{ type: "add", ing: k }} label={`${k}, ${n} left`} disabled={!n || v.board.length >= 5} size={72}><Food id={k} size={38} /><T size={13} numberOfLines={1}>{`${k} ${n}`}</T></Tile>)}</Row>
     <Say>You have the ingredients and the heat. Your partner has the orders and the recipe book.</Say>
@@ -66,7 +66,7 @@ export function Torn({ v, mate }: PanelProps) {
   if (v.phase === "word") return <>
     <Say>The page is whole. The old cook hid a word in it, down the side where the lines begin. Between you, you can read it.</Say>
     <Paper pad={14}>{v.lines.map((l: any, i: number) => <T key={i} face="found" size={18} color={C.ink}>{l.full ? `${l.text} ${l.full}` : l.text}</T>)}</Paper>
-    <TextInput testID="word" accessibilityLabel={words("The hidden word")} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={v.letters} placeholder={words(`${v.letters} letters`)} placeholderTextColor={C.dim} onSubmitEditing={() => void room.act({ type: "word", text: word })} style={{ minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: s.line, color: C.text, textAlign: "center", letterSpacing: 7, fontSize: 24 * s.scale, fontFamily: s.font("found") }} />
+    <TextInput testID="word" accessibilityLabel={spoken("The hidden word")} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={v.letters} placeholder={words(`${v.letters} letters`)} placeholderTextColor={C.dim} onSubmitEditing={() => void room.act({ type: "word", text: word })} style={{ minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: s.line, color: C.text, textAlign: "center", letterSpacing: 7, fontSize: 24 * s.scale, fontFamily: s.font("found") }} />
     <Btn kind="gold" testID="do-word" title="Read it out" disabled={word.trim().length !== v.letters} onPress={() => void room.act({ type: "word", text: word.trim() })} />
   </>;
   return <>

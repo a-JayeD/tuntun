@@ -6,7 +6,7 @@ import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reani
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
 import { TOUCH } from "../lib/platform";
-import { tell, words } from "../lib/words";
+import { spoken, tell, words } from "../lib/words";
 import { partnerOf, room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
 import { ChatSheet } from "../ui/chat";
@@ -88,7 +88,7 @@ function ActionButton() {
   return (
     <Rise key={focus.id} from={8}>
       <GestureDetector gesture={tap}>
-        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={words(label)} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: short ? Math.max(170, w * 0.3 - 20) : 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
+        <View testID="action" accessible accessibilityRole="button" accessibilityLabel={spoken(label)} onAccessibilityAction={() => operate(focus)} accessibilityActions={[{ name: "activate" }]} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, maxWidth: short ? Math.max(170, w * 0.3 - 20) : 300, paddingHorizontal: 18, borderRadius: 28, borderWidth: 2, borderColor: C.lamp, backgroundColor: s.panelSolid, overflow: "hidden" }}>
           {go ? <Fill ms={busy!.ms} /> : null}
           {KEYLESS ? <Icon name={focus.goto ? "right" : focus.act ? "point" : "eye"} size={22} color={C.lamp} /> : <View style={{ minWidth: 26, height: 26, borderRadius: 6, borderWidth: 1.5, borderColor: C.lamp, alignItems: "center", justifyContent: "center" }}><T face="heavy" size={15} color={C.lamp}>E</T></View>}
           <T face="bold" size={17} style={{ flexShrink: 1 }}>{label}</T>

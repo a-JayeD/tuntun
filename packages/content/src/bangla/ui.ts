@@ -1368,6 +1368,12 @@ export const banglaUi: Record<string, string> = {
 
 /** Sentences with something in the middle. What fills a gap is translated too, if it is known. */
 export const banglaShapes: Record<string, string> = {
+  "{a#} degrees": "{a} ডিগ্রি",
+  "{a} says": "{a} বলেছে",
+  "{a} down {b#}": "{a} {b} কমাও",
+  "{a} up {b#}": "{a} {b} বাড়াও",
+  "Turn {a#} degrees right": "{a} ডিগ্রি ডানে ঘোরাও",
+  "Turn {a#} degrees left": "{a} ডিগ্রি বাঁয়ে ঘোরাও",
   "{a}. Part {b#} of {c#}, {d} played.": "{a}। {c} ভাগের {b} নম্বর, {d} খেলা হয়েছে।",
   "{a#} plate": "{a}টা প্লেট",
   "{a#} order": "{a}টা অর্ডার",

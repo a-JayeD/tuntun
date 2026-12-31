@@ -18,6 +18,13 @@ export type { Phrase } from "./common";
  */
 for (const part of [bangla01, bangla02, bangla03, bangla04, bangla05, banglaPanels, banglaUi, banglaThings, banglaShared]) Object.assign(BANGLA, part);
 export const bangla = (english: string): string => BANGLA[english] ?? BANGLA[english.charAt(0).toLowerCase() + english.slice(1)] ?? english;
+/** Labels for screen readers have lost the stars that mark a stressed word, so they are looked up without them. */
+let bare: Map<string, string> | null = null;
+export function banglaPlain(english: string): string {
+  const whole = bangla(english); if (whole !== english) return whole;
+  bare ??= new Map(Object.entries(BANGLA).filter(([en]) => en.includes("*")).map(([en, bn]) => [en.replaceAll("*", ""), bn.replaceAll("*", "")]));
+  return bare.get(english) ?? english;
+}
 const LETTERS = /[\u0980-\u09ff]/;
 export const isBangla = (s: string) => LETTERS.test(s);
 /** The longest start of `s`, of about `n` characters, that does not cut a joined letter in half. */

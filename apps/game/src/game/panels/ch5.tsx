@@ -1,4 +1,4 @@
-import { words } from "../../lib/words";
+import { spoken, words } from "../../lib/words";
 import { useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
@@ -69,7 +69,7 @@ export function Waltz({ v, mate, t, brief }: PanelProps) {
   const { short } = useSpace();
   return <>
     {short && v.at > 0 ? null : brief ? <T size={16.5} color={C.mute}>{brief}</T> : <Say with={{ mate }}>{"Your dance card has {mate}'s steps on it, and theirs has yours. Tell them what comes next, and step together."}</Say>}
-    <Paper pad={short ? 6 : 13}><T face="found" size={short ? 15 : 18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={words(`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`)} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={short ? (i ? 30 : 46) : i ? 44 : 74} color={C.ink} /><T face="found" size={i ? (short ? 13 : 15) : short ? 17 : 20} color={C.ink}>{t(m, cap(m))}</T></View>)}</Row></Paper>
+    <Paper pad={short ? 6 : 13}><T face="found" size={short ? 15 : 18} color={C.ink}>{`${mate}'s steps`}</T><Row gap={14} style={{ justifyContent: "center", marginTop: 5 }}>{v.partnerMoves.map((m: string, i: number) => <View key={i} accessibilityLabel={spoken(`${i === 0 ? "Now" : i === 1 ? "Then" : "After that"}: ${m}`)} style={{ alignItems: "center", opacity: i ? 0.45 : 1 }}><Step m={m} size={short ? (i ? 30 : 46) : i ? 44 : 74} color={C.ink} /><T face="found" size={i ? (short ? 13 : 15) : short ? 17 : 20} color={C.ink}>{t(m, cap(m))}</T></View>)}</Row></Paper>
     {v.left !== null ? <Bar label="The bar is ending" value={v.left} max={1} tone={C.coral} /> : null}
     {short ? null : <Head>Your step</Head>}<Row gap={9}>{MOVE.map((m, i) => <Tile key={m} a={{ type: "step", move: i }} on={v.chosen === i} label={t(m, cap(m))} style={{ flex: 1, minHeight: short ? 62 : 88, padding: short ? 3 : undefined }}><Step m={m} size={short ? 30 : 46} color={v.chosen === i ? C.lamp : C.text} /><T size={14.5} face="bold">{t(m, cap(m))}</T></Tile>)}</Row>
     <Both mine={v.chosen !== null} theirs={v.partnerChosen} mate={mate} done="Chosen" /><Bar label={t("title", "The waltz")} value={v.at} max={v.total} text={`${v.at} of ${v.total}`} tone={C.leaf} />

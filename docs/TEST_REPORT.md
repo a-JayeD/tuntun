@@ -91,7 +91,7 @@ Read this part first.
 | Check | Result |
 | --- | --- |
 | Types, lint, asset list, sounds | Clean: 218 files, 32.6 MB |
-| Bangla (`pnpm bangla --check`) | None of 2,704 texts without it |
+| Bangla (`pnpm bangla --check`) | None of 2,745 texts without it, the server's own messages included |
 | Unit tests (`pnpm test`), among them every phrase the puzzles of all eighteen chapters hand to the screens | 228 passed |
 | Bot games of Chapters 6 to 18, 75 of each | 975 finished, none stuck |
 | Live server rules (`LIVE=rules`) | 19 passed |
@@ -116,7 +116,8 @@ Read this part first.
 
 It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its rooms and a Neon Postgres database both in Singapore.
 
-- **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
+- **Played there after this update:** all of Chapter 1 by two guests over the public internet, one of them dropped in the middle and brought back. Also joining by number, and the front page, the look and the map in a phone-sized browser.
+- An action took about a quarter of a second to be answered when it was first published, measured from a machine in the United States; players near Singapore should see less.
 - **Not played there:** Chapters 2 to 18. They passed on the same code locally.
 - **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Two people then talked to each other through it. (On the test machine, which cannot reach the media servers, the game says "Finding your voices again" and keeps trying.)
 - These checks leave guest players behind, all with names beginning "Test", and their journeys.
@@ -127,7 +128,7 @@ Found while adding Chapters 6 to 18, the new people and the Bangla:
 
 - On a busy device the first frame could be stamped earlier than the clock, so time ran backwards for an instant. The new springy joints flew apart, and both players hung upside down on the end screen. Time can no longer run backwards, and a joint that goes wild starts again.
 - After everyone grew back to normal size, the cat was still as big as a house. The whale was inside the submarine.
-- Things put together on screen ("cracked blue boat", "3 driftwood, 1 flint") were still in English in Chapters 2, 4 and 5, the very things the two have to describe to each other. The browser runs now read every screen and report what is left, and a test goes through the phrases of all eighteen chapters.
+- Things put together on screen ("cracked blue boat", "3 driftwood, 1 flint") were still in English in Chapters 2, 4 and 5, the very things the two have to describe to each other. So were the server's messages ("Nobody is waiting behind that number") and the hint inside the number box. The browser runs now read every screen, text boxes and screen reader names included, and report what is left; a test goes through the phrases of all eighteen chapters.
 - On phones held sideways, several puzzles did not fit: the four carvings of Chapter 1, the heart, the wall and the jacks among them.
 - Creatures that live in a place appeared twice in its scenes.
 

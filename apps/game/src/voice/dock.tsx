@@ -10,7 +10,7 @@ import { voice } from "./controller";
 import { canPickOutput } from "./sink";
 import { useVoice } from "./store";
 import { joinVoice } from "./useVoiceHost";
-import { words } from "../lib/words";
+import { spoken, words } from "../lib/words";
 
 export const keyName = (code: string) => code.replace(/^Key/, "").replace(/^Digit/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
 /** Hold a key to speak, from any screen, as long as nobody is typing. */
@@ -38,7 +38,7 @@ export function VoiceDock({ compact }: { compact?: boolean }) {
       <View testID="voice-dock" accessibilityLabel={[words(state), partner && words(`${partner.name} is ${pState}.`)].filter(Boolean).join(". ")} style={{ flexDirection: "row", alignItems: "center", gap: 6, padding: 5, borderRadius: 30, borderWidth: 1, borderColor: hot && v.speaking ? SEAT[seat] : s.line, backgroundColor: s.panel }}>
         {on ? <IconBtn testID="mute" icon={v.muted || v.mic === "denied" ? "micOff" : "mic"} label={v.muted ? "Unmute your microphone" : "Mute your microphone"} size={42} tone={v.muted ? C.coral : hot ? SEAT[seat] : undefined} on={hot} onPress={() => voice.mute()} /> : <IconBtn testID="join-voice" icon="mic" label={v.status === "off" || v.status === "error" ? "Join voice" : state} size={42} tone={C.dim} disabled={v.status === "connecting" || v.status === "waiting"} onPress={() => (v.status === "unavailable" ? setOpen(true) : joinVoice())} />}
         {on ? <Meter level={v.level} on={hot} tone={SEAT[seat]} /> : null}
-        {!compact ? <Pressable accessibilityRole="button" accessibilityLabel={words("Voice settings")} onPress={() => setOpen(true)} style={{ paddingHorizontal: 4, maxWidth: 190, minHeight: 38, justifyContent: "center" }}>
+        {!compact ? <Pressable accessibilityRole="button" accessibilityLabel={spoken("Voice settings")} onPress={() => setOpen(true)} style={{ paddingHorizontal: 4, maxWidth: 190, minHeight: 38, justifyContent: "center" }}>
           <T size={14} face="bold" numberOfLines={1}>{state}</T>{partner && on ? <Row gap={5}><T size={13} color={C.mute} numberOfLines={1}>{`${partner.name}: ${pState}`}</T><Meter level={v.partnerLevel} on={v.partnerSpeaking} tone={SEAT[partner.seat]} height={10} bars={4} /></Row> : null}
         </Pressable> : null}
         {on ? <IconBtn testID="deafen" icon={v.deafened ? "earOff" : "ear"} label={v.deafened ? "Hear your partner again" : "Stop hearing your partner"} size={38} bare tone={v.deafened ? C.coral : undefined} onPress={() => voice.deafen()} /> : null}
@@ -77,8 +77,8 @@ export function VoicePrefs() {
 export function Devices({ list, value, label, onPick }: { list: { id: string; label: string }[]; value: string | null; label: string; onPick(id: string): void }) {
   const s = useSkin(); if (list.length < 2) return null;
   return (
-    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={words(label)}><T size={16}>{label}</T>
-      {list.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: d.id === value }} accessibilityLabel={words(d.label)} onPress={() => onPick(d.id)} style={{ flexDirection: "row", gap: 10, alignItems: "center", minHeight: 42, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: d.id === value ? C.brass : s.line }}><Icon name={d.id === value ? "check" : "minus"} size={16} color={d.id === value ? C.brass : C.dim} /><T size={15.5} style={{ flex: 1 }} numberOfLines={1}>{d.label}</T></Pressable>)}
+    <View style={{ gap: 6 }} accessibilityRole="radiogroup" accessibilityLabel={spoken(label)}><T size={16}>{label}</T>
+      {list.map((d) => <Pressable key={d.id} accessibilityRole="radio" accessibilityState={{ checked: d.id === value }} accessibilityLabel={spoken(d.label)} onPress={() => onPick(d.id)} style={{ flexDirection: "row", gap: 10, alignItems: "center", minHeight: 42, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: d.id === value ? C.brass : s.line }}><Icon name={d.id === value ? "check" : "minus"} size={16} color={d.id === value ? C.brass : C.dim} /><T size={15.5} style={{ flex: 1 }} numberOfLines={1}>{d.label}</T></Pressable>)}
     </View>
   );
 }
@@ -87,7 +87,7 @@ export function TalkButton({ size = 74 }: { size?: number }) {
   const { voice: p } = useSettings(), v = useVoice(), seat = useRoom((r) => r.seat), s = useSkin();
   if (p.mode !== "ptt" || (v.status !== "live" && v.status !== "reconnecting") || v.muted) return null;
   return (
-    <Pressable testID="talk" accessibilityRole="button" accessibilityLabel={words("Hold to talk")} onPressIn={() => voice.hold(true)} onPressOut={() => voice.hold(false)} style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: v.held ? SEAT[seat] : s.line, backgroundColor: v.held ? "rgba(217,164,65,0.35)" : s.panel }}>
+    <Pressable testID="talk" accessibilityRole="button" accessibilityLabel={spoken("Hold to talk")} onPressIn={() => voice.hold(true)} onPressOut={() => voice.hold(false)} style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: v.held ? SEAT[seat] : s.line, backgroundColor: v.held ? "rgba(217,164,65,0.35)" : s.panel }}>
       <Icon name="mic" size={26} color={v.held ? SEAT[seat] : C.text} /><T size={12} face="bold">{v.held ? "Speaking" : "Hold"}</T>
     </Pressable>
   );

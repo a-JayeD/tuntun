@@ -6,7 +6,7 @@ import { ActivityIndicator, Platform, Share, View } from "react-native";
 import { sound } from "../audio/sound";
 import { api } from "../lib/api";
 import { inviteLink } from "../lib/platform";
-import { tell, words } from "../lib/words";
+import { spoken, tell, words } from "../lib/words";
 import { useRoom } from "../state/room";
 import { useTogether } from "../state/together";
 import { Btn, Field, Note, Row, Sheet, T, useTask } from "./kit";
@@ -26,7 +26,7 @@ export function InviteCardView({ duoId, code }: { duoId: string; code: string })
   return (
     <View style={{ gap: 12 }}>
       <T color={C.mute}>{number === null ? tell("Every number is in use just now. Send the link instead.") : tell("Tell your partner this number, or send them the link.")}</T>
-      {number === null ? null : <Row style={{ justifyContent: "center", minHeight: 84, borderRadius: 14, backgroundColor: "#0a1722", borderWidth: 1, borderColor: C.line }}>{number ? <T testID="invite-code" selectable face="heavy" size={58} lh={1.2} color={C.lamp} style={{ letterSpacing: 12, marginRight: -12 }} accessibilityLabel={words(`Your number is ${number.split("").join(" ")}`)}>{number}</T> : <ActivityIndicator color={C.brass} />}</Row>}
+      {number === null ? null : <Row style={{ justifyContent: "center", minHeight: 84, borderRadius: 14, backgroundColor: "#0a1722", borderWidth: 1, borderColor: C.line }}>{number ? <T testID="invite-code" selectable face="heavy" size={58} lh={1.2} color={C.lamp} style={{ letterSpacing: 12, marginRight: -12 }} accessibilityLabel={spoken(`Your number is ${number.split("").join(" ")}`)}>{number}</T> : <ActivityIndicator color={C.brass} />}</Row>}
       <Row gap={8}><Btn small icon="copy" title="Copy link" onPress={() => void copy()} style={{ flex: 1 }} testID="copy-link" /><Btn small icon="share" title="Send link" onPress={() => void share()} style={{ flex: 1 }} testID="send-link" /></Row>
       <Row gap={8} style={{ alignItems: "flex-end" }}><Field label="Or call them by travelling name" value={who} onChangeText={setWho} autoCapitalize="none" placeholder="brave-otter-41" style={{ flex: 1 }} /><Btn small title="Invite" busy={task.busy} disabled={who.trim().length < 3} onPress={() => void task.run(async () => { await api.invite(duoId, who.trim().replace(/^@/, "")); setWho(""); toast("Invitation sent. They will see it the next time they open their map.", "good"); })} style={{ minHeight: 50 }} /></Row>
       {task.error ? <Note tone="bad">{task.error}</Note> : null}

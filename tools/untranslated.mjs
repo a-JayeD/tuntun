@@ -18,7 +18,7 @@ function scan() {
       if (ts.isPropertyAssignment(n) && SKIP.has(n.name.getText().replace(/"/g, ""))) return;
       if (ts.isCallExpression(n) && /(^|\.)(Error|querySelector|play|ui|get|set|test|includes|join|push|replace|post|request|error|log|warn|emit|on|act)$/.test(n.expression.getText()) && !/\btoast$/.test(n.expression.getText())) { n.arguments.forEach((a) => { if (!ts.isStringLiteral(a)) go(a); }); return; }
       if (ts.isJsxText(n)) add(n.text, f);
-      else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && ts.isCallExpression(n.parent) && /^(words|labels)$/.test(n.parent.expression.getText())) add(n.text, f); // asked for in so many words
+      else if ((ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && ts.isCallExpression(n.parent) && /^(words|labels|spoken)$/.test(n.parent.expression.getText())) add(n.text, f); // asked for in so many words
       else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) { if (ts.isBinaryExpression(n.parent) && /[=!]==?/.test(n.parent.operatorToken.getText())) return; if (/^[A-Z“…].*[a-z]|[a-z,]+ [a-z]+ ?[a-z]*/.test(n.text) && !/^[A-Z][a-zA-Z]+$/.test(n.text) || (/^[A-Z][a-z]+$/.test(n.text) && !/^(Escape|Space|Enter|Bearer)$/.test(n.text))) if (!/^[\w-]+\/|#[0-9a-f]{3}|rgba|^M[\d ]|px|deg|\d ?ms/.test(n.text)) add(n.text, f); }
       else if (ts.isTemplateExpression(n)) { let i = 0; const s = n.head.text + n.templateSpans.map((x) => `{${"abcdef"[i++]}}${x.literal.text}`).join(""); if (/[a-z]{2} |[A-Z][a-z]+|[a-z]{3}/.test(s.replace(/\{\w\}/g, "")) && !/[<>;=]|rgba|scale|rotate|\/|^\{a\}-|translate|deg/.test(s)) add(s, f); n.templateSpans.forEach((x) => go(x.expression)); return; }
       ts.forEachChild(n, go);

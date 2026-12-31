@@ -1,4 +1,4 @@
-import { words } from "../../lib/words";
+import { spoken, words } from "../../lib/words";
 import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -70,7 +70,7 @@ export function ReelA({ v }: PanelProps) {
   return <>
     <Say>A wheel that turns tones into letters. It has to be set first, and the note that says how is with your partner.</Say>
     <Steps id="wheel" label="The wheel" value={String(v.wheel)} steps={[1, 5]} onStep={(d) => void room.act({ type: "wheel", value: (((v.wheel + d) % v.letters) + v.letters) % v.letters })} />
-    <Paper pad={11}><Row wrap gap={5} style={{ justifyContent: "center" }}>{v.table.map((t: any) => <View key={t.code} accessibilityLabel={words(`${[...t.code].map((c) => (c === "1" ? "high" : "low")).join(" ")}: ${t.letter}`)} style={{ width: 72, alignItems: "center", paddingVertical: 4, borderWidth: 1, borderColor: "rgba(60,42,22,0.2)", borderRadius: 6 }}><Tones code={t.code} ink /><T face="found" size={20} color={C.ink}>{t.letter}</T></View>)}</Row></Paper>
+    <Paper pad={11}><Row wrap gap={5} style={{ justifyContent: "center" }}>{v.table.map((t: any) => <View key={t.code} accessibilityLabel={`${[...t.code].map((c) => words(c === "1" ? "high" : "low")).join(" ")}: ${t.letter}`} style={{ width: 72, alignItems: "center", paddingVertical: 4, borderWidth: 1, borderColor: "rgba(60,42,22,0.2)", borderRadius: 6 }}><Tones code={t.code} ink /><T face="found" size={20} color={C.ink}>{t.letter}</T></View>)}</Row></Paper>
   </>;
 }
 const Tones = ({ code, ink, on = -1 }: { code: string; ink?: boolean; on?: number }) => <Svg width={code.length * 13} height={22} viewBox={`0 0 ${code.length * 13} 22`}>{[...code].map((c, i) => <Circle key={i} cx={6.5 + i * 13} cy={c === "1" ? 6 : 16} r={4.5} fill={on === i ? "#fff" : ink ? "#3a2a18" : c === "1" ? C.lamp : C.tide} />)}</Svg>;
@@ -82,7 +82,7 @@ export function ReelB({ v }: PanelProps) {
     <Paper pad={13}><T face="hand" size={17.5} color={C.ink}>{`“Set the wheel to ${v.note.a}, then turn it back ${v.note.b}. If you are reading this, I was right about the clock.”`}</T></Paper>
     <Say with={{ n: v.length }}>{"{n} letters on the tape. Play each one, and tell your partner the tones: high or low, in order."}</Say>
     <Row wrap gap={8}>{v.groups.map((g: string, i: number) => <Tile key={i} testID={`listen-${i}`} label={`Play letter ${i + 1}: ${[...g].map((c) => words(c === "1" ? "high" : "low")).join(", ")}`} on={play?.[0] === i} size={78} onPress={() => void listen(i)}><T size={14} color={C.mute}>{`Letter ${i + 1}`}</T><Tones code={g} on={play?.[0] === i ? play[1] : -1} /></Tile>)}</Row>
-    <TextInput testID="word" accessibilityLabel={words("The decoded word")} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={v.length} placeholder={words(`${v.length} letters`)} placeholderTextColor={C.dim} onSubmitEditing={() => void room.act({ type: "word", text: word })} style={{ minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: s.line, color: C.text, textAlign: "center", letterSpacing: 6, fontSize: 23 * s.scale, fontFamily: s.font("found") }} />
+    <TextInput testID="word" accessibilityLabel={spoken("The decoded word")} value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={v.length} placeholder={words(`${v.length} letters`)} placeholderTextColor={C.dim} onSubmitEditing={() => void room.act({ type: "word", text: word })} style={{ minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: s.line, color: C.text, textAlign: "center", letterSpacing: 6, fontSize: 23 * s.scale, fontFamily: s.font("found") }} />
     <Btn kind="gold" testID="do-word" title="That is the word" disabled={word.trim().length !== v.length} onPress={() => void room.act({ type: "word", text: word.trim() })} />{v.tries ? <Note tone="bad">The tape hisses. That was not it.</Note> : null}
   </>;
 }

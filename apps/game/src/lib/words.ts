@@ -1,4 +1,4 @@
-import { type Phrase, bangla, banglaShape } from "@tuntun/content";
+import { type Phrase, bangla, banglaPlain, banglaShape } from "@tuntun/content";
 import { useSession } from "../state/session";
 
 const known = new Map<string, string>();
@@ -16,5 +16,12 @@ export function words(english: string): string {
 }
 /** Several short things for a screen reader, each in this player's language: "Plank 3, rotten". */
 export const labels = (...parts: (string | false | null | undefined)[]) => parts.filter((p): p is string => !!p).map(words).join(", ");
+/** For a screen reader, which is often given two things at once: "Top left: blue boat", "Ferry book. No sailings since the storm." */
+export function spoken(english: string): string {
+  let whole = words(english); if (whole !== english || isName(english) || !useSession.getState().settings.access.bangla) return whole;
+  whole = banglaPlain(english); if (whole !== english) return whole;
+  for (const gap of [": ", ". ", ", "]) { const at = english.indexOf(gap); if (at > 0) { const said = spoken(english.slice(0, at)) + gap + spoken(english.slice(at + gap.length)); if (said !== english) return said; } }
+  return english;
+}
 /** The same for the game's own instructions, which are known to have one. */
 export const tell = (p: Phrase) => words(p);

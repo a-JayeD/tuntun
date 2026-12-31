@@ -11,7 +11,7 @@ import { Portrait } from "../ui/portrait";
 import { StudioView } from "../ui/studio";
 import { C, useSkin, useSpace } from "../ui/theme";
 import type { Studio } from "../world/studio";
-import { words } from "../lib/words";
+import { spoken } from "../lib/words";
 
 type Tab = "face" | "hair" | "clothes" | "you";
 const pick = (n: number) => Math.floor(Math.random() * n);
@@ -24,7 +24,7 @@ export default function Character() {
   const save = () => task.run(async () => { await saveLook(look); if (name.trim() !== me?.name || pro !== me?.pronouns) await saveProfile({ name: name.trim(), pronouns: pro }); if (q.first) go.replace((q.code ? `/i/${q.code}` : "/map") as never); else if (go.canGoBack()) go.back(); else go.replace("/map"); });
   const shuffle = () => put(someone(me!.outfits));
   const Swatches = ({ label, list, value, k }: { label: string; list: string[]; value: number; k: keyof Look }) => (
-    <Group label={label}><Row wrap gap={10}>{list.map((c, n) => <Pressable key={c} accessibilityRole="radio" accessibilityLabel={words(`${label} ${n + 1} of ${list.length}`)} accessibilityState={{ checked: value === n }} onPress={() => put({ [k]: n })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c, borderWidth: value === n ? 3 : 1, borderColor: value === n ? "#fff3d2" : "rgba(255,255,255,0.25)" }} />)}</Row></Group>);
+    <Group label={label}><Row wrap gap={10}>{list.map((c, n) => <Pressable key={c} accessibilityRole="radio" accessibilityLabel={spoken(`${label} ${n + 1} of ${list.length}`)} accessibilityState={{ checked: value === n }} onPress={() => put({ [k]: n })} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c, borderWidth: value === n ? 3 : 1, borderColor: value === n ? "#fff3d2" : "rgba(255,255,255,0.25)" }} />)}</Row></Group>);
   const Chips = ({ label, list, value, k }: { label: string; list: string[]; value: number; k: keyof Look }) => (
     <Group label={label}><Row wrap gap={8}>{list.map((c, n) => <Chip key={c} text={c} on={value === n} onPress={() => put({ [k]: n })} />)}</Row></Group>);
   const wide = sp.wide || (sp.w > sp.h && sp.w > 640);
@@ -41,11 +41,11 @@ export default function Character() {
           <Pick<Tab> label="" small value={tab} onChange={setTab} options={[{ value: "hair", label: "Hair" }, { value: "face", label: "Face" }, { value: "clothes", label: "Clothes" }, { value: "you", label: "Name" }]} />
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingTop: 6, gap: 20 }} keyboardShouldPersistTaps="handled">
-          {tab === "hair" ? <><Group label="Style"><Row wrap gap={10}>{HAIR_STYLES.map((h, n) => <Pressable key={h} accessibilityRole="radio" accessibilityLabel={words(h)} accessibilityState={{ checked: look.hair === n }} onPress={() => put({ hair: n })} style={{ alignItems: "center", gap: 3, width: 76, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: look.hair === n ? C.brass : "transparent", backgroundColor: look.hair === n ? "rgba(217,164,65,0.16)" : "transparent" }}><Portrait look={{ ...look, hair: n }} size={54} ring="#1c3c4b" /><T size={14} color={look.hair === n ? C.lamp : C.mute}>{h}</T></Pressable>)}</Row></Group><Swatches label="Hair colour" list={HAIR_COLOURS} value={look.hairColour} k="hairColour" /></> : null}
+          {tab === "hair" ? <><Group label="Style"><Row wrap gap={10}>{HAIR_STYLES.map((h, n) => <Pressable key={h} accessibilityRole="radio" accessibilityLabel={spoken(h)} accessibilityState={{ checked: look.hair === n }} onPress={() => put({ hair: n })} style={{ alignItems: "center", gap: 3, width: 76, paddingVertical: 7, borderRadius: 12, borderWidth: 1, borderColor: look.hair === n ? C.brass : "transparent", backgroundColor: look.hair === n ? "rgba(217,164,65,0.16)" : "transparent" }}><Portrait look={{ ...look, hair: n }} size={54} ring="#1c3c4b" /><T size={14} color={look.hair === n ? C.lamp : C.mute}>{h}</T></Pressable>)}</Row></Group><Swatches label="Hair colour" list={HAIR_COLOURS} value={look.hairColour} k="hairColour" /></> : null}
           {tab === "face" ? <><Swatches label="Skin" list={SKINS} value={look.skin} k="skin" /><Chips label="Manner" list={FACES} value={look.face} k="face" /><Chips label="Build" list={BUILDS} value={look.build} k="build" /><Chips label="Height" list={HEIGHTS} value={look.height} k="height" /></> : null}
           {tab === "clothes" ? <>
             <Group label="Outfit"><View style={{ gap: 8 }}>{OUTFITS.map((o) => { const have = me?.outfits.includes(o.id), on = look.outfit === o.id; return (
-              <Pressable key={o.id} accessibilityRole="radio" accessibilityLabel={words(`${o.name}. ${have ? o.blurb : "Not earned yet"}`)} accessibilityState={{ checked: on, disabled: !have }} disabled={!have} onPress={() => put({ outfit: o.id })} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: on ? C.brass : s.line, backgroundColor: on ? "rgba(217,164,65,0.14)" : "transparent", opacity: have ? 1 : 0.55 }}>
+              <Pressable key={o.id} accessibilityRole="radio" accessibilityLabel={spoken(`${o.name}. ${have ? o.blurb : "Not earned yet"}`)} accessibilityState={{ checked: on, disabled: !have }} disabled={!have} onPress={() => put({ outfit: o.id })} style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: on ? C.brass : s.line, backgroundColor: on ? "rgba(217,164,65,0.14)" : "transparent", opacity: have ? 1 : 0.55 }}>
                 <View style={{ width: 42, height: 42, borderRadius: 10, overflow: "hidden", backgroundColor: o.bottom }}><View style={{ height: 26, backgroundColor: o.top }} /><View style={{ height: 4, backgroundColor: o.trim }} /></View>
                 <View style={{ flex: 1 }}><T face="bold">{o.name}</T><T size={14.5} color={C.mute}>{have ? o.blurb : "Earned by finishing a chapter."}</T></View>{have ? null : <Icon name="lock" size={18} color={C.mute} />}
               </Pressable>); })}</View></Group>
@@ -57,5 +57,5 @@ export default function Character() {
     </View>
   );
 }
-const Group = ({ label, children }: { label: string; children: ReactNode }) => <View style={{ gap: 9 }} accessibilityRole="radiogroup" accessibilityLabel={words(label)}><T face="bold" size={15} color={C.mute}>{label}</T>{children}</View>;
-function Chip({ text, on, onPress }: { text: string; on: boolean; onPress(): void }) { const s = useSkin(); return <Pressable accessibilityRole="radio" accessibilityLabel={words(text)} accessibilityState={{ checked: on }} onPress={onPress} style={{ minHeight: 42, paddingHorizontal: 15, justifyContent: "center", borderRadius: 21, borderWidth: 1, borderColor: on ? C.brass : s.line, backgroundColor: on ? "rgba(217,164,65,0.2)" : "transparent" }}><T size={16} color={on ? C.lamp : C.text}>{text}</T></Pressable>; }
+const Group = ({ label, children }: { label: string; children: ReactNode }) => <View style={{ gap: 9 }} accessibilityRole="radiogroup" accessibilityLabel={spoken(label)}><T face="bold" size={15} color={C.mute}>{label}</T>{children}</View>;
+function Chip({ text, on, onPress }: { text: string; on: boolean; onPress(): void }) { const s = useSkin(); return <Pressable accessibilityRole="radio" accessibilityLabel={spoken(text)} accessibilityState={{ checked: on }} onPress={onPress} style={{ minHeight: 42, paddingHorizontal: 15, justifyContent: "center", borderRadius: 21, borderWidth: 1, borderColor: on ? C.brass : s.line, backgroundColor: on ? "rgba(217,164,65,0.2)" : "transparent" }}><T size={16} color={on ? C.lamp : C.text}>{text}</T></Pressable>; }
