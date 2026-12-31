@@ -93,6 +93,9 @@
         {
           "android": {
             "minSdkVersion": 26,
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false,
+            "useLegacyPackaging": true,
             "extraProguardRules": "-keep class realtimekit.org.webrtc.** { *; }\n-dontwarn org.chromium.build.BuildHooksAndroid"
           },
           "ios": {
