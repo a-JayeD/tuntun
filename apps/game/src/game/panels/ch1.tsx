@@ -5,7 +5,7 @@ import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 import { room } from "../../state/room";
 import { Note, Paper, Row, T } from "../../ui/kit";
 import { Glyph, TIDE_NAMES, Tide } from "../../ui/signs";
-import { C } from "../../ui/theme";
+import { C, useSpace } from "../../ui/theme";
 import { Bar, Both, Do, Gauge, Head, type PanelProps, Say, Steps, Tile, cap } from "./parts";
 
 /* ---- 1. The bird in the box */
@@ -65,14 +65,16 @@ const Fuse = ({ n }: { n: number }) => <View style={{ width: 62, height: 40, ali
 
 /* ---- 4. The sealed stair */
 export function GlyphsA({ v }: PanelProps) {
+  const { short } = useSpace(); // on a phone held sideways, all four in one row
   const press = v.phase === "press";
   return <>
     <Say>{press ? "Four carvings, no labels. Your partner has a journal full of marks, and somewhere in it is the order to press these. Describe them." : "Three carvings light up above the door. The wheels that match them are downstairs."}</Say>
-    {press ? <Row wrap gap={12} style={{ justifyContent: "center" }}>{v.engraved.map((g: number, i: number) => <Tile key={g} a={{ type: "press", glyph: g }} label={`Carving ${i + 1}${v.pressed.includes(g) ? ", pressed" : ""}`} disabled={v.pressed.includes(g)} on={v.pressed.includes(g)} size={104} style={{ backgroundColor: "#565b5c" }}><Glyph id={g} size={76} color={v.pressed.includes(g) ? C.lamp : "#1d2323"} width={3.6} /></Tile>)}</Row>
+    {press ? <Row wrap gap={short ? 7 : 12} style={{ justifyContent: "center" }}>{v.engraved.map((g: number, i: number) => <Tile key={g} a={{ type: "press", glyph: g }} label={`Carving ${i + 1}${v.pressed.includes(g) ? ", pressed" : ""}`} disabled={v.pressed.includes(g)} on={v.pressed.includes(g)} size={short ? 82 : 104} style={{ backgroundColor: "#565b5c" }}><Glyph id={g} size={short ? 60 : 76} color={v.pressed.includes(g) ? C.lamp : "#1d2323"} width={3.6} /></Tile>)}</Row>
       : <Row gap={14} style={{ justifyContent: "center" }}>{v.signs?.map((s: number, i: number) => <View key={i} style={{ alignItems: "center", gap: 4 }}><View accessibilityLabel={words(`Sign ${i + 1}: ${TIDE_NAMES[s]}`)} style={{ padding: 9, borderRadius: 12, backgroundColor: "#3b4445" }}><Tide id={s} size={72} color={C.lamp} width={3.4} /></View><T face="bold">{`Wheel ${i + 1}`}</T></View>)}</Row>}
   </>;
 }
 export function GlyphsB({ v }: PanelProps) {
+  const { short } = useSpace();
   if (v.phase !== "press") return <>
     <Say>Three wheels have come unlocked. Your partner can see what they should show.</Say>
     <Row gap={12} style={{ justifyContent: "center" }}>{v.wheels.map((w: number, i: number) => <View key={i} style={{ alignItems: "center", gap: 6 }}><Do small a={{ type: "wheel", wheel: i, dir: 1 }} title="" label={`Wheel ${i + 1} forward`} icon="up" /><View accessibilityLiveRegion="polite" accessibilityLabel={words(`Wheel ${i + 1} shows ${TIDE_NAMES[w]}`)} style={{ padding: 9, borderRadius: 40, borderWidth: 3, borderColor: C.brass, backgroundColor: "#3b4445" }}><Tide id={w} size={56} color="#f0e3c2" width={3.4} /></View><Do small a={{ type: "wheel", wheel: i, dir: -1 }} title="" label={`Wheel ${i + 1} back`} icon="down" /></View>)}</Row>
@@ -80,7 +82,7 @@ export function GlyphsB({ v }: PanelProps) {
   </>;
   return <>
     <Say>The keepers wrote their marks in columns, top to bottom. Only one column holds all four of the carvings your partner can see. Read them in that column's order.</Say>
-    <Paper pad={12}><Row gap={6} style={{ justifyContent: "space-around", alignItems: "flex-start" }}>{v.columns.map((col: number[], c: number) => <View key={c} accessibilityLabel={words(`Column ${c + 1}`)} style={{ alignItems: "center", gap: 5, paddingHorizontal: 3, borderLeftWidth: c ? 1 : 0, borderColor: "rgba(60,42,22,0.25)", flex: 1 }}><T face="found" size={17} color={C.ink}>{["I", "II", "III", "IV", "V", "VI"][c]}</T>{col.map((g) => <Glyph key={g} id={g} size={40} color="#3a2a18" width={2.8} />)}</View>)}</Row></Paper>
+    <Paper pad={short ? 8 : 12}><Row gap={6} style={{ justifyContent: "space-around", alignItems: "flex-start" }}>{v.columns.map((col: number[], c: number) => <View key={c} accessibilityLabel={words(`Column ${c + 1}`)} style={{ alignItems: "center", gap: short ? 2 : 5, paddingHorizontal: 3, borderLeftWidth: c ? 1 : 0, borderColor: "rgba(60,42,22,0.25)", flex: 1 }}><T face="found" size={17} color={C.ink}>{["I", "II", "III", "IV", "V", "VI"][c]}</T>{col.map((g) => <Glyph key={g} id={g} size={short ? 31 : 40} color="#3a2a18" width={2.8} />)}</View>)}</Row></Paper>
     {v.pressedCount ? <Note tone="good">{`${v.pressedCount} of 4 carvings have clicked into place.`}</Note> : null}
   </>;
 }

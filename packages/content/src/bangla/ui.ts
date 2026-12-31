@@ -131,6 +131,7 @@ export const banglaUi: Record<string, string> = {
   "Achievements": "অর্জন",
   "This journey": "এই যাত্রা",
   "Archiving hides the journey from both of you. Nothing in it is deleted.": "তুলে রাখলে যাত্রাটা দুজনের কাছ থেকেই লুকিয়ে যায়। কিছুই মুছে যায় না।",
+  "Album": "অ্যালবাম",
   "Archive this journey": "এই যাত্রা তুলে রাখো",
   "Archive this journey?": "এই যাত্রা তুলে রাখবে?",
   "It disappears from your map, and its invitation stops working.": "তোমার মানচিত্র থেকে এটা সরে যাবে, আর এর আমন্ত্রণও আর কাজ করবে না।",

@@ -2,7 +2,7 @@
 
 31 December 2026. This says what was checked, how, and what was not. "Passed" means somebody or something actually did it and looked at the result.
 
-**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. Two people have talked to each other through it. The Android download has been installed and played on an emulated phone, not yet on a real one that we know of.
+**In short:** the whole story, all eighteen chapters, can be played from start to finish by two people in web browsers. It is published, and a whole chapter has been played on the published copy. Two people have talked to each other through it. The Android download has been installed and played on an emulated phone, not yet on a real one that we know of.
 
 ## What is still unproven
 
@@ -14,10 +14,11 @@ Read this part first.
 | **Push to talk, mute, deafen and reconnecting on a real call** | They passed over a stand-in call. The two players reported that voice works, not each of these. | Trying each one during a real call |
 | **The Android download on real phones** | It was installed and played on an emulated phone with Chrome, which draws in software. | Installing it on a phone or two |
 | **An iPhone app** | iPhones use the web version from the home screen. A store app needs an Apple Developer account; the Expo project for it compiles for Android but was never built for iPhone. | That account, and an EAS build |
-| **How long a chapter takes people** | Only bots have played. They finish in two to six minutes because they never talk, look around or wonder. 25 to 40 minutes is a design estimate. | Two people playing Chapter 1 |
-| **How it runs on a real graphics chip** | Tests drew the 3D world in software. The game lowers its own detail when it is slow, but that was only seen working in software too. | Opening it on an ordinary phone |
-| **How it sounds** | Every sound was measured (length, loudness, clipping, clean loops). Nobody has listened. | Ears |
-| **The Bangla** | A test checks that no line is missing. Nobody but its writer has read it. | A Bangla speaker playing a chapter |
+| **How long a chapter takes people** | Only bots have played whole chapters under test. They finish in one to six minutes because they never talk, look around or wonder. 25 to 40 minutes is a design estimate. | Two people playing Chapter 1 |
+| **How smooth it is on a real phone** | Tests drew the 3D world in software. The game lowers its own detail, and turns the motion blur off, when it is slow, but that was only seen working in software too. The heaviest new place has 77,000 triangles at low detail, about half the heaviest old one. | Opening it on an ordinary phone |
+| **Whether the new people are funny** | The springy joints and silly walks were looked at frame by frame. Funny is for people to say. | Two people laughing |
+| **How it sounds** | Every sound was measured (length, loudness, clipping, clean loops), the six new tunes too. Nobody has listened. | Ears |
+| **The Bangla** | A test checks that no instruction, hint, button or label is missing, and the browser runs read every screen looking for leftover English. Nobody but its writer has judged how it reads. | A Bangla speaker playing a chapter |
 
 ## The 36 acceptance tests
 
@@ -30,7 +31,7 @@ Read this part first.
 | 1 | The web application loads | **Passed** | The published game, and the release build on a local Worker runtime, opened in Chromium. Safari and Firefox were not tried. |
 | 2 | The Android application builds and launches | **Passed** on an emulator | The published `tuntun.apk`, installed on an emulated Android 15 phone with Chrome 124. Android verified that it belongs to the site. It opened full screen and sideways with no address bar, and the player signed in, joined by number and reached the first puzzle with a pretend partner. |
 | 3 | iOS is buildable with the documented workflow | **Partly** | The bundle compiles and the Xcode project generates. The EAS build needs Expo and Apple accounts and has not been run. |
-| 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390, 667×320 and 820×1180, checking for sideways scrolling, small or cut-off buttons and unnamed controls. All of Chapter 1 was played at both phone sizes. A phone held upright is asked to turn. |
+| 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390, 667×320 and 820×1180, checking for sideways scrolling, small or cut-off buttons and unnamed controls. Every chapter was played at phone size. A phone held upright is asked to turn. |
 | 5 | Desktop and mobile controls | **Passed** in browsers | Real key presses, clicks and touches: WASD, arrows, E, T, Escape, V to talk, click and tap to walk, joystick. Not tried on a physical touch screen. |
 
 ### Multiplayer
@@ -42,7 +43,7 @@ Read this part first.
 | 8 | A cannot impersonate B | **Passed** | The seat comes from the server, never from the message. Forged seats, stolen and reused tickets, replays and the other role's actions are all refused. |
 | 9 | Disconnected players can reconnect | **Passed** | Dropped connections, refreshed pages, and coming back on a different device with the same account. |
 | 10 | Recovery after a Worker or room interruption | **Passed** | The server was killed in the middle of a puzzle and restarted. The game carried on from the last accepted action. |
-| 11 | Both complete a chapter together | **Passed** | All five, over raw connections and in two browsers. |
+| 11 | Both complete a chapter together | **Passed** | All eighteen, over raw connections and in two browsers. |
 | 12 | Neither can bypass the other's checkpoint | **Passed** | Skipping, continuing early and acting alone are refused by the server. A stage needs a contribution from both. |
 
 ### Voice
@@ -67,12 +68,12 @@ Read this part first.
 
 | # | Test | Result | How it was checked |
 | --- | --- | --- | --- |
-| 21–25 | Chapters 1 to 5 are completely playable | **Passed** | Each was played from its first scene to its ending by two real browsers using only what is on screen, with no page errors, and again over raw connections. |
-| 26 | Genuine co-operative checkpoints | **Passed** | Every stage of every chapter was simulated with one player idle. None can be finished. |
+| 21–25 | Chapters 1 to 5 are completely playable, and now 6 to 18 | **Passed** | Each was played from its first scene to its ending by two real browsers using only what is on screen, with no page errors, and again over raw connections. |
+| 26 | Genuine co-operative checkpoints | **Passed** | Every stage of all eighteen chapters was simulated with one player idle. None can be finished. |
 | 27 | Both roles contribute meaningfully | **Passed** as a rule, **not judged** as an experience | Both roles must contribute to every stage, and roles swap. Whether it *feels* balanced needs people. |
 | 28 | Progress is persistent | **Passed** | Postgres, after closing the browser and signing in elsewhere. |
 | 29 | Resumes from saved checkpoints | **Passed** | Same, plus rooms rebuilt from the database alone. |
-| 30 | Chapters 6–18 are clearly upcoming | **Passed** | Marked on the map; the server refuses to start them. |
+| 30 | Chapters 6–18 are clearly upcoming | **No longer applies** | They are finished and open in order. The server still refuses to start a chapter before the one ahead of it is done. |
 
 ### Quality
 
@@ -89,23 +90,25 @@ Read this part first.
 
 | Check | Result |
 | --- | --- |
-| Types, lint, asset list | Clean, in a fresh copy of the repository |
-| Unit tests (`pnpm test`) | 88 passed |
-| Migrations and seed, twice, then schema check | Passed, no drift |
+| Types, lint, asset list, sounds | Clean: 218 files, 32.6 MB |
+| Bangla (`pnpm bangla --check`) | None of 2,708 texts without it |
+| Unit tests (`pnpm test`) | 209 passed |
+| Bot games of Chapters 6 to 18, 75 of each | 975 finished, none stuck |
 | Live server rules (`LIVE=rules`) | 19 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
-| Chapters 1–5 over raw connections (`LIVE=campaign`) | 5 passed |
-| Chapters 1–5 in two desktop browsers (`pnpm test:e2e`) | 5 passed |
-| Chapter 1 on a small phone held sideways (667×320) | Passed |
-| Chapter 1 on two phone sizes over a slow line | Passed |
-| Every screen at four sizes (`tools/e2e/screens.ts`) | Nothing found |
+| All eighteen chapters over raw connections (`LIVE=campaign`) | 18 passed |
+| Chapters 1 to 18 in two phone-sized browsers (`pnpm test:e2e --size phone`) | 18 passed, no page errors, no leftover English |
+| Chapters 7, 9 and 18 in two desktop browsers | 3 passed |
+| Each of the 53 new stages alone, in two phone-sized browsers | 53 passed |
+| Chapter 1 on a small phone held sideways (667×320), and over a slow line | Passed, before this update |
+| Every screen at two phone sizes (`tools/e2e/screens.ts`) | Nothing found |
 | Everyday actions, joining by number, turning the phone (`tools/e2e/everyday.ts`) | 44 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
 | Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
 | Published game: joining by number, and who can reach the voice room (`tools/live-check.ts --no-chapter`) | 8 checks passed |
 | Published game: invitation, lobby and first scene in two browsers | Passed, no page errors |
 | Release web build, Worker bundle | Builds; no test hooks inside |
-| The front page on an Android phone, a small phone, an iPhone size and a computer | No errors, nothing cut off, about 400 KB |
+| The front page on a phone both ways up and a computer | No errors, nothing cut off, no picture missing |
 | The Android download on an emulator (`.github/workflows/android.yml`) | Passed: installed, verified, opened full screen, microphone allowed, played to the first puzzle |
 | Expo project as a native Android app | Compiles; opens and reaches the map on an emulator. Not published |
 
@@ -114,11 +117,21 @@ Read this part first.
 It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its rooms and a Neon Postgres database both in Singapore.
 
 - **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
-- **Not played there:** Chapters 2 to 5. They passed on the same code locally.
+- **Not played there:** Chapters 2 to 18. They passed on the same code locally.
 - **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Two people then talked to each other through it. (On the test machine, which cannot reach the media servers, the game says "Finding your voices again" and keeps trying.)
 - These checks leave guest players behind, all with names beginning "Test", and their journeys.
 
 ## Problems these tests found, now fixed
+
+Found while adding Chapters 6 to 18, the new people and the Bangla:
+
+- On a busy device the first frame could be stamped earlier than the clock, so time ran backwards for an instant. The new springy joints flew apart, and both players hung upside down on the end screen. Time can no longer run backwards, and a joint that goes wild starts again.
+- After everyone grew back to normal size, the cat was still as big as a house. The whale was inside the submarine.
+- Dozens of buttons and lists showed English words inside Bangla sentences. The browser runs now read the screens and report any that are left.
+- On phones held sideways, several puzzles did not fit: the four carvings of Chapter 1, the heart, the wall and the jacks among them.
+- Creatures that live in a place appeared twice in its scenes.
+
+Found earlier:
 
 - As a fully native app, the game closed as soon as it opened (code shrinking had removed a part it needed), and could later run out of memory on a slow phone. Both are fixed, but the download now uses the phone's Chrome instead, which is faster and always up to date.
 - On a small phone held sideways, the first page, the invitation and the lobby did not fit.

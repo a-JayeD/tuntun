@@ -39,7 +39,7 @@ export function Complete() {
           {r.outfits.length ? <T>{`New clothes to try on: ${r.outfits.join(", ")}.`}</T> : null}
           {next ? <View style={{ borderTopWidth: 1, borderColor: C.line, paddingTop: 14, gap: 4 }}><T face="bold" size={15} color={C.lamp}>{next.status === "upcoming" ? "Another light on the map" : "Another station has answered"}</T><Title size={22}>{next.title}</Title><T size={16} color={C.mute}>{next.status === "upcoming" ? "This chapter is planned, not built yet." : next.premise}</T></View> : null}
         </ScrollView>
-        <Row gap={9} wrap style={{ padding: 14, borderTopWidth: 1, borderColor: C.line }}><Btn kind="gold" title={next && next.status !== "upcoming" ? "On to the next chapter" : "Back to the lobby"} onPress={() => room.toLobby()} disabled={!mate} testID="to-lobby" style={{ flexGrow: 1 }} /><Btn title="Shared album" icon="album" onPress={() => go.push("/album")} /><Btn title="Map" icon="map" onPress={() => { room.toLobby(); go.replace("/map"); }} testID="complete-map" /></Row>
+        <Row gap={sp.short ? 7 : 9} wrap style={{ padding: sp.short ? 9 : 14, borderTopWidth: 1, borderColor: C.line }}><Btn small={sp.short} kind="gold" title={next && next.status !== "upcoming" ? "On to the next chapter" : "Back to the lobby"} onPress={() => room.toLobby()} disabled={!mate} testID="to-lobby" style={{ flexGrow: 1 }} /><Btn small={sp.short} title={sp.short ? "Album" : "Shared album"} icon="album" onPress={() => go.push("/album")} /><Btn small={sp.short} title="Map" icon="map" onPress={() => { room.toLobby(); go.replace("/map"); }} testID="complete-map" /></Row>
       </Panel>
     </View>
   );

@@ -1645,8 +1645,8 @@
    "path": "apps/game/src/world/actors/cast.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 5823,
-   "sha256": "cd3f429a871b3a6b14f215bb237f6f8e8a1ee7fc3830f830a2d658cec0d9b89e"
+   "bytes": 5827,
+   "sha256": "9d9404580851e43d7d9a30e53aad19f5d015ca932024e6e3508c13f616936fcf"
   },
   {
    "id": "model/actors/creatures",
@@ -1681,8 +1681,8 @@
    "path": "apps/game/src/world/actors/person.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 43939,
-   "sha256": "76d87d53e12be2b85a44bcc4dc4a0214e17cc7993a89302943ccbb2c1235ed4f"
+   "bytes": 44239,
+   "sha256": "b95565df2ca59f0d454bea4ef64d933f4e6870bab99333f58067d9696cb008d6"
   },
   {
    "id": "model/atlas",
@@ -1690,8 +1690,8 @@
    "path": "apps/game/src/world/atlas.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 14341,
-   "sha256": "e1d730f852f4357874ace8884490b60d555e64b1d0e29b403b2c2144ae9d1b65"
+   "bytes": 14359,
+   "sha256": "1782bdb657dc4593228313366e16594a2630b5345f89f7d968ba635f2b32f264"
   },
   {
    "id": "model/materials",
@@ -1834,8 +1834,8 @@
    "path": "apps/game/src/world/scenes/story1.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 58361,
-   "sha256": "ff6dae61c494a670634e5d5c2f89f062656a61e42d5e63ed50489dc245457424"
+   "bytes": 58495,
+   "sha256": "8ee148acd4befe951bfef0afecdcf6cecb1314c39cef10ed089a74ee20dbe095"
   },
   {
    "id": "model/scenes/story2",
@@ -1852,8 +1852,8 @@
    "path": "apps/game/src/world/scenes/story3.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 48332,
-   "sha256": "10b8beaf4b164cd43bec7880188d8eacefbf527284f131385bbc20ac36ba7dd8"
+   "bytes": 49071,
+   "sha256": "707032cea969e0edd783801e648c99690bd2badd9528e742782efbb8fd9bdce9"
   },
   {
    "id": "font/web/HindSiliguri-Bangla-400Regular",
