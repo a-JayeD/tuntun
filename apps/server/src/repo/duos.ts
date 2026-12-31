@@ -3,9 +3,11 @@ import { CHAPTER_REGISTRY } from "@tuntun/content";
 import type { CampaignView, ChapterCard } from "@tuntun/protocol";
 import type { GameState, Seat } from "@tuntun/engine";
 import { inviteCode } from "../crypto";
-import { Fail } from "../http";
+import { Fail, pgCode } from "../http";
 
 export const INVITE_DAYS = 7;
+const NUMBER_MINUTES = 30;
+export const isNumber = (code: string) => /^\d{2}$/.test(code.trim());
 const inDays = (n: number) => new Date(Date.now() + n * 86400_000);
 
 export async function createDuo(db: Db, userId: string, inviteeId: string | null) {
@@ -30,6 +32,23 @@ export async function renewInvite(db: Db, duoId: string, userId: string, invitee
   ]);
   return code;
 }
+/** Lend this journey's open invitation a two-digit number, or let it keep the one it has for longer. Null when all ninety are out. */
+export async function lendNumber(db: Db, duoId: string): Promise<{ number: string | null; until: string | null }> {
+  const inv = t.duoInvitations, now = new Date(), until = new Date(now.getTime() + NUMBER_MINUTES * 60_000);
+  const [, taken, [mine]] = await db.batch([
+    db.update(inv).set({ number: null, numberUntil: null }).where(q.and(q.ne(inv.duoId, duoId), q.lt(inv.numberUntil, now))),
+    db.select({ number: inv.number }).from(inv).where(q.and(q.eq(inv.status, "pending"), q.isNotNull(inv.number))),
+    db.select({ id: inv.id, number: inv.number }).from(inv).where(q.and(q.eq(inv.duoId, duoId), q.eq(inv.status, "pending"), q.gt(inv.expiresAt, now))),
+  ]);
+  if (!mine) throw new Fail(410, "INVITE_EXPIRED", "That invitation has expired. Make a new one.");
+  const used = new Set(taken.map((x) => x.number)), free = Array.from({ length: 90 }, (_, i) => String(i + 10)).filter((n) => !used.has(n));
+  const order = crypto.getRandomValues(new Uint32Array(6));
+  for (const number of mine.number ? [mine.number] : [...order].flatMap((r) => (free.length ? free.splice(r % free.length, 1) : []))) {
+    // Somebody else may be given the same number at the same moment: the database lets only one of them have it.
+    try { await db.update(inv).set({ number, numberUntil: until }).where(q.eq(inv.id, mine.id)); return { number, until: until.toISOString() }; } catch (e) { if (pgCode(e) !== "23505") throw e; }
+  }
+  return { number: null, until: null };
+}
 /** The caller's place in a live duo, or a 404 that does not reveal whether the duo exists. */
 export async function membership(db: Db, duoId: string, userId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(duoId)) throw new Fail(404, "NOT_FOUND", "We could not find that journey.");
@@ -41,6 +60,11 @@ export async function membership(db: Db, duoId: string, userId: string) {
   return { seat: me.seat as Seat, members: rows.map((r) => ({ userId: r.userId, seat: r.seat as Seat })), voiceMeetingId: me.voice };
 }
 export async function findInvite(db: Db, code: string) {
+  if (isNumber(code)) {
+    const inv = t.duoInvitations, [row] = await db.select().from(inv).innerJoin(t.duoPairs, q.eq(t.duoPairs.id, inv.duoId)).where(q.and(q.eq(inv.number, code.trim()), q.eq(inv.status, "pending"), q.gt(inv.numberUntil, new Date()), q.gt(inv.expiresAt, new Date()), q.isNull(t.duoPairs.archivedAt)));
+    if (!row) throw new Fail(404, "NO_INVITE", "Nobody is waiting behind that number. Check it with your partner.");
+    return row.duo_invitations;
+  }
   const [row] = await db.select().from(t.duoInvitations).innerJoin(t.duoPairs, q.eq(t.duoPairs.id, t.duoInvitations.duoId)).where(q.eq(t.duoInvitations.code, code.trim().toUpperCase()));
   if (!row) throw new Fail(404, "NO_INVITE", "That code does not match an invitation. Check it with your partner.");
   const i = row.duo_invitations;
@@ -48,10 +72,19 @@ export async function findInvite(db: Db, code: string) {
   if (i.expiresAt < new Date()) throw new Fail(410, "INVITE_EXPIRED", "That invitation has expired. Ask your partner for a new one.");
   return i;
 }
-export async function acceptInvite(db: Db, code: string, userId: string) {
-  const i = await findInvite(db, code);
+type Invite = typeof t.duoInvitations.$inferSelect;
+export function mayJoin(i: Invite, userId: string) {
   if (i.createdBy === userId) throw new Fail(409, "OWN_INVITE", "This is your own invitation. Send it to somebody else.");
   if (i.inviteeId && i.inviteeId !== userId) throw new Fail(403, "NOT_FOR_YOU", "That invitation was sent to somebody else.");
+}
+/** The open invitation of a journey, for letting in somebody who knocked. */
+export async function openInvite(db: Db, duoId: string): Promise<Invite> {
+  const inv = t.duoInvitations, [i] = await db.select().from(inv).where(q.and(q.eq(inv.duoId, duoId), q.eq(inv.status, "pending"), q.gt(inv.expiresAt, new Date())));
+  if (!i) throw new Fail(410, "INVITE_USED", "That invitation has already been used or withdrawn.");
+  return i;
+}
+export async function seatPartner(db: Db, i: Invite, userId: string) {
+  mayJoin(i, userId);
   // One transaction: the seat constraint makes a race between two people safe, and the loser's changes all roll back.
   await db.batch([
     db.insert(t.duoMembers).values({ duoId: i.duoId, userId, seat: "p2" }),

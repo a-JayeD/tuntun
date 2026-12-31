@@ -3,6 +3,7 @@ import type { Action, ClientView, Prop } from "@tuntun/engine";
 import { create } from "zustand";
 import { sound } from "../audio/sound";
 import { buzz } from "../lib/haptics";
+import { words } from "../lib/words";
 import { room, useRoom } from "../state/room";
 import type { World } from "../world/world";
 
@@ -59,9 +60,9 @@ let cap: ReturnType<typeof setTimeout> | undefined;
 export function caption(text: string) { clearTimeout(cap); set({ caption: text }); cap = setTimeout(() => set({ caption: null }), 2600); }
 export const freshHud = () => { letGo(); set({ focus: null, panel: null, busy: null, sheet: null, gestures: false, bubbles: [], caption: null, linger: null }); };
 
-/** Puts the players' own names into the story. */
-export function named(text: string): string {
-  const { lobby, view } = useRoom.getState(); if (!view) return text;
+/** The story as this player reads it: in their mix of languages, with the players' own names in it. */
+export function named(english: string): string {
+  const text = words(english), { lobby, view } = useRoom.getState(); if (!view) return text;
   return text.replace(/\{([AB])\}/g, (_, r: "A" | "B") => nameOf(r, lobby, view));
 }
 function nameOf(role: "A" | "B", lobby: ReturnType<typeof useRoom.getState>["lobby"], view: ClientView) { const seat = view.role === role ? view.seat : view.seat === "p1" ? "p2" : "p1"; return lobby?.members.find((m) => m.seat === seat)?.name ?? (view.role === role ? "You" : "Your partner"); }

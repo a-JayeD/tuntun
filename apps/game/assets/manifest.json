@@ -1249,8 +1249,8 @@
    "path": "apps/game/src/ui/icons.tsx",
    "source": "Vector drawings written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 5808,
-   "sha256": "e82fef8ce92253cf201b37cf35163a82febc9f5fa7202f20639f611f8bf398b1"
+   "bytes": 5914,
+   "sha256": "70678243017a402a0ec2bfe0918fa2409ae300f6250a02f8b6f83d91cb0dcd04"
   },
   {
    "id": "vector/portraits",
@@ -1433,6 +1433,24 @@
    "sha256": "4a89917b304c5f3b7901bf39b90c867d3f25763e7f41ce81a7af141462f81924"
   },
   {
+   "id": "font/web/HindSiliguri-Bangla-400Regular",
+   "kind": "font",
+   "path": "apps/game/assets/fonts/HindSiliguri-Bangla-400Regular.ttf",
+   "source": "The Bangla letters of Hind Siliguri, cut out by tools/bangla-font.sh. Copyright (c) 2015 Indian Type Foundry",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 192260,
+   "sha256": "72dc65d7c53ec6b6c6f7d74a30fcb39daf53776283b095daba0df90fe1df26b0"
+  },
+  {
+   "id": "font/web/HindSiliguri-Bangla-700Bold",
+   "kind": "font",
+   "path": "apps/game/assets/fonts/HindSiliguri-Bangla-700Bold.ttf",
+   "source": "The Bangla letters of Hind Siliguri, cut out by tools/bangla-font.sh. Copyright (c) 2015 Indian Type Foundry",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 226380,
+   "sha256": "0bbbefd7cc0ba56325b6f09f7cd51e408e261274044dc402d130bd44748b36f3"
+  },
+  {
    "id": "font/alegreya-sans/400Regular",
    "kind": "font",
    "path": "node_modules/@expo-google-fonts/alegreya-sans/400Regular/AlegreyaSans_400Regular.ttf",
@@ -1503,6 +1521,24 @@
    "licence": "SIL Open Font License 1.1",
    "bytes": 105136,
    "sha256": "f8dc08f77abad753a00670af70756a8ace938e5c3f0b770f4f4c2071c4bd8fc6"
+  },
+  {
+   "id": "font/hind-siliguri/400Regular",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/hind-siliguri/400Regular/HindSiliguri_400Regular.ttf",
+   "source": "Google Fonts. Copyright (c) 2015 Indian Type Foundry",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 247356,
+   "sha256": "618296297ca1a78f761c5bebecfabf83b9a2840ec73a731c25230d8a25edf159"
+  },
+  {
+   "id": "font/hind-siliguri/700Bold",
+   "kind": "font",
+   "path": "node_modules/@expo-google-fonts/hind-siliguri/700Bold/HindSiliguri_700Bold.ttf",
+   "source": "Google Fonts. Copyright (c) 2015 Indian Type Foundry",
+   "licence": "SIL Open Font License 1.1",
+   "bytes": 284964,
+   "sha256": "73bd8bc88d9e7cf655b4e3350751a4a720fc3208f0a66c02cf0d36744c5a30b8"
   }
  ]
 }

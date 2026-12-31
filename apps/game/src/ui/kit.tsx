@@ -1,15 +1,16 @@
+import { isBangla } from "@tuntun/content";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, type GestureResponderEvent, type LayoutChangeEvent, Modal, Platform, Pressable, ScrollView, type StyleProp, StyleSheet, Text, TextInput, type TextInputProps, type TextProps, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
 import { Icon } from "./icons";
-import { C, type Face, useSkin, useSpace } from "./theme";
+import { C, type Face, banglaFont, useSkin, useSpace } from "./theme";
 
 const WEB = Platform.OS === "web";
 /* ---------------------------------------------------------------- Text */
 export interface TProps extends TextProps { face?: Face; size?: number; color?: string; center?: boolean; lh?: number; up?: boolean }
 /** The script marks spoken stress with *stars*. A star still waiting for its partner is a line that is still being typed out. */
-const STRESS = /\*([A-Za-z][^*]*)(?:\*|$)/g;
+const STRESS = /\*([A-Za-z\u0980-\u09ff][^*]*)(?:\*|$)/g;
 export const plain = (s: string) => s.replace(STRESS, "$1");
 function stressed(s: string, fontFamily: string) {
   const out: ReactNode[] = []; let at = 0;
@@ -18,7 +19,8 @@ function stressed(s: string, fontFamily: string) {
 }
 export function T({ face = "body", size = 17, color = C.text, center, lh, up, style, children, ...p }: TProps) {
   const s = useSkin(), z = size * s.scale, loud = s.font(face === "found" ? "foundItalic" : face === "foundItalic" ? "found" : face === "body" || face === "medium" ? "bold" : face === "bold" ? "heavy" : face);
-  return <Text {...p} style={[{ fontFamily: s.font(face), fontSize: z, lineHeight: z * (lh ?? (face === "display" ? 1.18 : 1.34)), color: color === C.mute ? s.mute : color }, center && st.center, up && { letterSpacing: z * 0.06 }, style]}>{Array.isArray(children) ? children.map((c, i) => (typeof c === "string" && c.includes("*") ? <Text key={i}>{stressed(c, loud)}</Text> : c)) : typeof children === "string" && children.includes("*") ? stressed(children, loud) : children}</Text>;
+  const own = !WEB && (Array.isArray(children) ? children : [children]).some((c) => typeof c === "string" && isBangla(c)) ? banglaFont(s.font(face)) : null, strong = own ? banglaFont(s.font("bold")) : loud;
+  return <Text {...p} style={[{ fontFamily: own ?? s.font(face), fontSize: z, lineHeight: z * (lh ?? (face === "display" ? 1.18 : 1.34)), color: color === C.mute ? s.mute : color }, center && st.center, up && { letterSpacing: z * 0.06 }, style]}>{Array.isArray(children) ? children.map((c, i) => (typeof c === "string" && c.includes("*") ? <Text key={i}>{stressed(c, strong)}</Text> : c)) : typeof children === "string" && children.includes("*") ? stressed(children, strong) : children}</Text>;
 }
 export const Title = (p: TProps) => <T face="display" size={30} accessibilityRole="header" {...p} />;
 export const Label = (p: TProps) => <T face="bold" size={14} color={C.mute} {...p} />;

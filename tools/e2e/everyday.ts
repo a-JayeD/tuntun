@@ -14,6 +14,22 @@ const says = (p: Seat, text: string) => until(async () => (await p.page.getByTex
 const part = async (name: string, f: () => Promise<void>) => { if (only && only !== name) return; console.log(`== ${name}`); try { await f(); } catch (e) { bad++; console.log(`FAIL  stopped: ${String((e as Error).message).split("\n").slice(0, 3).join(" ")}`); } for (const c of browser.contexts()) await c.close(); };
 const headers = { "x-tuntun-client": "web" };
 
+await part("join", async () => {
+  const p1 = await Seat.open(browser, base, "Mira"), p2 = await Seat.open(browser, base, "Ash", "upright");
+  await p2.page.goto("/"); check("a phone held upright is asked to turn", await until(() => p2.has("turn-phone"))); if (arg("shots")) await p2.shot(`${arg("shots")}/turn.png`);
+  await p2.page.setViewportSize({ width: 844, height: 390 }); check("turning it is enough", await until(async () => !(await p2.has("turn-phone"))));
+  await p1.signIn(); await p1.id("atlas").waitFor(); await p1.tap("new-duo"); await p1.id("invite-code").waitFor(); const number = (await p1.id("invite-code").innerText()).trim(); check("the invitation is two digits", /^[1-9]\d$/.test(number), number); if (arg("shots")) await p1.shot(`${arg("shots")}/number.png`);
+  await p2.signIn(); await p2.id("atlas").waitFor(); await p2.page.goto("/together"); await p2.id("code").fill([...number].map((d) => String.fromCharCode(0x9e6 + Number(d))).join("")); check("Bangla digits work too", (await p2.id("code").inputValue()) === number); await p2.tap("join-code");
+  check("the number shows who is behind it", await says(p2, "Mira is holding the other end")); await p2.tap("accept"); check("knocking waits", await until(() => p2.has("knocking")));
+  check("the inviter is asked", await until(async () => /Ash wants to join/.test(await p1.id("knock-sheet").innerText()))); if (arg("shots")) { await p1.shot(`${arg("shots")}/knock.png`); await p2.shot(`${arg("shots")}/waiting.png`); }
+  await p1.tap("keep-out"); check("a no is a no", await says(p2, "Mira did not let you in")); check("and it is not inside", new URL(p2.page.url()).pathname === `/i/${number}`);
+  await sleep(31_000); await p2.tap("accept"); await p1.tap("let-in", 20_000); check("a yes opens the lobby", await until(() => p2.has("lobby"), 15_000)); check("and the inviter sees them", await says(p1, "You and Ash"));
+  await p2.page.goto("/settings"); await p2.page.getByText("Reading", { exact: true }).locator("visible=true").last().click(); const bangla = () => p2.page.getByText("What the two of you say", { exact: false }).locator("visible=true").last(); await bangla().waitFor();
+  const lines = async () => { await p2.page.goto("/map"); await p2.id("chapter-sheet").waitFor(); return p2.id("chapter-sheet").innerText(); }; check("roles are told partly in Bangla", /[\u0980-\u09ff]/.test(await lines()));
+  await p2.page.goto("/settings"); await p2.page.getByText("Reading", { exact: true }).locator("visible=true").last().click(); await bangla().click(); await sleep(900); check("and can be switched back to English", !/[\u0980-\u09ff]/.test(await lines()));
+  check("no errors", !p1.errors.length && !p2.errors.length, [...p1.errors, ...p2.errors].slice(0, 4));
+});
+
 await part("desktop", async () => {
   const { p1, p2 } = await pairAt(browser, base, db, 1, "power"); await until(async () => !!(await p1.view())?.view?.stage && !!(await p2.view())?.view?.stage);
   const a0 = await at(p1, "p1"); await p1.page.keyboard.down("KeyD"); await sleep(900); await p1.page.keyboard.up("KeyD"); await sleep(500); const a1 = await at(p1, "p1");

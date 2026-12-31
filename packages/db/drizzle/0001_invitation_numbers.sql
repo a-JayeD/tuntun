@@ -1,0 +1,4 @@
+ALTER TABLE "duo_invitations" ADD COLUMN "number" text;--> statement-breakpoint
+ALTER TABLE "duo_invitations" ADD COLUMN "number_until" timestamp with time zone;--> statement-breakpoint
+CREATE UNIQUE INDEX "duo_invitations_number" ON "duo_invitations" USING btree ("number") WHERE "duo_invitations"."number" is not null and "duo_invitations"."status" = 'pending';--> statement-breakpoint
+ALTER TABLE "duo_invitations" ADD CONSTRAINT "duo_invitations_number_shape" CHECK ("duo_invitations"."number" is null or ("duo_invitations"."number" ~ '^[1-9][0-9]$' and "duo_invitations"."number_until" is not null));

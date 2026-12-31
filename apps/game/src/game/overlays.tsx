@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { sound } from "../audio/sound";
+import { tell, words } from "../lib/words";
 import { partnerOf, room, useRoom } from "../state/room";
 import { useTogether } from "../state/together";
 import { ChatButton } from "../ui/chat";
@@ -30,9 +31,9 @@ export function Intro({ onDone }: { onDone(): void }) {
           {sp.short ? go : null}
         </View>
         <Rise delay={780} style={sp.short ? { flex: 1, maxWidth: 420 } : { width: "100%", maxWidth: 560 }}><Panel style={{ borderColor: SEAT[view.seat], gap: 6 }}>
-          <T face="bold" size={15} color={SEAT[view.seat]}>You are</T><Title size={25}>{role.name}</Title><T size={17}>{role.blurb}</T>
-          {role.duties.map((d) => <Row key={d} gap={8} style={{ alignItems: "flex-start" }}><Icon name="right" size={15} color={C.lamp} /><T size={16} color={C.mute} style={{ flex: 1 }}>{d}</T></Row>)}
-          <T size={16} style={{ marginTop: 4 }}>{`${speaker(mate).name} is ${c.roles[mate].name.replace(/^The /, "the ")}. Neither of you can see what the other sees, so keep talking.`}</T>
+          <T face="bold" size={15} color={SEAT[view.seat]}>You are</T><Title size={25}>{role.name}</Title><T size={17}>{words(role.blurb)}</T>
+          {role.duties.map((d) => <Row key={d} gap={8} style={{ alignItems: "flex-start" }}><Icon name="right" size={15} color={C.lamp} /><T size={16} color={C.mute} style={{ flex: 1 }}>{words(d)}</T></Row>)}
+          <T size={16} style={{ marginTop: 4 }}>{`${speaker(mate).name} is ${c.roles[mate].name.replace(/^The /, "the ")}. ${tell("Neither of you can see what the other sees, so keep talking.")}`}</T>
         </Panel></Rise>
         {sp.short ? null : go}
       </ScrollView>
@@ -71,7 +72,7 @@ export function Paused({ onMenu }: { onMenu(): void }) {
     <View testID="paused" style={[StyleSheet.absoluteFill, { backgroundColor: C.scrim, alignItems: "center", justifyContent: "center", padding: 20 }]}>
       <Rise style={{ width: "100%", maxWidth: 460 }}><Panel style={{ gap: 14 }}>
         <Title size={26}>{lost ? "You lost the connection" : away ? `${mate?.name ?? "Your partner"} has dropped out` : pausedBy === seat ? "Paused" : `${mate?.name ?? "Your partner"} pressed pause`}</Title>
-        <T>{lost ? "Finding the way back. Nothing you have done is lost, and the story is waiting." : away ? "The story has stopped exactly where it was. It goes on by itself as soon as they are back." : "Time has stopped for both of you. Either of you can carry on."}</T>
+        <T>{lost ? tell("Finding the way back. Nothing you have done is lost, and the story is waiting.") : away ? tell("The story has stopped exactly where it was. It goes on by itself as soon as they are back.") : tell("Time has stopped for both of you. Either of you can carry on.")}</T>
         <Row wrap gap={9}>{!lost && !away ? <Btn kind="gold" title="Carry on" onPress={() => room.pause(false)} testID="resume" /> : null}<Btn title="Menu" onPress={onMenu} />{away || lost ? <Btn title="Back to the map" kind="quiet" onPress={() => go.replace("/map")} /> : null}</Row>
         {lost ? null : <Row gap={8} wrap><VoiceDock compact /><ChatButton /></Row>}
       </Panel></Rise>
@@ -90,7 +91,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose(): void }) {
         <Btn kind="gold" title="Carry on" onPress={onClose} testID="menu-resume" />
         <Btn title="Settings" icon="gear" onPress={() => setTab("settings")} testID="menu-settings" />
         <Btn title={voted ? `Waiting for ${mate?.name ?? "your partner"} to agree` : asked ? `Agree to stop here (${mate?.name} asked)` : "Stop here and go to the lobby"} icon="flag" onPress={() => room.voteLeave(!voted)} testID="vote-leave" />
-        <T size={15} color={C.mute}>The chapter is saved at every checkpoint. Going to the lobby needs you both; you can also slip out to the map on your own, and the story waits for you.</T>
+        <T size={15} color={C.mute}>{tell("The chapter is saved at every checkpoint. Going to the lobby needs you both; you can also slip out to the map on your own, and the story waits for you.")}</T>
         <Btn kind="quiet" title="Slip out to the map" onPress={() => { onClose(); void load(); go.replace("/map"); }} testID="to-map" />
       </>}
     </Sheet>

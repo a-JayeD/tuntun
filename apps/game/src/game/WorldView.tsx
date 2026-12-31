@@ -14,7 +14,7 @@ import { Canvas3D } from "../world/Canvas3D";
 import type { Quality } from "../world/materials";
 import { World } from "../world/world";
 import { QUICK_PHRASES } from "@tuntun/content";
-import { CAPTIONS, QUIET_REFUSALS, REFUSED, caption, closePanel, letGo, live, say, operate, useHud } from "./live";
+import { CAPTIONS, QUIET_REFUSALS, REFUSED, caption, closePanel, letGo, live, named, say, operate, useHud } from "./live";
 
 const make = (gl: WebGLRenderer, q: Quality) => new World(gl, q);
 const mateName = () => { const r = useRoom.getState(); return partnerOf(r.lobby, r.seat)?.name ?? "Your partner"; };
@@ -44,13 +44,13 @@ export function WorldView({ spots, onFail }: { spots: SharedValue<number[]>; onF
   useEffect(() => () => { live.world = null; }, []);
   useEffect(() => {
     const seat = () => useRoom.getState().seat, off = [
-      roomBus.on("fx", (list) => { const subs = useSession.getState().settings.access.subtitles; for (const f of list) { if (f.t === "sfx") { sound.play(f.id); if (subs && CAPTIONS[f.id]) caption(CAPTIONS[f.id]); } else if (f.t === "toast") { toast(f.text, f.tone ?? "info"); if (f.tone === "bad") buzz("bad"); } else { if (f.t === "bubble") say(f.who, f.text); live.world?.fx(f); } } }),
+      roomBus.on("fx", (list) => { const subs = useSession.getState().settings.access.subtitles; for (const f of list) { if (f.t === "sfx") { sound.play(f.id); if (subs && CAPTIONS[f.id]) caption(CAPTIONS[f.id]); } else if (f.t === "toast") { toast(named(f.text), f.tone ?? "info"); if (f.tone === "bad") buzz("bad"); } else { if (f.t === "bubble") say(f.who, f.text); live.world?.fx(f); } } }),
       roomBus.on("moved", (m) => { if (m.seat === seat()) { if (m.fix) live.world?.correct(m.pos); } else live.world?.partnerMoved(m.pos); }),
       roomBus.on("ping", (p) => { const v = useRoom.getState().view, here = v?.pos[v.seat].scene; sound.play("ping"); if (p.scene === here) live.world?.pingAt(p.seat, p.x, p.z); else if (p.seat !== seat()) toast("Your partner is pointing at something in their room.", "info"); }),
       roomBus.on("emote", (e) => live.world?.emote(e.seat, e.id)),
       roomBus.on("quick", (q) => { const v = useRoom.getState().view, t = QUICK_PHRASES.find((x) => x.id === q.id)?.text; if (v && t) { sound.play("chat", { vol: 0.6 }); say(q.seat === v.seat ? v.role : v.role === "A" ? "B" : "A", t); } }),
       roomBus.on("chat", (m) => { const v = useRoom.getState().view; if (!v) return; if (m.seat !== v.seat) sound.play("chat"); say(m.seat === v.seat ? v.role : v.role === "A" ? "B" : "A", m.text.length > 120 ? `${m.text.slice(0, 118)}…` : m.text); }),
-      roomBus.on("refused", (r) => { if (QUIET_REFUSALS.has(r.code)) return; sound.play("no", { vol: 0.6 }); toast(r.message || REFUSED[r.code] || "That did not work.", "bad"); }),
+      roomBus.on("refused", (r) => { if (QUIET_REFUSALS.has(r.code)) return; sound.play("no", { vol: 0.6 }); toast(named(r.message || REFUSED[r.code] || "That did not work."), "bad"); }),
       roomBus.on("checkpoint", () => { sound.play("solve"); buzz("good"); closePanel(); }),
       roomBus.on("contribution", (c) => { const v = useRoom.getState().view; if (v) toast(c.role === v.role ? "You have made your mark on this checkpoint." : `${mateName()} has made their mark on this checkpoint.`, "good"); }),
     ];

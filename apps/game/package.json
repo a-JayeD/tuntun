@@ -18,6 +18,7 @@
     "@cloudflare/realtimekit-react": "2.2.0",
     "@cloudflare/realtimekit-react-native": "2.1.0",
     "@expo-google-fonts/alegreya-sans": "^0.4.2",
+    "@expo-google-fonts/hind-siliguri": "^0.4.1",
     "@expo-google-fonts/im-fell-english": "^0.4.0",
     "@expo-google-fonts/kalam": "^0.4.1",
     "@expo-google-fonts/young-serif": "^0.4.0",
@@ -55,10 +56,10 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@tuntun/testkit": "workspace:*",
     "@types/react": "~19.3.0",
     "@types/three": "^0.188.0",
-    "typescript": "~6.0.3",
-    "@tuntun/testkit": "workspace:*",
-    "esbuild": "*"
+    "esbuild": "*",
+    "typescript": "~6.0.3"
   }
 }

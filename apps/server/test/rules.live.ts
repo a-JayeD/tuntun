@@ -91,6 +91,44 @@ describe("duos are private and exactly two", () => {
     expect(got.filter((g) => g.status === 200)).toHaveLength(1);
     expect(await db.select().from(t.duoMembers).where(q.eq(t.duoMembers.duoId, duoId))).toHaveLength(2);
   });
+  it("lends two digits that only knock: the inviter opens the door", async () => {
+    const [host, ash, eve] = await Promise.all(["Host", "Ash", "Eve"].map((n) => Player.guest(base, n)));
+    const { duoId, code } = (await host.api("POST", "/duos", {})).data, { number } = (await host.api("POST", `/duos/${duoId}/number`)).data;
+    expect(number).toMatch(/^[1-9]\d$/);
+    expect((await host.api("POST", `/duos/${duoId}/number`)).data.number).toBe(number);
+    expect((await ash.api("POST", `/duos/${duoId}/number`)).status).toBe(404);
+    // The number shows who is waiting, and never the link that would open the door.
+    const seen = await ash.api("GET", `/invites/${number}`);
+    expect(seen.data).toMatchObject({ mine: false, invite: { code: number, from: { name: "Host" } } });
+    expect(JSON.stringify(seen.data)).not.toContain(code);
+    expect((await ash.api("POST", `/invites/${number}/accept`)).data.error.code).toBe("KNOCK_FIRST");
+    expect((await host.api("POST", `/invites/${number}/knock`)).data.error.code).toBe("OWN_INVITE");
+    const knock = async (p: Player) => (await p.api("POST", `/invites/${number}/knock`)).data as { knock: string; state: string; here: boolean };
+    const answer = (p: Player, k: string, yes: boolean) => p.api("POST", `/duos/${duoId}/knocks/${k.split("/")[1]}`, { yes }), ask = async (p: Player, k: string) => (await p.api("GET", `/invites/knocks/${k}`)).data;
+    const e = await knock(eve);
+    expect(e).toMatchObject({ state: "waiting", here: false });
+    expect((await eve.ticket(duoId)).status).toBe(404); // Knocking is not being inside.
+    await host.join(duoId);
+    await host.waitFor("the knock", () => host.log.some((m) => m.t === "KNOCKS" && m.list.some((k) => k.who.name === "Eve")));
+    expect((await answer(eve, e.knock, true)).status).toBe(404); // Nobody lets themselves in.
+    expect((await answer(host, e.knock, false)).status).toBe(200);
+    expect(await ask(eve, e.knock)).toMatchObject({ state: "no", duoId: null });
+    const a = await knock(ash);
+    expect(await ask(eve, a.knock)).toMatchObject({ state: "gone" }); // Somebody else's knock says nothing.
+    expect((await host.api("GET", `/duos/${duoId}/knocks`)).data.knocks.map((k: { who: { name: string } }) => k.who.name)).toEqual(["Ash"]);
+    expect((await answer(host, a.knock, true)).status).toBe(200);
+    expect(await ask(ash, a.knock)).toMatchObject({ state: "yes", duoId });
+    await ash.join(duoId);
+    expect(ash.seat).toBe("p2");
+    // Used up: the number is free for somebody else, and the link is dead.
+    expect((await eve.api("GET", `/invites/${number}`)).status).toBe(404);
+    expect((await eve.api("POST", `/invites/${code}/accept`)).status).toBe(410);
+  });
+  it("never lends the same number twice at once", async () => {
+    const hosts = await Promise.all(Array.from({ length: 12 }, (_, i) => Player.guest(base, `H${i}`)));
+    const got = await Promise.all(hosts.map(async (h) => { const { duoId } = (await h.api("POST", "/duos", {})).data; return (await h.api("POST", `/duos/${duoId}/number`)).data.number as string; }));
+    expect(new Set(got).size).toBe(12);
+  });
   it("invites a registered player by travelling name; they can turn it down", async () => {
     const [a, b, c] = await Promise.all(["A", "B", "C"].map((n) => Player.guest(base, n)));
     const { code } = (await a.api("POST", "/duos", { handle: b.me.handle })).data;

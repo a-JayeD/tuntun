@@ -65,6 +65,9 @@ importers:
       '@expo-google-fonts/alegreya-sans':
         specifier: ^0.4.2
         version: 0.4.2
+      '@expo-google-fonts/hind-siliguri':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@expo-google-fonts/im-fell-english':
         specifier: ^0.4.0
         version: 0.4.0
@@ -1303,6 +1306,9 @@ packages:
 
   '@expo-google-fonts/alegreya-sans@0.4.2':
     resolution: {integrity: sha512-9yEcTYgpWEKVUxaXaAggMMJlCrQtkQyfVonO1GsOUdox0mCoSpm5vXPdHSgPIk+MHTELiTzzge9t14MpYbe/MQ==}
+
+  '@expo-google-fonts/hind-siliguri@0.4.1':
+    resolution: {integrity: sha512-x6OODAk3r/pYCzrOp+wrnKbnbjl+MCdjR8B8JkZc1KFCoo6blzz4pvRLkj6zKq+rfi2NpwF+2pfT9L2uZVNdrw==}
 
   '@expo-google-fonts/im-fell-english@0.4.0':
     resolution: {integrity: sha512-3T3k+eFGndWH7RfnKm0R+/AAcUIf1W0WEaPOzVZhffQvqYvz5RDuIxWXjIRXSzQMWk/Ak/Re7pLGXAFHfAxiKw==}
@@ -5543,6 +5549,8 @@ snapshots:
       levn: 0.4.1
 
   '@expo-google-fonts/alegreya-sans@0.4.2': {}
+
+  '@expo-google-fonts/hind-siliguri@0.4.1': {}
 
   '@expo-google-fonts/im-fell-english@0.4.0': {}
 

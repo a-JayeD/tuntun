@@ -15,14 +15,14 @@ export interface Settings {
   voice: { mode: "open" | "ptt"; key: string; autoJoin: boolean; echoCancellation: boolean; noiseSuppression: boolean; partnerVolume: number };
   graphics: { quality: "auto" | "low" | "medium" | "high"; shake: boolean };
   controls: { stick: "left" | "right"; stickSize: number; tapToWalk: boolean; haptics: boolean };
-  access: { textScale: number; reduceMotion: boolean; highContrast: boolean; dyslexic: boolean; subtitles: boolean; textSpeed: number };
+  access: { textScale: number; reduceMotion: boolean; highContrast: boolean; dyslexic: boolean; subtitles: boolean; textSpeed: number; /** Parts of the story and the instructions in Bangla. */ bangla: boolean };
 }
 export const DEFAULT_SETTINGS: Settings = {
   audio: { music: 0.6, effects: 0.8, voice: 1, ambient: 0.6 },
   voice: { mode: "open", key: "KeyV", autoJoin: true, echoCancellation: true, noiseSuppression: true, partnerVolume: 1 },
   graphics: { quality: "auto", shake: true },
   controls: { stick: "left", stickSize: 1, tapToWalk: true, haptics: true },
-  access: { textScale: 1, reduceMotion: false, highContrast: false, dyslexic: false, subtitles: true, textSpeed: 1 },
+  access: { textScale: 1, reduceMotion: false, highContrast: false, dyslexic: false, subtitles: true, textSpeed: 1, bangla: true },
 };
 /** Fill gaps left by older saves. */
 export function withDefaults(s: unknown): Settings {
@@ -39,6 +39,9 @@ export interface Me { id: string; name: string; handle: string; pronouns: string
 export interface PublicPlayer { id: string; name: string; handle: string; pronouns: string; look: Look }
 export interface DuoSummary { id: string; seat: Seat; partner: (PublicPlayer & { online: boolean; lastSeen: string | null }) | null; code: string | null; chapter: number; completed: number[]; updatedAt: string; live: { chapter: number; stage: string | null } | null }
 export interface InviteCard { code: string; duoId: string; from: PublicPlayer; expiresAt: string; direct: boolean }
+/** Somebody typed a journey's number and is waiting to be let in. */
+export interface Knock { id: string; who: PublicPlayer }
+export type KnockState = "waiting" | "yes" | "no" | "gone";
 export interface ChapterCard { number: number; status: "complete" | "in-progress" | "unlocked" | "locked" | "upcoming"; stage: string | null; completions: number; bestMs: number | null; mistakes: number | null }
 export interface CampaignView {
   duoId: string; chapters: ChapterCard[]; journal: string[]; keepsakes: { id: string; chapter: number; by: Seat | null; at: string }[]; choices: Record<string, string>;
@@ -89,6 +92,8 @@ export type ClientMsg =
 export type ServerMsg =
   | { t: "WELCOME"; protocol: number; seat: Seat; lastSeq: number; resume: string; now: number; lobby: LobbyState; view: ClientView | null; paused: boolean; by: Seat | null; chat: ChatMsg[] }
   | { t: "LOBBY"; lobby: LobbyState }
+  /** Everybody waiting at the door right now. Only the player who sent the invitation is told. */
+  | { t: "KNOCKS"; list: Knock[] }
   /** Only the parts of the player's view that changed; `full` replaces everything. */
   | { t: "PUZZLE_PROGRESS"; full: boolean; view: Partial<ClientView> }
   | { t: "ACK"; seq: number; ok: boolean; code?: string; message?: string; dup?: boolean }

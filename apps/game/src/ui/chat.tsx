@@ -1,6 +1,7 @@
 import { QUICK_PHRASES } from "@tuntun/content";
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, type ScrollViewInstance, TextInput, View } from "react-native";
+import { words } from "../lib/words";
 import { partnerOf, room, useRoom } from "../state/room";
 import { Btn, IconBtn, Row, Sheet, T } from "./kit";
 import { C, SEAT, useSkin } from "./theme";
@@ -18,7 +19,7 @@ export function ChatSheet({ open, onClose }: { open: boolean; onClose(): void })
       <ScrollView ref={list} style={{ maxHeight: 260 }} contentContainerStyle={{ gap: 8 }} onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}>
         {chat.length ? chat.map((m) => { const mine = m.seat === seat; return <View key={m.id} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", borderRadius: 13, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: "#16303f", borderLeftWidth: mine ? 0 : 3, borderRightWidth: mine ? 3 : 0, borderColor: SEAT[m.seat] }}><T>{m.text}</T></View>; }) : <T color={C.mute}>Nothing written yet. Messages stay between the two of you.</T>}
       </ScrollView>
-      <Row wrap gap={7}>{QUICK_PHRASES.map((q) => <Btn key={q.id} small title={q.text} onPress={() => { room.quick(q.id); onClose(); }} />)}</Row>
+      <Row wrap gap={7}>{QUICK_PHRASES.map((q) => <Btn key={q.id} small title={words(q.text)} onPress={() => { room.quick(q.id); onClose(); }} />)}</Row>
     </Sheet>
   );
 }

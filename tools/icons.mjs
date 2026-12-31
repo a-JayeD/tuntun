@@ -1,4 +1,4 @@
-/** Draws the app icon, splash mark and favicon from one original drawing. Run: node tools/icons.mjs */
+/** Draws the app icons (for phones and for the web version), splash mark and favicon from one original drawing. Run: node tools/icons.mjs */
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,7 @@ const svg = (inner, size = 1024) => `<svg xmlns="http://www.w3.org/2000/svg" wid
 const shrink = (k, x) => `<g transform="translate(512 512) scale(${k}) translate(-512 -512)">${x}</g>`;
 const jobs = {
   "icon.png": [1024, svg(back + bird())], "adaptive-foreground.png": [1024, svg(shrink(0.62, bird())), true], "adaptive-background.png": [1024, svg(back)], "monochrome.png": [1024, svg(`<mask id="m"><rect width="1024" height="1024" fill="#000"/>${shrink(0.62, bird(true))}</mask><rect width="1024" height="1024" fill="#fff" mask="url(#m)"/>`), true],
+  "../../public/icon-192.png": [192, svg(back + bird(), 192)], "../../public/icon-512.png": [512, svg(back + bird(), 512)], "../../public/icon-maskable.png": [512, svg(back + shrink(0.74, bird()), 512)],
   "splash.png": [512, svg(bird(), 512), true], "favicon.png": [64, svg(shrink(1.35, bird()), 64), true], "share.png": [512, svg(back + bird(), 512)],
 };
 const b = await chromium.launch(), p = await b.newPage();

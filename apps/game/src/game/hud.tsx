@@ -6,6 +6,7 @@ import Animated, { type SharedValue, useAnimatedStyle } from "react-native-reani
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sound } from "../audio/sound";
 import { TOUCH } from "../lib/platform";
+import { tell } from "../lib/words";
 import { partnerOf, room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
 import { ChatSheet } from "../ui/chat";
@@ -139,10 +140,10 @@ function Sheets() {
         <Title size={20}>Keepsakes in this chapter</Title><Keepsakes ids={view.keepsakes} chapter={view.chapter} />
       </Sheet>
       <Sheet open={sheet === "hints"} onClose={close} title="Tuntun has an idea" testID="hints-sheet" foot={st.hintsLeft > 0 && !st.solved ? <Btn kind="gold" icon="hint" title={ready ? st.hints.length ? "One more hint" : "Give me a hint" : `Tuntun is thinking, ${wait} s`} disabled={!ready} onPress={() => { sound.ui("hint"); void room.act({ type: "hint" }); }} testID="hint" /> : undefined}>
-        <T color={C.mute}>Hints are only about your half. Your partner has different ones.</T>
+        <T color={C.mute}>{tell("Hints are only about your half. Your partner has different ones.")}</T>
         {st.hints.map((h, k) => <Panel key={k} pad={14}><T size={18}>{named(h)}</T></Panel>)}
         {!st.hints.length ? <T>{named(st.objective)}</T> : null}
-        {st.hintsLeft === 0 ? <Note>That was the last hint for this part.</Note> : null}
+        {st.hintsLeft === 0 ? <Note>{tell("That was the last hint for this part.")}</Note> : null}
       </Sheet>
     </>
   );

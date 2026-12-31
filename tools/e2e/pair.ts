@@ -6,11 +6,14 @@ import { createRequire } from "node:module";
 
 export const playwright = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-export type Size = "desktop" | "phone" | "portrait";
+/** `small` is a modest phone with the browser's own bars still showing. `upright` is a phone nobody has turned yet. */
+export type Size = "desktop" | "phone" | "small" | "tablet" | "upright";
 const SIZES: Record<Size, object> = {
   desktop: { viewport: { width: 1280, height: 720 } },
   phone: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true },
-  portrait: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+  small: { viewport: { width: 667, height: 320 }, hasTouch: true, isMobile: true },
+  tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
+  upright: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
 };
 /** One real browser, driven only through what is on its screen. The page's state is read, never written. */
 export class Seat {
@@ -146,7 +149,7 @@ export async function pair(browser: Browser, base: string, size: Size | [Size, S
   await p1.id("atlas").waitFor(); await p1.tap("new-duo");
   const code = (await p1.id("invite-code").innerText()).trim();
   await p2.page.goto(`/i/${code}`); await p2.tap("accept-new");
-  await p2.id("name").fill(p2.name); await p2.tap("submit"); await p2.tap("save-look"); await p2.tap("accept");
+  await p2.id("name").fill(p2.name); await p2.tap("submit"); await p2.tap("save-look"); await p2.tap("accept"); await p1.tap("let-in");
   await p2.id("lobby").waitFor();
   return { p1, p2, code };
 }

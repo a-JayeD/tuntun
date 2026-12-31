@@ -17,7 +17,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSoundHost } from "../audio/useSoundHost";
 import { room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
+import { BANGLA_FONTS } from "../ui/bangla-font";
+import { Sideways } from "../ui/sideways";
 import { Toasts } from "../ui/toasts";
+import { Doorbell } from "../ui/together";
 import { C } from "../ui/theme";
 import { VoiceHost } from "../voice/VoiceHost";
 import { useTalkKey } from "../voice/dock";
@@ -25,7 +28,7 @@ import { useTalkKey } from "../voice/dock";
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Layout() {
-  const [ready, failed] = useFonts({ AlegreyaSans_400Regular, AlegreyaSans_500Medium, AlegreyaSans_700Bold, AlegreyaSans_800ExtraBold, IMFellEnglish_400Regular, IMFellEnglish_400Regular_Italic, Kalam_400Regular, YoungSerif_400Regular });
+  const [ready, failed] = useFonts({ AlegreyaSans_400Regular, AlegreyaSans_500Medium, AlegreyaSans_700Bold, AlegreyaSans_800ExtraBold, IMFellEnglish_400Regular, IMFellEnglish_400Regular_Italic, Kalam_400Regular, YoungSerif_400Regular, ...BANGLA_FONTS });
   const status = useSession((s) => s.status), go = ready || !!failed;
   useEffect(() => { void useSession.getState().boot(); }, []);
   useEffect(() => { if (go && status !== "loading") void SplashScreen.hideAsync().catch(() => {}); }, [go, status]);
@@ -51,7 +54,9 @@ function Shell() {
           </Stack.Protected>
         </Stack>
         {hasRoom ? <VoiceHost /> : null}
+        <Doorbell />
         <Toasts />
+        <Sideways />
       </View>
     </SafeAreaProvider></GestureHandlerRootView>
   );

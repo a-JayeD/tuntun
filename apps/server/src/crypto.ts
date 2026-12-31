@@ -8,7 +8,7 @@ export async function hmac(secret: string, s: string) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, enc.encode(s)));
 }
-/** Unambiguous letters and digits, eight of them: about 40 bits, on top of rate limiting and expiry. */
+/** The secret in an invitation link. Unambiguous letters and digits, eight of them: about 40 bits, on top of rate limiting and expiry. */
 export function inviteCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return [...crypto.getRandomValues(new Uint8Array(8))].map((b) => A[b % 32]).join("");

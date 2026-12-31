@@ -1,5 +1,5 @@
 import type { Action, ClientView, Fx, Position, Seat } from "@tuntun/engine";
-import { CLOSE, HEARTBEAT_MS, PROTOCOL, STALE_MS, applyView, type ChapterResult, type ChatMsg, type ClientMsg, type LobbyState, type ServerMsg, type VoicePresence } from "@tuntun/protocol";
+import { CLOSE, HEARTBEAT_MS, PROTOCOL, STALE_MS, applyView, type ChapterResult, type ChatMsg, type ClientMsg, type Knock, type LobbyState, type ServerMsg, type VoicePresence } from "@tuntun/protocol";
 import { create } from "zustand";
 import { ApiFail, api } from "../lib/api";
 import { Bus } from "../lib/bus";
@@ -13,8 +13,10 @@ interface Room {
   gtAt: number;
   paused: boolean; pausedBy: Seat | null; waitingFor: Seat[];
   chat: ChatMsg[]; unread: number; result: ChapterResult | null;
+  /** People who typed this journey's number and are waiting to be let in. */
+  knocks: Knock[];
 }
-export const useRoom = create<Room>(() => ({ duoId: null, link: "idle", problem: null, seat: "p1", lobby: null, view: null, gtAt: 0, paused: false, pausedBy: null, waitingFor: [], chat: [], unread: 0, result: null }));
+export const useRoom = create<Room>(() => ({ duoId: null, link: "idle", problem: null, seat: "p1", lobby: null, view: null, gtAt: 0, paused: false, pausedBy: null, waitingFor: [], chat: [], unread: 0, result: null, knocks: [] }));
 export const roomBus = new Bus<{
   fx: Fx[]; moved: { seat: Seat; pos: Position; fix: boolean }; ping: { seat: Seat; scene: string; x: number; z: number }; emote: { seat: Seat; id: string }; quick: { seat: Seat; id: string };
   chat: ChatMsg; joined: Seat; left: Seat; back: Seat; checkpoint: { title: string }; contribution: { role: "A" | "B" }; completed: ChapterResult; refused: { code: string; message?: string };
@@ -51,6 +53,7 @@ function take(m: ServerMsg) {
       return;
     }
     case "LOBBY": return set({ lobby: m.lobby, ...(m.lobby.phase === "lobby" ? { view: null, result: null } : {}) });
+    case "KNOCKS": return set({ knocks: m.list });
     case "PUZZLE_PROGRESS": { const view = applyView(s.view, m); if (!view) return raw({ t: "RESYNC" }); return set({ view, gtAt: Date.now() }); }
     case "ACK": return settle(m);
     case "FX": return roomBus.emit("fx", m.fx);
@@ -131,12 +134,12 @@ export const room = {
     if (s.duoId === duoId && (s.link === "online" || s.link === "connecting" || s.link === "reconnecting")) return;
     if (ws) end("idle", null);
     resume = ""; seq = 0; attempt = 0;
-    set({ duoId, link: "connecting", problem: null, lobby: null, view: null, chat: [], unread: 0, result: null, paused: false });
+    set({ duoId, link: "connecting", problem: null, lobby: null, view: null, chat: [], unread: 0, result: null, paused: false, knocks: [] });
     void open(duoId, false);
   },
   /** Come straight back when the network or the app does. */
   nudge() { const s = get(); if (!s.duoId || s.link !== "reconnecting") return; clearTimeout(retry); attempt = 1; void open(s.duoId, true); },
-  leave() { end("idle", null); resume = ""; set({ duoId: null, lobby: null, view: null, result: null, chat: [], unread: 0 }); },
+  leave() { end("idle", null); resume = ""; set({ duoId: null, lobby: null, view: null, result: null, chat: [], unread: 0, knocks: [] }); },
   act: (action: Action) => request({ t: "PUZZLE_ACTION", action }),
   walkThrough: (prop: string) => request({ t: "PLAYER_INTERACTED", prop }),
   advance: (line: number) => request({ t: "STORY_ADVANCE", line }),

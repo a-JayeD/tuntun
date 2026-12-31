@@ -1,6 +1,6 @@
 /**
  * Two real browsers play the built game against a real Worker, room and database.
- *   pnpm build:web:test && pnpm test:e2e [--chapter 1] [--size desktop|phone|portrait] [--from stage [--stages 1]] [--shots dir] [--base http://… [--db postgres://…]]
+ *   pnpm build:web:test && pnpm test:e2e [--chapter 1] [--size desktop|phone|small|tablet] [--from stage [--stages 1]] [--shots dir] [--base http://… [--db postgres://…]]
  */
 import { mkdirSync } from "node:fs";
 import { startStack } from "../../apps/server/test/stack";

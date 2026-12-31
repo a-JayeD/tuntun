@@ -115,7 +115,11 @@ export const duoMembers = pgTable("duo_members", {
 export const duoInvitations = pgTable("duo_invitations", {
   id: id(),
   duoId: uuid().notNull().references(() => duoPairs.id, { onDelete: "restrict" }),
+  /** The secret part of an invitation link. Whoever has it may join. */
   code: text().notNull().unique(),
+  /** Two digits to say out loud, lent out for a short while. Too short to be a secret: typing it only knocks on the door. */
+  number: text(),
+  numberUntil: at(),
   createdBy: uuid().notNull().references(() => users.id, { onDelete: "restrict" }),
   /** Set when a registered player was invited by name; then only they may accept. */
   inviteeId: uuid().references(() => users.id, { onDelete: "restrict" }),
@@ -126,6 +130,8 @@ export const duoInvitations = pgTable("duo_invitations", {
 }, (t) => [
   uniqueIndex("duo_invitations_one_open").on(t.duoId).where(sql`${t.status} = 'pending'`),
   index("duo_invitations_invitee").on(t.inviteeId, t.status),
+  uniqueIndex("duo_invitations_number").on(t.number).where(sql`${t.number} is not null and ${t.status} = 'pending'`),
+  check("duo_invitations_number_shape", sql`${t.number} is null or (${t.number} ~ '^[1-9][0-9]$' and ${t.numberUntil} is not null)`),
   check("duo_invitations_code_shape", sql`${t.code} ~ '^[A-Z2-9]{8}$'`),
   check("duo_invitations_not_self", sql`${t.inviteeId} is null or ${t.inviteeId} <> ${t.createdBy}`),
 ]);

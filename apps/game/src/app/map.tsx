@@ -7,6 +7,7 @@ import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from "re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { WebGLRenderer } from "three";
 import { sound } from "../audio/sound";
+import { words } from "../lib/words";
 import { TOUCH } from "../lib/platform";
 import { partnerOf, room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
@@ -39,6 +40,8 @@ export default function MapScreen() {
   const choose = (k: number) => { sound.ui("open"); setPicked(k); setSheet(true); };
   const alone = loaded && !duos.length;
   const c = CHAPTERS.find((x) => x.number === n);
+  // The one thing to do here. On a small screen it comes first, so that nobody has to scroll to find it.
+  const open = card.status !== "locked" && card.status !== "upcoming", act = duo ? <Btn kind="gold" testID="to-lobby" title={lobby?.phase === "playing" ? "Return to the story" : card.status === "in-progress" ? "Carry on together" : duo.partner ? "Meet in the lobby" : "Invite your partner"} onPress={() => { if (lobby?.phase === "playing") return go.push("/play"); room.select({ chapter: n }); go.push("/lobby"); }} /> : <Btn kind="gold" title="Choose who to travel with" onPress={() => go.push("/together")} />;
   return (
     <View style={{ flex: 1, backgroundColor: C.deep }}>
       <Canvas3D active={front} make={make} quality={graphics.quality} onReady={ready} onFrame={(a) => { pos.value = a.labels().flatMap((l) => [l.x, l.y, l.behind ? 0 : 1]); }} />
@@ -63,22 +66,23 @@ export default function MapScreen() {
       <View pointerEvents="box-none" style={beside ? { position: "absolute", right: 16 + i.right, top: (sp.short ? 62 : 72) + i.top, bottom: (sp.short ? 10 : 16) + i.bottom, width: Math.min(400, sp.w * 0.48), justifyContent: "center" } : { position: "absolute", left: 10, right: 10, bottom: 10 + i.bottom, maxHeight: sp.h * 0.56 }}>
         {!sheet ? <Btn title={`${n}. ${entry.title}`} icon="up" onPress={() => setSheet(true)} /> : (
           <Rise key={alone ? "alone" : n}><Panel pad={0} style={{ maxHeight: beside ? sp.h - (sp.short ? 74 : 100) - i.top - i.bottom : sp.h * 0.56, overflow: "hidden" }} testID="chapter-sheet">
-            <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+            <ScrollView contentContainerStyle={sp.short ? { padding: 14, gap: 9 } : { padding: 20, gap: 12 }}>
               {alone ? <>
-                <Title size={25}>Who's on the other end?</Title>
-                <T color={C.mute}>Every chapter needs two people, each on their own screen, each knowing half of what is going on.</T>
+                <Title size={sp.short ? 20 : 25}>Who's on the other end?</Title>
+                {sp.short ? null : <T color={C.mute}>Every chapter needs two people, each on their own screen, each knowing half of what is going on.</T>}
                 <NewJourney onMade={() => go.push("/together")} /><JoinByCode />
               </> : <>
                 <Row style={{ justifyContent: "space-between" }}><T face="bold" size={14.5} color={C.lamp} style={{ flex: 1 }}>{entry.station.name}</T><Row gap={2}><IconBtn icon="left" label="Previous chapter" size={36} bare onPress={() => setPicked(n > 1 ? n - 1 : cards.length)} testID="chapter-prev" /><IconBtn icon="right" label="Next chapter" size={36} bare onPress={() => setPicked(n < cards.length ? n + 1 : 1)} testID="chapter-next" />{sp.wide ? null : <IconBtn icon="down" label="Hide details" size={36} bare onPress={() => setSheet(false)} />}</Row></Row>
-                <Title size={27}>{entry.title}</Title>
+                <Title size={sp.short ? 22 : 27}>{entry.title}</Title>
                 <T face="medium" size={15.5} color={C.mute}>{`Chapter ${n} · ${entry.category}`}</T>
+                {sp.short && open ? act : null}
                 <T size={17}>{entry.premise}</T>
                 {card.status === "upcoming" ? <View style={{ gap: 8 }}><Note>This chapter is planned, not built yet. It can't be played.</Note><T size={15.5} color={C.mute}>{entry.connection}</T></View>
                   : card.status === "locked" ? <Row gap={9}><Icon name="lock" size={19} color={C.mute} /><T color={C.mute} style={{ flex: 1 }}>{`This station answers once you have finished chapter ${entry.unlock.requires}.`}</T></Row>
                   : <>
                     {card.status === "complete" ? <Row gap={14} wrap><Fact icon="check" text={card.completions > 1 ? `Finished ${card.completions} times` : "Finished"} />{card.bestMs ? <Fact icon="clock" text={`Best ${clock(card.bestMs)}`} /> : null}</Row> : null}
-                    {c ? <View style={{ gap: 7 }}>{(["A", "B"] as const).map((r) => <Row key={r} gap={9} style={{ alignItems: "flex-start" }}><View style={{ width: 9, height: 9, borderRadius: 5, marginTop: 7, backgroundColor: r === "A" ? SEAT.p1 : SEAT.p2 }} /><T size={16} style={{ flex: 1 }}><T face="bold" size={16}>{c.roles[r].name}. </T>{c.roles[r].blurb}</T></Row>)}</View> : null}
-                    {duo ? <Btn kind="gold" testID="to-lobby" title={lobby?.phase === "playing" ? "Return to the story" : card.status === "in-progress" ? "Carry on together" : duo.partner ? "Meet in the lobby" : "Invite your partner"} onPress={() => { if (lobby?.phase === "playing") return go.push("/play"); room.select({ chapter: n }); go.push("/lobby"); }} /> : <Btn kind="gold" title="Choose who to travel with" onPress={() => go.push("/together")} />}
+                    {c ? <View style={{ gap: 7 }}>{(["A", "B"] as const).map((r) => <Row key={r} gap={9} style={{ alignItems: "flex-start" }}><View style={{ width: 9, height: 9, borderRadius: 5, marginTop: 7, backgroundColor: r === "A" ? SEAT.p1 : SEAT.p2 }} /><T size={16} style={{ flex: 1 }}><T face="bold" size={16}>{c.roles[r].name}. </T>{words(c.roles[r].blurb)}</T></Row>)}</View> : null}
+                    {sp.short ? null : act}
                   </>}
               </>}
               {task.error ? <Note tone="bad">{task.error}</Note> : null}

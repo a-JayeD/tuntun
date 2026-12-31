@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { useSettings } from "../state/session";
 
 /** Night sea, brass and lamplight. Each player has one colour everywhere: lamp for the first seat, tide for the second. */
@@ -11,6 +11,10 @@ export const C = {
 export const SEAT = { p1: C.lamp, p2: C.tide } as const;
 export const F = { display: "YoungSerif_400Regular", body: "AlegreyaSans_400Regular", medium: "AlegreyaSans_500Medium", bold: "AlegreyaSans_700Bold", heavy: "AlegreyaSans_800ExtraBold", found: "IMFellEnglish_400Regular", foundItalic: "IMFellEnglish_400Regular_Italic", hand: "Kalam_400Regular" } as const;
 export type Face = keyof typeof F;
+/** Our typefaces have no Bangla letters. In a browser each missing letter comes from the next name in the list; a phone draws a whole text in one typeface (see `T`). */
+const LOUD = new Set<string>([F.display, F.bold, F.heavy]);
+export const banglaFont = (font: string) => (LOUD.has(font) ? "HindSiliguri_700Bold" : "HindSiliguri_400Regular");
+const stack = (font: string) => (Platform.OS === "web" ? `${font}, ${banglaFont(font)}` : font);
 
 export interface Skin { scale: number; line: string; panel: string; panelSolid: string; mute: string; still: boolean; font(f: Face): string }
 export function useSkin(): Skin {
@@ -19,7 +23,7 @@ export function useSkin(): Skin {
     scale: a.textScale, still: a.reduceMotion,
     line: a.highContrast ? "#f3ecdc" : C.line, panel: a.highContrast ? "#050b12" : "rgba(11,25,38,0.94)", panelSolid: a.highContrast ? "#050b12" : "#0f2130", mute: a.highContrast ? "#e6eef2" : C.mute,
     // Decorative faces give way to the plain one when easier reading is asked for.
-    font: (f: Face) => (a.dyslexic && f !== "bold" && f !== "heavy" ? (f === "display" ? F.heavy : F.medium) : F[f]),
+    font: (f: Face) => stack(a.dyslexic && f !== "bold" && f !== "heavy" ? (f === "display" ? F.heavy : F.medium) : F[f]),
   }), [a]);
 }
 export interface Room { w: number; h: number; wide: boolean; tall: boolean; short: boolean }

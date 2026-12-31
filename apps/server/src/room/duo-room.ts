@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { CHAPTERS, QUICK_PHRASES } from "@tuntun/content";
 import { connect } from "@tuntun/db";
 import { MAX_SPEED, MECHANICS, Reject, createEngine, otherSeat, type Action, type ClientView, type Fx, type GameState, type Result, type Seat } from "@tuntun/engine";
-import { CLOSE, PROTOCOL, STALE_MS, diffView, type ChatMsg, type ClientMsg, type LobbyState, type PublicPlayer, type ServerMsg, type VoicePresence } from "@tuntun/protocol";
+import { CLOSE, PROTOCOL, STALE_MS, diffView, type ChatMsg, type ClientMsg, type Knock, type KnockState, type LobbyState, type PublicPlayer, type ServerMsg, type VoicePresence } from "@tuntun/protocol";
 import { clientMsg } from "@tuntun/protocol/schema";
 import { randomToken, sha256 } from "../crypto";
 import type { Env } from "../env";
@@ -18,6 +18,9 @@ const QUIET: VoicePresence = { joined: false, muted: false, deafened: false };
 interface Meta { duoId: string; members: (PublicPlayer & { seat: Seat })[]; campaign: CampaignCore }
 interface Lobby { chapter: number; difficulty: GameState["difficulty"]; swap: boolean; phase: LobbyState["phase"] }
 interface Game { sessionId: string; state: GameState }
+/** `seen` is the last time the person asked whether they had been let in: when they stop asking, they have gone. */
+interface Waiting extends Knock { seen: number; state: "waiting" | "yes" | "no" }
+const KNOCK_MS = 20_000;
 interface Attached { seat: Seat; userId: string; since: number }
 
 /**
@@ -43,6 +46,8 @@ export class DuoRoom extends DurableObject<Env> {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private tickedAt = 0;
   private savedAt = 0;
+  /** When the inviter last looked at the door without being in the room. */
+  private watched = 0;
   private flushing: Promise<void> | null = null;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -104,6 +109,29 @@ export class DuoRoom extends DurableObject<Env> {
   presence(): { online: Seat[]; live: { chapter: number; stage: string | null } | null } {
     return { online: SEATS.filter((s) => this.here(s)), live: this.game && this.lobby.phase !== "complete" ? { chapter: this.game.state.chapter, stage: this.game.state.stage?.id ?? null } : null };
   }
+  /* Two digits are easy to guess and easier to mistype, so a number does not open the door. The person who sent the invitation does. */
+  private get knocks() { return this.read<Waiting[]>("knocks") ?? []; }
+  private atDoor(list = this.knocks): Knock[] { return list.filter((k) => k.state === "waiting" && Date.now() - k.seen < KNOCK_MS).map(({ id, who }) => ({ id, who })); }
+  private saveKnocks(list: Waiting[], before: Waiting[]) {
+    this.write("knocks", list);
+    const now = this.atDoor(list);
+    if (JSON.stringify(now) !== JSON.stringify(this.atDoor(before))) this.to("p1", { t: "KNOCKS", list: now });
+  }
+  private get answering() { return this.here("p1") || Date.now() - this.watched < 12_000; }
+  knock(who: PublicPlayer): { id: string; state: KnockState; here: boolean } {
+    const before = this.knocks, // A "no" can be a slip of the thumb. It holds for half a minute, and then they may knock again.
+      old = before.find((k) => k.who.id === who.id && (k.state === "waiting" || (k.state === "no" && Date.now() - k.seen < 30_000))), k: Waiting = old ? { ...old, who, seen: old.state === "no" ? old.seen : Date.now() } : { id: randomToken(8), who, seen: Date.now(), state: "waiting" };
+    this.saveKnocks([...before.filter((x) => x !== old), k].slice(-8), before);
+    return { id: k.id, state: k.state, here: this.answering };
+  }
+  knockState(id: string, userId: string): { state: KnockState; here: boolean } {
+    const before = this.knocks, k = before.find((x) => x.id === id && x.who.id === userId);
+    if (!k) return { state: "gone", here: false };
+    this.saveKnocks(before.map((x) => (x === k ? { ...k, seen: Date.now() } : x)), before);
+    return { state: k.state, here: this.answering };
+  }
+  knocking(): Knock[] { this.watched = Date.now(); return this.atDoor(); }
+  answered(id: string, state: "yes" | "no") { const before = this.knocks; this.saveKnocks(before.map((k) => (k.id === id ? { ...k, state } : k)), before); }
   playerChanged(p: PublicPlayer) {
     if (!this.meta) return;
     this.meta.members = this.meta.members.map((m) => (m.id === p.id ? { ...m, ...p } : m));
@@ -145,6 +173,7 @@ export class DuoRoom extends DurableObject<Env> {
     const known = this.read<Record<string, boolean>>("seen") ?? {};
     this.to(otherSeat(seat), { t: known[seat] && this.playing ? "PLAYER_RECONNECTED" : "PLAYER_JOINED", seat });
     if (!known[seat]) this.write("seen", { ...known, [seat]: true });
+    if (seat === "p1" && this.atDoor().length) this.to("p1", { t: "KNOCKS", list: this.atDoor() });
     this.tellLobby();
     if (this.playing) {
       if (this.flowing) { this.all({ t: "RESUMED" }); this.run(); } else this.tellPaused();

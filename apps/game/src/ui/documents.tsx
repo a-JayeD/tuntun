@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS, CHAPTERS, JOURNAL, KEEPSAKES } from "@tuntun/content";
 import { useState } from "react";
 import { View } from "react-native";
+import { words } from "../lib/words";
 import { Icon } from "./icons";
 import { Paper, Pick, Row, T } from "./kit";
 import { C, useSpace } from "./theme";
@@ -32,6 +33,6 @@ export function Achievements({ ids }: { ids: string[] }) {
 }
 /** Choices are remembered by id; this finds the words that were on the button. */
 export function choiceText(id: string, option: string): { chapter: number; prompt: string; label: string } | null {
-  for (const c of CHAPTERS) for (const b of c.beats) if (b.type === "cutscene" && b.choice?.id === id) { const o = b.choice.options.find((x) => x.id === option); return o ? { chapter: c.number, prompt: b.choice.prompt, label: o.label } : null; }
+  for (const c of CHAPTERS) for (const b of c.beats) if (b.type === "cutscene" && b.choice?.id === id) { const o = b.choice.options.find((x) => x.id === option); return o ? { chapter: c.number, prompt: words(b.choice.prompt), label: words(o.label) } : null; }
   return null;
 }

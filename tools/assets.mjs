@@ -22,7 +22,8 @@ for (const f of walk(join(root, "apps/game/assets/brand"))) add(`brand/${f.split
 for (const [name, dir] of [["ui icons", "apps/game/src/ui/icons.tsx"], ["portraits", "apps/game/src/ui/portrait.tsx"], ["signs", "apps/game/src/ui/signs.tsx"]]) add(`vector/${name.replace(" ", "-")}`, "icon", join(root, dir), dir, "Vector drawings written as code for this game.", OWN);
 for (const f of walk(join(root, "apps/game/src/world")).filter((p) => /world\/(actors|props|scenes)\/|world\/(paintings|atlas|materials)\.ts/.test(p))) add(`model/${relative(join(root, "apps/game/src/world"), f).replace(/\.tsx?$/, "")}`, "model", f, relative(root, f), "Geometry, materials, textures and movement written as code for this game.", OWN);
 
-const fonts = readFileSync(join(root, "apps/game/src/app/_layout.tsx"), "utf8");
+const fonts = ["app/_layout.tsx", "ui/bangla-font.ts"].map((f) => readFileSync(join(root, "apps/game/src", f), "utf8")).join("\n");
+for (const f of walk(join(root, "apps/game/assets/fonts"))) add(`font/web/${f.split("/").pop().replace(/\.\w+$/, "")}`, "font", f, relative(root, f), "The Bangla letters of Hind Siliguri, cut out by tools/bangla-font.sh. Copyright (c) 2015 Indian Type Foundry", "SIL Open Font License 1.1");
 for (const [, pkg, cut] of fonts.matchAll(/from "@expo-google-fonts\/([\w-]+)\/(\w+)"/g)) {
   const dir = join(need.resolve(`@expo-google-fonts/${pkg}/package.json`), ".."), file = walk(join(dir, cut)).find((p) => p.endsWith(".ttf"));
   const owner = readFileSync(join(dir, "LICENSE_FONT"), "utf8").split("\n")[0].trim().replace(/\s*\([^)]*@[^)]*\)/, "");

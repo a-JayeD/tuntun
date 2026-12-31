@@ -4,7 +4,7 @@ import { api } from "@tuntun/protocol/schema";
 import type { Context } from "hono";
 import { limitByAddress, requireUser } from "../auth";
 import { type App, Fail, body, pgCode, router } from "../http";
-import { INVITE_DAYS, acceptInvite, campaignCore, campaignView, createDuo, findInvite, membership, renewInvite, restorePoint } from "../repo/duos";
+import { INVITE_DAYS, campaignCore, campaignView, createDuo, findInvite, isNumber, lendNumber, mayJoin, membership, openInvite, renewInvite, restorePoint, seatPartner } from "../repo/duos";
 import { publicPlayers } from "../repo/people";
 import { closeVoice, voiceGrant } from "../voice";
 
@@ -54,6 +54,22 @@ duos.post("/:id/invite", async (c) => {
   const m = await membership(c.var.db, c.req.param("id"), uid(c));
   if (m.members.length > 1) throw new Fail(409, "FULL", "This journey already has two people.");
   return c.json({ code: await renewInvite(c.var.db, c.req.param("id"), uid(c), await inviteeOf(c, b.handle)) });
+});
+/** Two digits to say out loud. Asking again keeps the same number for longer. */
+duos.post("/:id/number", async (c) => {
+  const m = await membership(c.var.db, c.req.param("id"), uid(c));
+  if (m.members.length > 1) throw new Fail(409, "FULL", "This journey already has two people.");
+  return c.json(await lendNumber(c.var.db, c.req.param("id")));
+});
+duos.get("/:id/knocks", async (c) => { await membership(c.var.db, c.req.param("id"), uid(c)); return c.json({ knocks: await c.env.DUO_ROOM.getByName(c.req.param("id")).knocking() }); });
+duos.post("/:id/knocks/:knock", async (c) => {
+  const b = await body(c.req.raw, api.knock), id = c.req.param("id"), knock = c.req.param("knock"), db = c.var.db;
+  await membership(db, id, uid(c));
+  const room = c.env.DUO_ROOM.getByName(id), who = (await room.knocking()).find((k) => k.id === knock)?.who;
+  if (!who) throw new Fail(410, "KNOCK_GONE", "They are not waiting any more. Ask them to type the number again.");
+  if (b.yes) await seated(async () => seatPartner(db, await openInvite(db, id), who.id));
+  await room.answered(knock, b.yes ? "yes" : "no");
+  return c.json({ ok: true });
 });
 duos.get("/:id/campaign", async (c) => {
   const m = await membership(c.var.db, c.req.param("id"), uid(c));
@@ -107,22 +123,38 @@ invites.get("/", async (c) => {
   const people = await publicPlayers(db, [...new Set(rows.map((r) => r.duo_invitations.createdBy))]);
   return c.json({ invites: rows.map(({ duo_invitations: i }): InviteCard => { const { lastSeen: _, ...from } = people.get(i.createdBy)!; return { code: i.code, duoId: i.duoId, from, expiresAt: i.expiresAt.toISOString(), direct: true }; }) });
 });
+/** Few people ever need more than a try or two, and there are only ninety numbers to try. */
+const limitGuess = (c: Context<App>, code: string) => (isNumber(code) ? limitByAddress(c, "number", 24, 10 * 60_000) : limitByAddress(c, "code", 40, 10 * 60_000));
+const seated = async (join: () => Promise<string>) => { try { return await join(); } catch (e) { if (pgCode(e) === "23505") throw new Fail(409, "FULL", "Somebody has already joined this journey."); throw e; } };
+invites.get("/knocks/:duo/:knock", async (c) => {
+  const id = c.req.param("duo");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Fail(404, "NOT_FOUND", "We could not find that journey.");
+  const s = await c.env.DUO_ROOM.getByName(id).knockState(c.req.param("knock"), uid(c));
+  return c.json({ ...s, duoId: s.state === "yes" ? id : null });
+});
 invites.get("/:code", async (c) => {
-  await limitByAddress(c, "code", 40, 10 * 60_000);
+  await limitGuess(c, c.req.param("code"));
   const i = await findInvite(c.var.db, c.req.param("code"));
   if (i.inviteeId && i.inviteeId !== uid(c) && i.createdBy !== uid(c)) throw new Fail(403, "NOT_FOR_YOU", "That invitation was sent to somebody else.");
   const { lastSeen: _, ...from } = (await publicPlayers(c.var.db, [i.createdBy])).get(i.createdBy)!;
-  return c.json({ invite: { code: i.code, duoId: i.duoId, from, expiresAt: i.expiresAt.toISOString(), direct: !!i.inviteeId } satisfies InviteCard, mine: i.createdBy === uid(c), days: INVITE_DAYS });
+  // Whoever only knows the number is not told the link: that one opens the door by itself.
+  return c.json({ invite: { code: isNumber(c.req.param("code")) ? i.number! : i.code, duoId: i.duoId, from, expiresAt: i.expiresAt.toISOString(), direct: !!i.inviteeId } satisfies InviteCard, mine: i.createdBy === uid(c), days: INVITE_DAYS });
+});
+/** For a number: ask to be let in, and keep asking `/invites/knocks/…` for the answer. */
+invites.post("/:code/knock", async (c) => {
+  const code = c.req.param("code");
+  if (!isNumber(code)) throw new Fail(404, "NO_INVITE", "That is not a number we know.");
+  await limitGuess(c, code);
+  const i = await findInvite(c.var.db, code), { lastSeen: _, ...who } = (await publicPlayers(c.var.db, [uid(c)])).get(uid(c))!;
+  mayJoin(i, uid(c));
+  const k = await c.env.DUO_ROOM.getByName(i.duoId).knock(who);
+  return c.json({ knock: `${i.duoId}/${k.id}`, state: k.state, here: k.here });
 });
 invites.post("/:code/accept", async (c) => {
-  await limitByAddress(c, "code", 40, 10 * 60_000);
-  try {
-    const duoId = await acceptInvite(c.var.db, c.req.param("code"), uid(c));
-    return c.json({ duoId });
-  } catch (e) {
-    if (pgCode(e) === "23505") throw new Fail(409, "FULL", "Somebody has already joined this journey.");
-    throw e;
-  }
+  const code = c.req.param("code");
+  if (isNumber(code)) throw new Fail(409, "KNOCK_FIRST", "A number only knocks. The person who invited you has to let you in.");
+  await limitGuess(c, code);
+  return c.json({ duoId: await seated(async () => seatPartner(c.var.db, await findInvite(c.var.db, code), uid(c))) });
 });
 invites.post("/:code/reject", async (c) => {
   const i = await findInvite(c.var.db, c.req.param("code"));
