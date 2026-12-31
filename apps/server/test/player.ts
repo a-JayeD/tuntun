@@ -1,3 +1,4 @@
+import type { Agent } from "node:https";
 import WebSocket from "ws";
 import type { Action, ClientView, Fx, Seat } from "@tuntun/engine";
 import { PROTOCOL, applyView, type ChapterResult, type ClientMsg, type LobbyState, type Me, type ServerMsg } from "@tuntun/protocol";
@@ -18,6 +19,8 @@ export class Player {
   resume = ""; seq = 0; paused = false; closeCode = 0;
   log: ServerMsg[] = [];
   fx: Fx[] = [];
+  /** How to reach a published game from behind a proxy. */
+  static agent?: Agent;
   private acks = new Map<number, (a: Ack) => void>();
   constructor(public base: string) {}
 
@@ -38,7 +41,7 @@ export class Player {
   }
   open(duoId: string, ticket: string) {
     return new Promise<void>((ok, no) => {
-      const ws = new WebSocket(`${this.base.replace("http", "ws")}/api/room/${duoId}?ticket=${ticket}`);
+      const ws = new WebSocket(`${this.base.replace("http", "ws")}/api/room/${duoId}?ticket=${ticket}`, { agent: Player.agent });
       this.ws = ws;
       const beat = setInterval(() => ws.readyState === ws.OPEN && ws.send("ping"), 8000);
       ws.on("message", (d) => {

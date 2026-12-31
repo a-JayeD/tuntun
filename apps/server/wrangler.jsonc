@@ -5,8 +5,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true, "head_sampling_rate": 1, "traces": { "enabled": true, "head_sampling_rate": 0.1 } },
-  // The web build of the game. Anything that is not a file or /api/* is the single-page app.
-  "assets": { "directory": "../game/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  // The web build of the game. Anything that is not a file goes to the Worker: /api/*, and pages (src/site.ts).
+  "assets": { "directory": "../game/dist", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": ["/api/*"] },
   "durable_objects": {
     "bindings": [
       { "name": "DUO_ROOM", "class_name": "DuoRoom" },
@@ -14,6 +14,8 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DuoRoom", "AuthGuard"] }],
+  "workers_dev": true,
+  "preview_urls": false,
   // Next to the database (Neon, Singapore), because most requests make several queries in a row.
   "placement": { "region": "aws:ap-southeast-1" },
   "vars": { "RTK_PRESET": "tuntun_voice" }

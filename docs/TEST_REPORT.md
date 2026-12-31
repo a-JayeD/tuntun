@@ -1,8 +1,8 @@
 # Test report
 
-30 December 2026. This says what was checked, how, and what was not. "Passed" means somebody or something actually did it and looked at the result.
+31 December 2026. This says what was checked, how, and what was not. "Passed" means somebody or something actually did it and looked at the result.
 
-**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It has never run on a real phone, and nobody has yet heard another person through it.
+**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. It has never run on a real phone, and nobody has yet heard another person through it.
 
 ## What is still unproven
 
@@ -25,7 +25,7 @@ Read this part first.
 
 | # | Test | Result | How it was checked |
 | --- | --- | --- | --- |
-| 1 | The web application loads | **Passed** | Release build served by the real Worker runtime, opened in Chromium. Safari and Firefox were not tried. |
+| 1 | The web application loads | **Passed** | The published game, and the release build on a local Worker runtime, opened in Chromium. Safari and Firefox were not tried. |
 | 2 | The Android application builds and launches | **Not tested** | The JavaScript bundle compiles for Android and the native project generates. No APK has been made. |
 | 3 | iOS is buildable with the documented workflow | **Partly** | The bundle compiles and the Xcode project generates. The EAS build needs Expo and Apple accounts and has not been run. |
 | 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390 and 390×844, checking for sideways scrolling, small or cut-off buttons and unnamed controls. Six puzzles and all of Chapter 1 were played at phone sizes. |
@@ -35,7 +35,7 @@ Read this part first.
 
 | # | Test | Result | How it was checked |
 | --- | --- | --- | --- |
-| 6 | Two accounts create and join a duo room | **Passed** | Live server and browser tests, including two strangers racing for one code. |
+| 6 | Two accounts create and join a duo room | **Passed** | Live server and browser tests, and two browsers on the published game, including (locally) two strangers racing for one code. |
 | 7 | Both see the same events | **Passed** | Every browser run plays both sides and compares them. |
 | 8 | A cannot impersonate B | **Passed** | The seat comes from the server, never from the message. Forged seats, stolen and reused tickets, replays and the other role's actions are all refused. |
 | 9 | Disconnected players can reconnect | **Passed** | Dropped connections, refreshed pages, and coming back on a different device with the same account. |
@@ -90,7 +90,7 @@ Read this part first.
 | Types, lint, asset list | Clean, in a fresh copy of the repository |
 | Unit tests (`pnpm test`) | 78 passed |
 | Migrations and seed, twice, then schema check | Passed, no drift |
-| Live server rules (`LIVE=rules`) | 16 passed |
+| Live server rules (`LIVE=rules`) | 17 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
 | Chapters 1–5 over raw connections (`LIVE=campaign`) | 5 passed |
 | Chapters 1–5 in two desktop browsers (`pnpm test:e2e`) | 5 passed |
@@ -99,15 +99,24 @@ Read this part first.
 | Every screen at three sizes (`tools/e2e/screens.ts`) | Nothing found |
 | Everyday actions (`tools/e2e/everyday.ts`) | 30 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
+| Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
+| Published game: invitation, lobby and first scene in two browsers | Passed, no page errors |
 | Release web build, Worker bundle | Builds; no test hooks inside |
 | Android and iOS JavaScript bundles, native projects | Build and generate |
 
-## Not published yet
+## The published game
 
-A database project called `tuntun` exists on Neon and is empty. A RealtimeKit app called `tuntun` exists on Cloudflare, with its voice-only preset. The Worker has not been published, so nothing here has been checked on Cloudflare's own network. The steps are in [DEPLOYMENT.md](DEPLOYMENT.md).
+It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its rooms and a Neon Postgres database both in Singapore.
+
+- **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
+- **Not played there:** Chapters 2 to 5. They passed on the same code locally.
+- **Voice is off there** until `RTK_API_TOKEN` is stored as a secret of the Worker. The game says so, and chat, quick phrases and pings work without it.
+- These checks left four guest players behind, called Test One to Test Four, and two journeys.
 
 ## Problems these tests found, now fixed
 
+- On the published game only: no typeface loaded, and the invitation page's script was one step from the same fate. Cloudflare redirects names containing `@`, `[` or `+`, and the browser followed the redirect in circles. Built files now have plain names.
+- On the published game only: a missing script was answered with the home page and "keep this for a year", which could have left somebody with a broken copy after an update. It is now a 404 that is not kept.
 - Refreshing the page in the middle of a chapter waited for ever on "Opening the story".
 - Tap-to-walk got stuck behind furniture. It now finds a way round.
 - Escape did not close the gestures menu, and map pins could make the page scroll sideways.
@@ -118,6 +127,14 @@ A database project called `tuntun` exists on Neon and is empty. A RealtimeKit ap
 - Content-named files were re-checked on every visit. They are now kept, which cut a repeat visit on a slow line to about a second and a half.
 
 ## Running it again
+
+After publishing, play one chapter on the real thing (it leaves two guest players behind):
+
+```bash
+npx tsx tools/live-check.ts https://tuntun.<your-subdomain>.workers.dev
+```
+
+Everything else runs on one computer:
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm test

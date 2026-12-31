@@ -94,7 +94,11 @@ Changing `AUTH_SECRET` later signs everybody out. It does not touch their progre
 
 `placement` in `wrangler.jsonc` keeps the Worker beside a database in Singapore (`aws:ap-southeast-1`). If yours is elsewhere, change it to that region.
 
-**Check it:** open `https://tuntun.<your-subdomain>.workers.dev/api/health`. It should say `"ok": true`, and `"voice": true` once the voice secrets are in.
+**Check it:** open `https://tuntun.<your-subdomain>.workers.dev/api/health`. It should say `"ok": true`, and `"voice": true` once the voice secrets are in. Then let two pretend players finish a chapter on it:
+
+```bash
+npx tsx tools/live-check.ts https://tuntun.<your-subdomain>.workers.dev
+```
 
 ## 4. Android and iOS
 

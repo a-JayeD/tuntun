@@ -7,6 +7,19 @@ const base = inject("base");
 const db = connect(inject("databaseUrl"));
 const fresh = () => `p${crypto.randomUUID().slice(0, 12)}@example.test`;
 
+describe("pages and files", () => {
+  it("gives page addresses the app, and never dresses a missing file up as a page", async () => {
+    const home = await fetch(`${base}/`), page = await fetch(`${base}/i/ABCD-EFGH?from=a`), gone = await fetch(`${base}/_expo/static/js/web/last-week.js`);
+    expect(home.status).toBe(200);
+    expect(page.status).toBe(200);
+    expect(await page.text()).toBe(await home.text());
+    expect(page.headers.get("cache-control")).not.toMatch(/immutable/);
+    expect([gone.status, gone.headers.get("cache-control"), gone.headers.get("content-type")]).toEqual([404, "no-store", "text/plain"]);
+    expect((await fetch(`${base}/anything`, { method: "POST" })).status).toBe(405);
+    expect((await fetch(`${base}/api/nothing`)).headers.get("content-type")).toMatch(/json/);
+  });
+});
+
 describe("accounts", () => {
   it("registers, signs in, refuses wrong passwords and duplicate emails, and signs out for real", async () => {
     const email = fresh(), a = new Player(base);

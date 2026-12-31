@@ -7,6 +7,7 @@ import type { Env } from "./env";
 import { type App, Fail } from "./http";
 import { auth, me } from "./routes/account";
 import { duos, invites } from "./routes/duos";
+import { site } from "./site";
 import { voiceConfigured } from "./voice";
 
 export { AuthGuard } from "./auth-guard";
@@ -36,4 +37,6 @@ app.onError((e, c) => {
   return c.json({ error: { code: "SERVER", message: "Something went wrong on our side. Please try again." } }, 500);
 });
 
-export default { fetch: app.fetch } satisfies ExportedHandler<Env>;
+export default {
+  fetch: (req, env, ctx) => (new URL(req.url).pathname.startsWith("/api/") ? app.fetch(req, env, ctx) : site(req, env)),
+} satisfies ExportedHandler<Env>;
