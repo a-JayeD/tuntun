@@ -54,6 +54,7 @@ The last row matters most. `project()` in each mechanic builds a separate view f
 | `STORY_ADVANCE` `STORY_SKIP` `STORY_CHOICE` | `PUZZLE_PROGRESS`, `STORY_CHOICE`, `CHAPTER_COMPLETED`, `CHAPTER_UNLOCKED` |
 | `LOBBY_SELECT` `LOBBY_READY` `LOBBY_START` `LEAVE_VOTE` `TO_LOBBY` | `LOBBY` |
 | `PAUSE` | `PAUSED` `RESUMED` |
+| (somebody typed the number: `POST /invites/47/knock`) | `KNOCKS`, only to the player who sent the invitation |
 | `CHAT` `QUICK` `WORLD_PING` `EMOTE` `VOICE_PRESENCE` | the same, passed on |
 | `RESYNC`, and a plain `ping` as heartbeat | `WELCOME` with everything, `ERROR`; `PLAYER_JOINED` `PLAYER_LEFT` `PLAYER_RECONNECTED` as people come and go |
 
@@ -77,6 +78,7 @@ The last row matters most. `project()` in each mechanic builds a separate view f
 
 - Passwords are hashed with PBKDF2 and a random salt per user. Session tokens are random, stored only as hashes, and kept in an `HttpOnly` cookie on the web and the system keystore on phones.
 - A socket opens with a single-use ticket that lasts 60 seconds, so no long-lived token is ever in a URL.
+- A two-digit number never opens a room by itself. It shows who is waiting and lets you knock; the inviter decides. The secret in the link is never shown to somebody who only knows the number.
 - Sign-in and invitations are rate limited by a Durable Object, keyed by a hash. Addresses are never stored.
 - The RealtimeKit token stays in the Worker. A device gets a participant token for one room, its own.
 - Audio is never recorded, transcribed, or passed through the game server.

@@ -102,7 +102,18 @@ npx tsx tools/live-check.ts https://tuntun.<your-subdomain>.workers.dev
 
 ## 4. Android and iOS
 
-Builds run on Expo's servers, so a Mac is not needed. You do need an Expo account, and an Apple Developer account for iPhones.
+### The Android download
+
+`.github/workflows/android.yml` builds the app on GitHub, with no other account. Pushing a tag such as `v0.2.1` builds it, opens it on an emulator, and publishes `tuntun.apk` on the Releases page only if it stayed open. The game's **Get the app** page always links to the newest one. Pushing a branch called `android/anything` builds and tries it without publishing.
+
+Two things to know:
+
+- **Where the app connects** is the repository variable `PUBLIC_URL` (Settings → Secrets and variables → Actions → Variables), or the address written in the workflow.
+- **The signature is not private.** The file is signed with the development key that comes with every React Native project. That is enough to install it and to update it, but anybody could sign a fake update with the same key, and the Play Store does not accept it. Before giving the app to people you do not know, make your own key, or use Expo's builds below, which keep one for you. Changing the key means uninstalling the old app first.
+
+### Store builds
+
+These run on Expo's servers, so a Mac is not needed. You do need an Expo account, and an Apple Developer account for iPhones.
 
 ```bash
 npx eas-cli login
@@ -146,7 +157,7 @@ The app identifier is `app.tuntun.game`, in `apps/game/app.json`. Change it befo
 
 ## 5. GitHub
 
-Make an empty **private** repository called `tuntun`, without a README, then:
+Make an empty repository called `tuntun`, without a README, then:
 
 ```bash
 git remote add origin https://github.com/<you>/tuntun.git

@@ -4,7 +4,7 @@
  * It leaves three guest players and one journey behind, which is why it plays once and no more.
  */
 import { Agent } from "node:https";
-import { Player, begin, duo, play, sleep } from "../apps/server/test/player";
+import { Player, begin, play, sleep } from "../apps/server/test/player";
 
 const base = process.argv[2]?.replace(/\/$/, "");
 if (!base?.startsWith("https://")) { console.error("Give the address of the published game, starting with https://"); process.exit(2); }
@@ -14,7 +14,16 @@ const check = (what: string, ok: unknown, more = "") => { console.log(`${ok ? "p
 
 const health = (await (await fetch(`${base}/api/health`)).json()) as { ok: boolean; voice: boolean; chapters: number };
 check("the server answers", health.ok, `voice ${health.voice ? "on" : "not set up"}, ${health.chapters} chapters`);
-const { p1, p2, duoId } = await duo(base, "Test One", "Test Two");
+const [p1, p2] = await Promise.all(["Test One", "Test Two"].map((n) => Player.guest(base, n))), { duoId } = (await p1.api("POST", "/duos", {})).data as { duoId: string };
+const { number } = (await p1.api("POST", `/duos/${duoId}/number`)).data as { number: string };
+check("an invitation is two digits", /^[1-9]\d$/.test(number), number);
+await p1.join(duoId);
+const { knock } = (await p2.api("POST", `/invites/${number}/knock`)).data as { knock: string };
+await p1.waitFor("the knock", () => p1.log.some((m) => m.t === "KNOCKS" && m.list.length === 1));
+check("typing it does not let anybody in", (await p2.ticket(duoId)).status === 404);
+await p1.api("POST", `/duos/${knock}`.replace(/\/([^/]+)$/, "/knocks/$1"), { yes: true });
+check("the inviter lets them in", ((await p2.api("GET", `/invites/knocks/${knock}`)).data as { state: string }).state === "yes");
+await p2.join(duoId);
 check("two guests share a room", p1.lobby?.members.length === 2 && p2.lobby?.members.length === 2);
 
 const nobody = new Player(base), stranger = await Player.guest(base, "Test Stranger"), voice = (p: Player) => p.api("POST", `/duos/${duoId}/voice`);

@@ -16,7 +16,7 @@ Read this part first.
 | **How long a chapter takes people** | Only bots have played. They finish in two to six minutes because they never talk, look around or wonder. 25 to 40 minutes is a design estimate. | Two people playing Chapter 1 |
 | **How it runs on a real graphics chip** | Tests drew the 3D world in software. The game lowers its own detail when it is slow, but that was only seen working in software too. | Opening it on an ordinary phone |
 | **How it sounds** | Every sound was measured (length, loudness, clipping, clean loops). Nobody has listened. | Ears |
-| **GitHub Actions** | The same steps passed in a fresh copy of the repository. The workflow itself has never run on GitHub. | The first push |
+| **The Bangla** | A test checks that no line is missing. Nobody but its writer has read it. | A Bangla speaker playing a chapter |
 
 ## The 36 acceptance tests
 
@@ -29,7 +29,7 @@ Read this part first.
 | 1 | The web application loads | **Passed** | The published game, and the release build on a local Worker runtime, opened in Chromium. Safari and Firefox were not tried. |
 | 2 | The Android application builds and launches | **Not tested** | The JavaScript bundle compiles for Android and the native project generates. No APK has been made. |
 | 3 | iOS is buildable with the documented workflow | **Partly** | The bundle compiles and the Xcode project generates. The EAS build needs Expo and Apple accounts and has not been run. |
-| 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390 and 390×844, checking for sideways scrolling, small or cut-off buttons and unnamed controls. Six puzzles and all of Chapter 1 were played at phone sizes. |
+| 4 | Works across device sizes | **Passed** | Every screen toured at 1280×720, 844×390, 667×320 and 820×1180, checking for sideways scrolling, small or cut-off buttons and unnamed controls. All of Chapter 1 was played at both phone sizes. A phone held upright is asked to turn. |
 | 5 | Desktop and mobile controls | **Passed** in browsers | Real key presses, clicks and touches: WASD, arrows, E, T, Escape, V to talk, click and tap to walk, joystick. Not tried on a physical touch screen. |
 
 ### Multiplayer
@@ -89,19 +89,19 @@ Read this part first.
 | Check | Result |
 | --- | --- |
 | Types, lint, asset list | Clean, in a fresh copy of the repository |
-| Unit tests (`pnpm test`) | 78 passed |
+| Unit tests (`pnpm test`) | 84 passed |
 | Migrations and seed, twice, then schema check | Passed, no drift |
-| Live server rules (`LIVE=rules`) | 17 passed |
+| Live server rules (`LIVE=rules`) | 19 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
 | Chapters 1–5 over raw connections (`LIVE=campaign`) | 5 passed |
 | Chapters 1–5 in two desktop browsers (`pnpm test:e2e`) | 5 passed |
-| Single stages at phone and portrait sizes | 6 of 6 passed |
+| Chapter 1 on a small phone held sideways (667×320) | Passed |
 | Chapter 1 on two phone sizes over a slow line | Passed |
-| Every screen at three sizes (`tools/e2e/screens.ts`) | Nothing found |
-| Everyday actions (`tools/e2e/everyday.ts`) | 30 checks passed |
+| Every screen at four sizes (`tools/e2e/screens.ts`) | Nothing found |
+| Everyday actions, joining by number, turning the phone (`tools/e2e/everyday.ts`) | 44 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
 | Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
-| Published game: who can reach the voice room (`tools/live-check.ts --no-chapter`) | 5 checks passed |
+| Published game: joining by number, and who can reach the voice room (`tools/live-check.ts --no-chapter`) | 9 checks passed |
 | Published game: invitation, lobby and first scene in two browsers | Passed, no page errors |
 | Release web build, Worker bundle | Builds; no test hooks inside |
 | Android and iOS JavaScript bundles, native projects | Build and generate |

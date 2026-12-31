@@ -92,6 +92,18 @@ A worried, loyal, dented brass bird with one eye that lights slightly late. It r
 - Every puzzle close-up is made of labelled buttons that work with a keyboard and a screen reader.
 - Holding a button can always be replaced by repeated presses. Joint moments allow for slow connections and slow hands.
 
+## Two languages
+
+The story is written in English, and parts of it are told in Bangla with the English words people mix in anyway: what the two players' characters say, choices, objectives and hints. The narrator, the townspeople and everything a puzzle needs word for word (labels, documents, recordings, witnesses) stay in English, so that both players always read the same clue. Each player can turn the Bangla off under Settings → Reading. The lines are in `packages/content/src/bangla`, and a test fails if one is missing or no longer matches.
+
+## Finding each other
+
+A journey has a **two-digit number** to say out loud and a **link** to send. There are only ninety numbers, so one is lent for half an hour at a time, and typing it only knocks: the person who sent the invitation sees who it is and lets them in. Otherwise a guess or a slip of the finger would put a stranger into a private voice call. The link carries a long secret and opens the door by itself.
+
+## Holding the phone
+
+Phones are held sideways, always. The apps are locked that way. In a browser, a phone held upright is asked to turn, and Android browsers can do it themselves by going full screen. Tablets and computers may be any shape.
+
 ## Look and sound
 
 Night sea, brass and lamplight. Places are warm where people have been and blue where they have not. The **golden thread** between the two portraits is the signature: it joins you on the map, in the lobby and in the corner of the screen, and it goes slack when somebody drops out. Found papers look like paper. Menus are quiet, because the pictures are not.

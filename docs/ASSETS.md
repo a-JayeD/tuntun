@@ -25,6 +25,7 @@ Nothing was downloaded from an image or sound library, and nothing was made with
 | Alegreya Sans | The Alegreya Sans Project Authors | SIL Open Font License 1.1 |
 | IM Fell English | Igino Marini | SIL Open Font License 1.1 |
 | Kalam | Indian Type Foundry | SIL Open Font License 1.1 |
+| Hind Siliguri (Bangla) | Indian Type Foundry | SIL Open Font License 1.1 |
 
 Code libraries are listed in `pnpm-lock.yaml`. The main ones are Expo, React Native and three.js, all MIT.
 

@@ -18,7 +18,7 @@ pnpm install
 pnpm dev
 ```
 
-That starts a local Postgres, fills it with the story, and runs the Worker and the web app. Open <http://localhost:3000>. To play both sides yourself, open it a second time in a private window and use the invitation link.
+That starts a local Postgres, fills it with the story, and runs the Worker and the web app. Open <http://localhost:3000>. To play both sides yourself, open it a second time in a private window and use the invitation link, or the two-digit number.
 
 Voice needs a Cloudflare RealtimeKit app (10,000 minutes a month are included, which is about 80 hours for two): put its three values in `apps/server/.dev.vars` ([how](docs/DEPLOYMENT.md#2-voice)). Without them the game says so, and everything else works.
 
@@ -36,7 +36,17 @@ Voice needs a Cloudflare RealtimeKit app (10,000 minutes a month are included, w
 
 ## Phones
 
-Voice and 3D use native code, so this needs a development build, not Expo Go. From `apps/game`:
+The game is played with the phone held sideways.
+
+- **Android:** download `tuntun.apk` from [the latest release](https://github.com/a-JayeD/tuntun/releases/latest), or use **Get the phone app** on the first page of the game. GitHub builds it, opens it on an emulator, and publishes it whenever a version tag is pushed:
+
+```bash
+git tag v0.2.1 && git push origin v0.2.1
+```
+
+- **iPhone:** open the game in Safari, tap Share, then **Add to Home Screen**. It opens full screen like an app. An app from Apple's store needs an Apple Developer account.
+
+To build with Expo instead, from `apps/game` (voice and 3D use native code, so Expo Go cannot run the game):
 
 ```bash
 npx eas-cli build --platform android --profile preview
