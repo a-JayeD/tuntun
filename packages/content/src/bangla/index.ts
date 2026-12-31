@@ -50,12 +50,12 @@ export function banglaShape(english: string, keep: (s: string) => boolean = () =
   return pieces(english, keep);
 }
 const LOOKS = new Set(["red", "blue", "green", "gold", "white", "black", "yellow", "violet", "copper", "thick", "thin", "cracked", "striped", "plain"]);
-/** One short thing: "driftwood", "3 driftwood", "✓ Fire", "cracked blue boat". */
+/** One short thing: "driftwood", "3 driftwood", "bread 2", "✓ Fire", "cracked blue boat". */
 function thing(s: string, keep: (s: string) => boolean): string | null {
   if (!/[a-z]/.test(s) || keep(s)) return s;
-  const [, before, core, after] = /^((?:[✓·] ?|\d+ )?)(.*?)(\.?)$/s.exec(s)!, whole = bangla(core); if (whole !== core) return before + whole + (after && "।");
+  const [, before, core, count = "", after] = /^((?:[✓·] ?|\d+ )?)(.*?)( \d+| \(\d+\))?(\.?)$/s.exec(s)!, end = count + (after && "।"), whole = bangla(core); if (whole !== core) return before + whole + end;
   const all = core.split(" "); if (all.length < 2 || !all.slice(0, -1).every((w) => LOOKS.has(w.toLowerCase()))) return null;
-  const said = all.map(bangla); return said.some((w, i) => w === all[i]) ? null : before + said.join(" ") + (after && "।");
+  const said = all.map(bangla); return said.some((w, i) => w === all[i]) ? null : before + said.join(" ") + end;
 }
 /** What the screens put together from short things: "3 driftwood, 1 flint", "blue, spiky leaves, dotted". Only when every one of them is known. */
 function pieces(english: string, keep: (s: string) => boolean): string | null {

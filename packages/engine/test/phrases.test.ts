@@ -23,6 +23,8 @@ describe("everything the puzzles hand to the screens", () => {
   it("puts short things together, and leaves sentences it does not know alone", () => {
     expect(banglaShape("3 driftwood, 1 flint")).toBe("3 ভেসে আসা কাঠ, 1 চকমকি");
     expect(banglaShape("Blue, spiky leaves, dotted")).toBe("নীল, কাঁটাওয়ালা পাতা, ফোঁটাওয়ালা");
+    expect(banglaShape("bread 1")).toBe("রুটি 1");
+    expect(banglaShape("1 plate")).toBe("1টা প্লেট");
     expect(banglaShape("cracked blue boat")).toBe("ফাটা নীল নৌকা");
     expect(banglaShape("Hello, water")).toBeNull();
     expect(banglaShape("I was here, same as ever, until nine.")).toBeNull();
