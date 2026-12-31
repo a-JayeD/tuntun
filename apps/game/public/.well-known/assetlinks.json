@@ -1,0 +1,6 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "app.tuntun.game", "sha256_cert_fingerprints": ["BC:0F:72:D9:38:46:B8:50:A1:BA:B2:E4:4D:B1:3D:CD:46:0A:DA:2D:FC:3D:C5:49:62:DF:BC:BA:F2:0B:B5:E4"] }
+  }
+]

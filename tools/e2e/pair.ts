@@ -30,9 +30,9 @@ export class Seat {
   id(id: string) { return this.page.locator(`[data-testid="${id}"]`).locator("visible=true").last(); }
   async tap(id: string, timeout = 15_000) { await this.id(id).click({ timeout }); }
   async has(id: string) { return (await this.id(id).count()) > 0; }
-  async signIn(path = "/") {
+  async signIn(path = "/start") {
     await this.page.goto(path);
-    if (path === "/") { await this.tap("skip-opening"); await this.tap("begin"); }
+    if (path === "/start") { await this.tap("skip-opening"); await this.tap("begin"); }
     await this.id("name").fill(this.name);
     await this.tap("submit");
     await this.tap("save-look");

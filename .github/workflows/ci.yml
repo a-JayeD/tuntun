@@ -65,7 +65,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: mkdir -p apps/game/dist && echo '<!doctype html>' > apps/game/dist/index.html
+      - run: mkdir -p apps/game/dist && echo '<!doctype html><title>front</title>' > apps/game/dist/index.html && echo '<!doctype html><title>game</title>' > apps/game/dist/app.html
       - run: pnpm test:campaign
 
   build:

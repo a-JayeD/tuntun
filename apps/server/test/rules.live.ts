@@ -9,8 +9,11 @@ const fresh = () => `p${crypto.randomUUID().slice(0, 12)}@example.test`;
 
 describe("pages and files", () => {
   it("gives page addresses the app, and never dresses a missing file up as a page", async () => {
-    const home = await fetch(`${base}/`), page = await fetch(`${base}/i/ABCD-EFGH?from=a`), gone = await fetch(`${base}/_expo/static/js/web/last-week.js`);
+    const home = await fetch(`${base}/start`), page = await fetch(`${base}/i/ABCD-EFGH?from=a`), gone = await fetch(`${base}/_expo/static/js/web/last-week.js`);
     expect(home.status).toBe(200);
+    const front = await fetch(`${base}/`);
+    expect(front.status).toBe(200);
+    expect(await front.text()).not.toBe(await home.clone().text());
     expect(page.status).toBe(200);
     expect(await page.text()).toBe(await home.text());
     expect(page.headers.get("cache-control")).not.toMatch(/immutable/);

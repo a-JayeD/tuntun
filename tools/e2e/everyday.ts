@@ -16,7 +16,7 @@ const headers = { "x-tuntun-client": "web" };
 
 await part("join", async () => {
   const p1 = await Seat.open(browser, base, "Mira"), p2 = await Seat.open(browser, base, "Ash", "upright");
-  await p2.page.goto("/"); check("a phone held upright is asked to turn", await until(() => p2.has("turn-phone"))); if (arg("shots")) await p2.shot(`${arg("shots")}/turn.png`);
+  await p2.page.goto("/start"); check("a phone held upright is asked to turn", await until(() => p2.has("turn-phone"))); if (arg("shots")) await p2.shot(`${arg("shots")}/turn.png`);
   await p2.page.setViewportSize({ width: 844, height: 390 }); check("turning it is enough", await until(async () => !(await p2.has("turn-phone"))));
   await p1.signIn(); await p1.id("atlas").waitFor(); await p1.tap("new-duo"); await p1.id("invite-code").waitFor(); const number = (await p1.id("invite-code").innerText()).trim(); check("the invitation is two digits", /^[1-9]\d$/.test(number), number); if (arg("shots")) await p1.shot(`${arg("shots")}/number.png`);
   await p2.signIn(); await p2.id("atlas").waitFor(); await p2.page.goto("/together"); await p2.id("code").fill([...number].map((d) => String.fromCharCode(0x9e6 + Number(d))).join("")); check("Bangla digits work too", (await p2.id("code").inputValue()) === number); await p2.tap("join-code");
@@ -52,7 +52,7 @@ await part("desktop", async () => {
   // Give the guest an account, close everything, and come back somewhere else.
   const email = `t${Date.now()}@example.com`, claimed = await p1.ctx.request.post("/api/auth/claim", { headers, data: { email, password: "a-long-test-passphrase" } }); check("a guest can keep their progress with an account", claimed.ok(), { status: claimed.status() });
   const stage = (await p2.view())!.view!.stage!.id; await p1.ctx.close(); check("the partner is told and the game waits", await until(async () => !!(await p2.view())?.paused, 40_000));
-  const p3 = await Seat.open(browser, base, "Mira"); await p3.page.goto("/"); await p3.tap("skip-opening"); await p3.tap("have-account"); await p3.id("email").fill(email); await p3.id("password").fill("a-long-test-passphrase"); await p3.tap("submit");
+  const p3 = await Seat.open(browser, base, "Mira"); await p3.page.goto("/start"); await p3.tap("skip-opening"); await p3.tap("have-account"); await p3.id("email").fill(email); await p3.id("password").fill("a-long-test-passphrase"); await p3.tap("submit");
   await p3.id("atlas").waitFor(); check("settings came along to the new device", (await p3.page.evaluate(() => (globalThis as any).__settings && fetch("/api/me").then((r) => r.json()).then((r) => r.me.settings.graphics.quality))) === "medium");
   await p3.tap("to-lobby", 20_000); const back = async () => (await p3.view())?.view?.stage?.id === stage; if (!(await until(back, 4000))) { if (await p3.has("start")) await p3.tap("start"); if (await p3.has("play")) await p3.tap("play"); if (await until(() => p3.has("intro-go"), 8000)) await p3.tap("intro-go"); }
   if (await until(() => p3.has("resume"), 5000)) await p3.tap("resume"); // it was paused from the menu when the first device went

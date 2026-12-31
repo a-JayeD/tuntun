@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { isApp } from "../lib/install";
+import { installed } from "../lib/fullscreen";
 import { words } from "../lib/words";
 import { useSession } from "../state/session";
 import { Backdrop } from "../ui/backdrop";
@@ -43,7 +43,7 @@ export default function Landing() {
           <Rise delay={140} style={{ maxWidth: 380, width: sp.short ? Math.min(300, sp.w * 0.42) : "100%", gap: sp.short ? 9 : 11, marginTop: sp.short ? 46 : 0 }}>
             <Btn kind="gold" title={status === "in" ? `Continue as ${me?.name}` : "Begin the journey"} onPress={start} testID="begin" />
             {status === "in" ? <Btn title="Replay the opening" icon="replay" onPress={() => setLine(0)} /> : <Btn title="I have an account" style={veil} onPress={() => go.push("/enter?mode=login")} testID="have-account" />}
-            {isApp() ? null : <Btn icon="download" title="Get the phone app" style={veil} onPress={() => go.push("/get" as never)} testID="get-app" />}
+            {installed() ? null : <Btn icon="download" title="Get the phone app" style={veil} onPress={() => { window.location.href = "/"; }} testID="get-app" />}
             {status === "offline" ? <T size={15.5} color={C.lamp}>We can't reach the network just now. Your journeys are safe.</T> : <T size={15} color={C.text} style={[st.shadow, { opacity: 0.85 }]}>For two players, each on their own phone or computer.</T>}
           </Rise>
           <IconBtn icon="gear" label="Settings" onPress={() => go.push("/settings")} style={{ position: "absolute", right: 16 + i.right, top: 14 + i.top, backgroundColor: s.panel }} />

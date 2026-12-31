@@ -30,7 +30,7 @@ async function look(p: Seat, name: string) {
 }
 try {
   const a = await Seat.open(browser, base, "Mira", size); // Somebody new.
-  await a.page.goto("/"); await sleep(2500); await look(a, "01-opening"); await a.tap("skip-opening"); await look(a, "02-landing");
+  await a.page.goto("/start"); await sleep(2500); await look(a, "01-opening"); await a.tap("skip-opening"); await look(a, "02-landing");
   await a.tap("begin"); await look(a, "03-enter"); await a.id("name").fill("Mira"); await a.tap("submit"); await a.id("save-look").waitFor(); await look(a, "04-look");
   await a.tap("save-look"); await a.id("atlas").waitFor(); await sleep(600); await look(a, "05-map-alone");
   await a.page.goto("/together"); await look(a, "06-together"); if (await a.has("new-duo")) { await a.tap("new-duo"); await look(a, "07-invite"); }

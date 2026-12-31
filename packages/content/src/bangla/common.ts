@@ -32,16 +32,6 @@ export const banglaShared = {
   "Tell your partner this number, or send them the link.": "এই নম্বরটা partner-কে বলো, অথবা link পাঠিয়ে দাও।",
   "Every number is in use just now. Send the link instead.": "এই মুহূর্তে সব নম্বর ব্যস্ত। Link পাঠিয়ে দাও।",
   "They typed your number. Is this who you are waiting for?": "তোমার নম্বরটা লিখেছে। এর জন্যই কি অপেক্ষা করছ?",
-  // Getting the app
-  "Download the app and open the file. Your progress is the same as on the web if you sign in with an account.": "App-টা download করে file-টা খোলো। Account দিয়ে sign in করলে web আর app-এ একই progress থাকবে।",
-  "Open tuntun.apk when the download is done.": "Download শেষ হলে tuntun.apk খোলো।",
-  "If your phone asks, allow your browser to install apps.": "ফোন জিজ্ঞেস করলে browser-কে app install করার অনুমতি দাও।",
-  "Tap Install, then open Tuntun.": "Install চাপো, তারপর Tuntun খোলো।",
-  "Or put the web version on your home screen, without downloading anything.": "অথবা কিছু download না করেই web version-টা home screen-এ রাখো।",
-  "Apple only allows apps from its own store, so add the game to your home screen. It opens full screen, like an app.": "Apple নিজের store ছাড়া app install করতে দেয় না, তাই game-টা home screen-এ যোগ করো। App-এর মতোই পুরো screen জুড়ে খুলবে।",
-  "Open this page in Safari.": "এই page-টা Safari-তে খোলো।",
-  "Tap Share, then Add to Home Screen.": "Share চাপো, তারপর Add to Home Screen।",
-  "Open Tuntun from your home screen and hold the phone sideways.": "Home screen থেকে Tuntun খুলে ফোনটা আড়াআড়ি করে ধরো।",
   // Holding the phone
   "Turn your phone sideways": "ফোনটা পাশ ফিরিয়ে ধরো",
   "Tuntun is played with the phone held sideways.": "টুনটুন খেলতে ফোনটা আড়াআড়ি করে ধরতে হয়।",

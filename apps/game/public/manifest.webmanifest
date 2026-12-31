@@ -3,7 +3,7 @@
   "short_name": "Tuntun",
   "description": "A 3D story adventure for exactly two people. Each of you sees half of every problem, so you have to talk.",
   "id": "/",
-  "start_url": "/",
+  "start_url": "/start",
   "scope": "/",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
