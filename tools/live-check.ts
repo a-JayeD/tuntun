@@ -1,7 +1,7 @@
 /**
  * Plays one chapter on a published game, as two guests, over the public internet:
- *   npx tsx tools/live-check.ts https://tuntun.example.workers.dev [chapter 1]
- * It leaves two guest players and one finished journey behind, which is why it plays once and no more.
+ *   npx tsx tools/live-check.ts https://tuntun.example.workers.dev [--no-chapter]
+ * It leaves three guest players and one journey behind, which is why it plays once and no more.
  */
 import { Agent } from "node:https";
 import { Player, begin, duo, play, sleep } from "../apps/server/test/player";
@@ -17,8 +17,14 @@ check("the server answers", health.ok, `voice ${health.voice ? "on" : "not set u
 const { p1, p2, duoId } = await duo(base, "Test One", "Test Two");
 check("two guests share a room", p1.lobby?.members.length === 2 && p2.lobby?.members.length === 2);
 
-const stranger = new Player(base);
-check("nobody gets in without signing in", (await stranger.ticket(duoId)).status === 401 && (await stranger.api("POST", `/duos/${duoId}/voice`)).status === 401);
+const nobody = new Player(base), stranger = await Player.guest(base, "Test Stranger"), voice = (p: Player) => p.api("POST", `/duos/${duoId}/voice`);
+check("nobody gets in without signing in", (await nobody.ticket(duoId)).status === 401 && (await voice(nobody)).status === 401);
+check("another player cannot get in either", (await stranger.ticket(duoId)).status === 404 && (await voice(stranger)).status === 404);
+if (health.voice) {
+  const [a, b] = await Promise.all([voice(p1), voice(p2)]);
+  check("both get a key to the same voice room", a.status === 200 && b.status === 200 && a.data.meetingId === b.data.meetingId && a.data.authToken !== b.data.authToken, `status ${a.status} and ${b.status}`);
+}
+if (process.argv.includes("--no-chapter")) { p1.leave(); p2.leave(); console.log(bad ? `${bad} failed.` : "All passed."); process.exit(bad ? 1 : 0); }
 
 await begin(p1, p2, { chapter: 1 });
 const trips: number[] = [], act = p1.act.bind(p1);

@@ -54,7 +54,7 @@ Read this part first.
 | 17 | Push to talk | **Partly** | Silent, heard while V is held, silent again. Over the stand-in call. |
 | 18 | Mute and deafen | **Partly** | Muting is shown to the partner and sends nothing. Deafening silences this side only. Over the stand-in call. |
 | 19 | Voice reconnects | **Partly** | Comes back by itself after nine seconds without a network, and after a refresh. Over the stand-in call. |
-| 20 | Private access is restricted | **Passed** on our side | The server gives a voice token only to a signed-in member of that duo; a stranger gets 404. Tokens last six hours, belong to one room, and allow a microphone only. |
+| 20 | Private access is restricted | **Passed** on our side | The server gives a voice token only to a signed-in member of that duo; a stranger gets 404. Checked on the published game too. Tokens last six hours, belong to one room, and allow a microphone only. |
 
 **About the voice results.** Two separate things were done:
 
@@ -100,6 +100,7 @@ Read this part first.
 | Everyday actions (`tools/e2e/everyday.ts`) | 30 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
 | Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
+| Published game: who can reach the voice room (`tools/live-check.ts --no-chapter`) | 5 checks passed |
 | Published game: invitation, lobby and first scene in two browsers | Passed, no page errors |
 | Release web build, Worker bundle | Builds; no test hooks inside |
 | Android and iOS JavaScript bundles, native projects | Build and generate |
@@ -110,8 +111,8 @@ It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its 
 
 - **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
 - **Not played there:** Chapters 2 to 5. They passed on the same code locally.
-- **Voice is off there** until `RTK_API_TOKEN` is stored as a secret of the Worker. The game says so, and chat, quick phrases and pings work without it.
-- These checks left four guest players behind, called Test One to Test Four, and two journeys.
+- **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Whether sound arrives is still unproven, for the reason at the top of this page: on the test machine the call never became audible, and the game said "Finding your voices again".
+- These checks left twelve guest players behind, all with names beginning "Test", and five journeys.
 
 ## Problems these tests found, now fixed
 
@@ -128,7 +129,7 @@ It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its 
 
 ## Running it again
 
-After publishing, play one chapter on the real thing (it leaves two guest players behind):
+After publishing, play one chapter on the real thing (it leaves three guest players behind):
 
 ```bash
 npx tsx tools/live-check.ts https://tuntun.<your-subdomain>.workers.dev
