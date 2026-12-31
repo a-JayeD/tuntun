@@ -4,15 +4,18 @@
 # number, and the two of them play as far as the first puzzle. That leaves two guests on the server.
 set -uo pipefail
 app=app.tuntun.game n=0 ok=0 blind=0 pid="" partner=""
-# A phone of modest size, held sideways: 800 by 360. That is also less for the emulator to draw.
-W=1600 H=720
+# A phone of modest size, held sideways: 800 by 360, with as few dots as possible, because the emulator has no graphics chip.
+W=800 H=360
 mkdir -p screens
 note() { echo "[$SECONDS s] $*"; }
-picture() { n=$((n + 1)); timeout 30 adb exec-out screencap -p > "screens/$(printf %02d $n)-$1.png"; note "picture $1"; }
+picture() { [ "$(timeout 20 adb shell pidof $app)" = "$pid" ] || note "it is not running any more"; n=$((n + 1)); timeout 30 adb exec-out screencap -p > "screens/$(printf %02d $n)-$1.png"; note "picture $1"; }
 finish() {
   [ -n "$partner" ] && { kill $partner 2>/dev/null; cat partner.log; }
   [ -n "$pid" ] && [ "$(timeout 20 adb shell pidof $app)" = "$pid" ] || { note "The app closed at some point."; ok=1; }
   timeout 60 adb logcat -d > screens/log.txt
+  # Why Android ended it, if it did: a crash, no answer for too long, or no memory left.
+  grep -E "ANR in|Killing [0-9]+:|am_kill|am_anr|lowmemorykiller|Fatal signal|has died|Reason: |F DEBUG|CPU usage from|Force finishing" screens/log.txt | cut -c1-260 | tail -40
+  timeout 20 adb shell "free -m | head -3; dumpsys meminfo $app | grep -E 'TOTAL|Native Heap|GL mtrack|EGL' | head -6"
   grep -E "Process: $app" -B1 -A14 screens/log.txt | cut -c1-300 | head -60; grep -E "ReactNativeJS: " screens/log.txt | cut -c1-300 | tail -15
   # Small copies in the log, so that they can be looked at without downloading anything.
   for f in screens/*.png; do echo "BEGIN $(basename "$f" .png)"; python3 -c "import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((900,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=55); print(base64.b64encode(b.getvalue()).decode())" "$f"; echo "END"; done
@@ -44,11 +47,13 @@ P
 type() { timeout 20 adb shell input text "$1"; sleep 1; timeout 20 adb shell input keyevent 66; sleep 2; }
 
 if [ "${SIGN_IN:-false}" = true ]; then npx tsx tools/partner.ts "$PUBLIC_URL" host 800 > partner.log 2>&1 & partner=$!; fi
-adb shell wm size 720x1600; adb shell wm density 320; adb shell settings put global hide_error_dialogs 1
+adb shell wm size 360x800; adb shell wm density 160
+# Android explains full screen once, on top of the app, and that would swallow the first taps.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r emulator.apk || { ok=1; exit 1; }
 sleep 15; adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 >/dev/null
-sleep 25; pid=$(adb shell pidof $app); adb shell dumpsys window displays | grep -m1 -oE "cur=[0-9]+x[0-9]+"; picture opening
+sleep 25; pid=$(adb shell pidof $app); note "running as $pid"; adb shell dumpsys window displays | grep -m1 -oE "cur=[0-9]+x[0-9]+"; picture opening
 tap "Skip the opening" 0.896 0.094; picture landing
 tap "Begin the journey" 0.777 0.332; picture name
 if [ "${SIGN_IN:-false}" = true ]; then
