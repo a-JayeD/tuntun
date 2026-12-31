@@ -7,6 +7,7 @@ import { IMFellEnglish_400Regular_Italic } from "@expo-google-fonts/im-fell-engl
 import { Kalam_400Regular } from "@expo-google-fonts/kalam/400Regular";
 import { YoungSerif_400Regular } from "@expo-google-fonts/young-serif/400Regular";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { Stack, usePathname, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -15,6 +16,7 @@ import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useSoundHost } from "../audio/useSoundHost";
+import { WEB } from "../lib/platform";
 import { room, useRoom } from "../state/room";
 import { useSession, useSettings } from "../state/session";
 import { BANGLA_FONTS } from "../ui/bangla-font";
@@ -46,7 +48,8 @@ function Shell() {
   const signedIn = useSession((s) => s.status === "in"), hasRoom = useRoom((s) => !!s.duoId), { access } = useSettings();
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider>
-      <StatusBar style="light" />
+      {/* Nothing of the phone's own over the story: a swipe from the edge brings the clock and the buttons back for a moment. */}
+      <StatusBar style="light" hidden={!WEB} />{WEB ? null : <NavigationBar hidden />}
       <View style={{ flex: 1, backgroundColor: C.deep }}>
         <Stack screenOptions={{ headerShown: false, animation: access.reduceMotion ? "none" : "fade", contentStyle: { backgroundColor: C.deep } }}>
           <Stack.Protected guard={signedIn}>
