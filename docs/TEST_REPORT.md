@@ -2,7 +2,7 @@
 
 31 December 2026. This says what was checked, how, and what was not. "Passed" means somebody or something actually did it and looked at the result.
 
-**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. It has never run on a real phone, and nobody has yet heard another person through it.
+**In short:** the game can be played from start to finish by two people in web browsers, all five chapters. It is published, and a whole chapter has been played on the published copy. Two people have talked to each other through it. It has never run as an installed app on a phone.
 
 ## What is still unproven
 
@@ -10,7 +10,8 @@ Read this part first.
 
 | | Why | What settles it |
 | --- | --- | --- |
-| **Hearing each other through RealtimeKit** | The machine this was built on cannot reach Cloudflare's media servers. Joining a real call was tested, and works; sound arriving was not. | Two devices, the published game, two minutes of talking |
+| **Voice on each kind of device** | Two players heard each other on the published game, but which devices and browsers they used was not written down. | The same two minutes of talking on a computer, an Android phone and an iPhone, noting which is which |
+| **Push to talk, mute, deafen and reconnecting on a real call** | They passed over a stand-in call. The two players reported that voice works, not each of these. | Trying each one during a real call |
 | **Android and iPhone apps** | No Android SDK, Mac or phone was available. The code bundles for both, and both native projects generate. Neither has been compiled or opened. | An EAS build, installed on one phone of each kind |
 | **How long a chapter takes people** | Only bots have played. They finish in two to six minutes because they never talk, look around or wonder. 25 to 40 minutes is a design estimate. | Two people playing Chapter 1 |
 | **How it runs on a real graphics chip** | Tests drew the 3D world in software. The game lowers its own detail when it is slow, but that was only seen working in software too. | Opening it on an ordinary phone |
@@ -47,7 +48,7 @@ Read this part first.
 
 | # | Test | Result | How it was checked |
 | --- | --- | --- | --- |
-| 13 | Both hear each other | **Partly** | See the note below. |
+| 13 | Both hear each other | **Passed**, as reported by the players | Two people on the published game, 31 December 2026. Cloudflare's own record shows both in the same private room at the same time. |
 | 14 | Microphones on desktop browsers | **Partly** | Chromium with its built-in test microphone. No physical microphone; no other browser. |
 | 15 | Microphones on Android | **Not tested** | |
 | 16 | Microphones on iOS | **Not tested** | |
@@ -56,7 +57,7 @@ Read this part first.
 | 19 | Voice reconnects | **Partly** | Comes back by itself after nine seconds without a network, and after a refresh. Over the stand-in call. |
 | 20 | Private access is restricted | **Passed** on our side | The server gives a voice token only to a signed-in member of that duo; a stranger gets 404. Checked on the published game too. Tokens last six hours, belong to one room, and allow a microphone only. |
 
-**About the voice results.** Two separate things were done:
+**About the voice results.** Before two people tried it for real, two separate things were done:
 
 1. *With the real service:* two browsers used real tokens from a real RealtimeKit app, joined the same room, and each saw the other arrive. The sound itself needs network routes that the test machine does not have, so the call never became audible there. The game reported this correctly and kept retrying.
 2. *With a stand-in:* the two pages were joined by a direct WebRTC call instead (`tools/e2e/stand-in.ts`). Real sound from a made-up microphone crossed between them, through the game's own microphone, mute, push-to-talk, deafen, meter and recovery code. All 11 checks passed. This proves our side, not RealtimeKit's.
@@ -111,7 +112,7 @@ It runs at <https://tuntun.aliarmanjayed1245.workers.dev>: one Worker, with its 
 
 - **Played there:** all of Chapter 1 by two guests over the public internet, with one of them dropped in the middle and brought back. It took 103 seconds with no refused moves, was saved in Neon, and opened Chapter 2. An action took about a quarter of a second to be answered, measured from a machine in the United States; players near Singapore should see less.
 - **Not played there:** Chapters 2 to 5. They passed on the same code locally.
-- **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Whether sound arrives is still unproven, for the reason at the top of this page: on the test machine the call never became audible, and the game said "Finding your voices again".
+- **Voice is switched on there.** Both players are given a key to the same private room, another player gets 404, somebody not signed in gets 401, and Cloudflare's voice service accepted both browsers. Two people then talked to each other through it. (On the test machine, which cannot reach the media servers, the game says "Finding your voices again" and keeps trying.)
 - These checks left twelve guest players behind, all with names beginning "Test", and five journeys.
 
 ## Problems these tests found, now fixed
