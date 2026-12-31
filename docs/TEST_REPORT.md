@@ -97,7 +97,7 @@ Read this part first.
 | Live server rules (`LIVE=rules`) | 19 passed |
 | Server killed mid-puzzle (`LIVE=crash`) | 1 passed |
 | All eighteen chapters over raw connections (`LIVE=campaign`) | 18 passed |
-| Chapters 1 to 18 in two phone-sized browsers (`pnpm test:e2e --size phone`) | 18 passed, no page errors, no leftover English |
+| Chapters 1 to 18 in two phone-sized browsers (`pnpm test:e2e --size phone`) | 18 passed, no page errors, no English left on screen but the two torn-page puzzles, which are about English letters |
 | Chapters 7, 9 and 18 in two desktop browsers | 3 passed |
 | Each of the 53 new stages alone, in two phone-sized browsers | 53 passed |
 | Chapter 1 on a small phone held sideways (667×320), and over a slow line | Passed, before this update |
