@@ -27,7 +27,7 @@ export const Head = ({ children }: { children: ReactNode }) => <T face="bold" si
 export function Bar({ label, value, max = 100, tone = C.brass, text, mark }: { label: string; value: number; max?: number; tone?: string; text?: string; mark?: [number, number] }) {
   const k = Math.max(0, Math.min(1, value / max));
   return (
-    <View accessibilityLabel={`${words(label)}: ${text ? words(text) : `${Math.round(k * 100)} percent`}`} style={{ gap: 4, alignSelf: "stretch" }}>
+    <View accessibilityLabel={`${words(label)}: ${words(text ?? `${Math.round(k * 100)} percent`)}`} style={{ gap: 4, alignSelf: "stretch" }}>
       <Row style={{ justifyContent: "space-between" }}><T size={15.5}>{label}</T><T size={15.5} face="bold">{text ?? `${Math.round(k * 100)}%`}</T></Row>
       <View style={{ height: 13, borderRadius: 7, backgroundColor: "#0a1722", overflow: "hidden" }}>{mark ? <View style={{ position: "absolute", left: `${(mark[0] / max) * 100}%`, width: `${((mark[1] - mark[0]) / max) * 100}%`, top: 0, bottom: 0, backgroundColor: "rgba(127,199,138,0.35)" }} /> : null}<View style={{ height: "100%", width: `${k * 100}%`, borderRadius: 7, backgroundColor: tone }} /></View>
     </View>

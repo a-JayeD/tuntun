@@ -91,7 +91,7 @@ Read this part first.
 | Check | Result |
 | --- | --- |
 | Types, lint, asset list, sounds | Clean: 218 files, 32.6 MB |
-| Bangla (`pnpm bangla --check`) | None of 2,745 texts without it, the server's own messages included |
+| Bangla (`pnpm bangla --check`) | None of 2,744 texts without it, the server's own messages included |
 | Unit tests (`pnpm test`), among them every phrase the puzzles of all eighteen chapters hand to the screens | 228 passed |
 | Bot games of Chapters 6 to 18, 75 of each | 975 finished, none stuck |
 | Live server rules (`LIVE=rules`) | 19 passed |
