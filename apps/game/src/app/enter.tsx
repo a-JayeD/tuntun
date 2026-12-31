@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TOUCH } from "../lib/platform";
 import { useSession } from "../state/session";
 import { Backdrop } from "../ui/backdrop";
 import { Btn, Field, IconBtn, Note, Panel, Pick, T, Title, useTask } from "../ui/kit";
@@ -31,7 +32,7 @@ export default function Enter() {
           <Panel style={{ width: "100%", maxWidth: 440, gap: short ? 11 : 16 }} pad={short ? 16 : 22}>
             <Title size={27}>{claiming ? "Keep your progress" : mode === "login" ? "Welcome back" : "Who is travelling?"}</Title>
             {claiming ? <T color={C.mute}>Add an email and password, and this traveller will be waiting on any device you sign in on.</T> : <Pick<Mode> label="" value={mode} onChange={(m) => { setMode(m); setBad({}); task.setError(null); }} small options={[{ value: "guest", label: "Just play" }, { value: "register", label: "New account" }, { value: "login", label: "Sign in" }]} />}
-            {!claiming && mode !== "login" ? <Field label="Your name" value={name} onChangeText={setName} maxLength={20} autoFocus error={bad.name} placeholder="What should they call you?" autoComplete="nickname" testID="name" onSubmitEditing={mode === "guest" ? submit : undefined} /> : null}
+            {!claiming && mode !== "login" ? <Field label="Your name" value={name} onChangeText={setName} maxLength={20} autoFocus={!TOUCH} error={bad.name} placeholder="What should they call you?" autoComplete="nickname" testID="name" onSubmitEditing={mode === "guest" ? submit : undefined} /> : null}
             {mode !== "guest" ? <>
               <Field label="Email" value={email} onChangeText={setEmail} error={bad.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" testID="email" />
               <Field label="Password" value={password} onChangeText={setPassword} error={bad.password} secureTextEntry autoComplete={mode === "login" ? "current-password" : "new-password"} help={mode === "register" ? "Eight characters or more." : undefined} testID="password" onSubmitEditing={submit} />

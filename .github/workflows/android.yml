@@ -32,16 +32,18 @@ jobs:
         run: npx expo prebuild --platform android --no-install
         working-directory: apps/game
       - name: Build
-        # Twice: once with the emulator's kind of processor for trying it out, and once without, for phones. The second takes a minute.
+        # Twice: once with the emulator's kind of processor for trying it out, and once without, for phones. A branch only needs the first.
         run: |
           mkdir -p ../../../out
-          for kind in "emulator arm64-v8a,armeabi-v7a,x86_64" "tuntun arm64-v8a,armeabi-v7a"; do set -- $kind
+          for kind in $KINDS; do set -- ${kind/:/ }
             ./gradlew :app:assembleRelease --console=plain -PreactNativeArchitectures=$2 -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g"
             cp app/build/outputs/apk/release/app-release.apk ../../../out/$1.apk
           done
           cd ../../../out && ls -l && sha256sum *.apk
         working-directory: apps/game/android
+        env: { KINDS: "${{ startsWith(github.ref, 'refs/tags/') && 'emulator:x86_64 tuntun:arm64-v8a,armeabi-v7a' || 'emulator:x86_64' }}" }
       - uses: actions/upload-artifact@v6
+        if: startsWith(github.ref, 'refs/tags/')
         with: { name: tuntun-apk, path: out/tuntun.apk, compression-level: 0 }
       - uses: actions/upload-artifact@v6
         with: { name: emulator-apk, path: out/emulator.apk, compression-level: 0, retention-days: 3 }
@@ -55,6 +57,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with: { name: emulator-apk }
+      - run: pip install --break-system-packages --quiet pillow
       - name: Let the emulator use the processor directly
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2

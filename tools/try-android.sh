@@ -11,7 +11,8 @@ tap() {
     if at=$(python3 - "$1" <<'P'
 import re, sys, xml.etree.ElementTree as X
 want = sys.argv[1].lower()
-for e in X.parse("screens/ui.xml").iter("node"):
+# A box and its caption have the same name: prefer the box.
+for e in sorted(X.parse("screens/ui.xml").iter("node"), key=lambda e: "EditText" not in e.get("class", "")):
     if want in (e.get("content-desc", "") + "|" + e.get("text", "") + "|" + e.get("resource-id", "") + "|" + e.get("hint", "")).lower():
         a, b, c, d = map(int, re.findall(r"\d+", e.get("bounds")))
         if c > a and d > b: print((a + c) // 2, (b + d) // 2); sys.exit(0)
@@ -37,5 +38,5 @@ grep -E "FATAL EXCEPTION|Fatal signal|ReactNativeJS: .*(Error|Invariant)" -A14 s
 [ -n "$(adb shell pidof $app)" ] || { echo "The app is not running any more."; ok=1; }
 grep -qE "FATAL EXCEPTION|Fatal signal" screens/log.txt && ok=1
 # Small copies in the log, so that they can be looked at without downloading anything.
-for f in screens/*.png; do echo "BEGIN $(basename "$f" .png)"; convert "$f" -resize 760x -quality 55 jpg:- | base64 -w 0; echo; echo "END"; done
+for f in screens/*.png; do echo "BEGIN $(basename "$f" .png)"; python3 -c "import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((900,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=55); print(base64.b64encode(b.getvalue()).decode())" "$f"; echo "END"; done
 exit $ok
