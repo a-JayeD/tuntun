@@ -217,7 +217,7 @@ const solvers: Record<string, Solver> = {
   },
 
   market: (a, b, _m, va, vb, cfg) => {
-    const ing = Object.keys(b.list).find((k) => b.have[k] < b.list[k])!;
+    const ing = Object.keys(b.list).find((k) => b.have[k] < b.list[k]); if (!ing) return wait(); // everything is bought; the last receipt is on its way
     const st = cfg.stalls.find((s: any) => s.ing === ing);
     const front = [st.at[0], st.at[1] + 1.3] as const;
     if (far(va, front, 0.7)) return go("A", front);
@@ -466,7 +466,7 @@ const solvers: Record<string, Solver> = {
   },
   match: (a, b, _m, _va, _vb, cfg) => { const t = cfg.things.find((x: any) => !a.cards.find((c: any) => c.id === x.id).done); void b; return a.mine === t.id ? act("B", "offer", { id: cfg.pairs[t.id] }) : act("A", "offer", { id: t.id }); },
   mosaic: (_a, b) => { const i = b.tiles.findIndex((t: any, k: number) => t.piece !== k); if (i >= 0) return act("B", "trade", { from: i, to: b.tiles[i].piece }); const r = b.tiles.findIndex((t: any) => t.rot); return r >= 0 ? act("B", "spin", { tile: r }) : act("A", "agree"); },
-  untangle: (a, b) => { if (b.calm < 62) return act("A", "hum"); const top = a.ropes.find((r: any) => !r.cut && !a.over.some(([, y]: [number, number]) => y === r.tint)); return act("B", "cut", { tag: top.tag }); },
+  untangle: (a, b, m) => { if (m.breath) { m.breath--; return wait(500); } if (b.calm < 62) { m.breath = 2; return act("A", "hum"); } const top = a.ropes.find((r: any) => !r.cut && !a.over.some(([, y]: [number, number]) => y === r.tint)); return act("B", "cut", { tag: top.tag }); },
   brew: (a, b) => {
     if (a.put) { const n = b.stirred[a.way]; return n < a.stirs ? act("B", "stir", { way: a.way }) : act("A", "taste"); }
     if (b.heat !== a.heat) return act("A", "fire", { dir: Math.sign(a.heat - b.heat) });

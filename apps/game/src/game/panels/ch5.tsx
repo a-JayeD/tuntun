@@ -91,7 +91,7 @@ export function LettersB({ v, mate }: PanelProps) {
 
 /* ---- 6. The heart */
 export function Heart({ v, mate, brief }: PanelProps) {
-  const { w, h } = useSpace(), S = Math.min(82, ((w > h ? 430 : w) - 90) / 4.4), left = v.side === "left";
+  const { w, h } = useSpace(), S = Math.min(h < 480 ? 54 : 82, ((w > h ? 430 : w) - 90) / 4.4), left = v.side === "left";
   if (v.phase === "pulse") return <View style={{ alignItems: "center", gap: 15 }}><T size={19} center>{words("It is beating. Take turns: you, then them, then you. Do not hurry it.")}</T><Tile a={{ type: "beat" }} label="Beat" size={190} on={!v.lastByMe} style={{ borderRadius: 100 }}><Svg width={130} height={118} viewBox="0 0 130 118"><Path d="M65 108Q8 70 10 36 14 8 40 10q18 2 25 20 7-18 25-20 26-2 30 26 2 34-55 72Z" fill={v.lastByMe ? "#7a3a35" : "#d2604c"} stroke="#f5d48c" strokeWidth={4} /></Svg></Tile><Bar label="Heartbeats" value={v.beats} max={v.of} text={`${v.beats} of ${v.of}`} tone={C.coral} /><T color={C.mute}>{v.lastByMe ? `${mate}'s turn` : "Your turn"}</T></View>;
   return <>
     {brief ? <T size={h < 480 ? 14 : 16.5} color={C.mute}>{brief}</T> : null}{brief && h < 480 ? null : <Say with={{ mate }}>{"Lamplight has to run from the left of the heart to the right. You can turn only your half, and you cannot see {mate}'s. Tell them which row your light reaches the middle on."}</Say>}
@@ -100,7 +100,7 @@ export function Heart({ v, mate, brief }: PanelProps) {
       <View style={{ gap: 3 }}>{Array.from({ length: v.rows }, (_, r) => <Row key={r} gap={3}>{v.tiles.slice(r * v.cols, r * v.cols + v.cols).map((t: any) => <Tile key={t.id} a={{ type: "rotate", tile: t.id }} label={`Row ${r + 1}, pipe ${(t.id % 6) + 1}, ${t.lit ? "lit" : "dark"}`} size={S} style={{ padding: 0, borderRadius: 7, width: S }}><Pipe bits={t.bits} lit={t.lit} S={S - 4} /></Tile>)}</Row>)}</View>
       {left ? <Edge n={v.rows} S={S} on={(r) => v.seam[r]} kind="seam" /> : <Edge n={v.rows} S={S} on={(r) => r === v.edge} kind="out" />}
     </Row>
-    <Note tone={v.seam.some(Boolean) ? "good" : "info"}>{v.seam.some(Boolean) ? `Light crosses the middle on row ${v.seam.map((x: boolean, i: number) => (x ? i + 1 : 0)).filter(Boolean).join(" and ")}.` : left ? "Your light does not reach the middle yet." : "No light has crossed over to you yet."}</Note>
+    <Note tone={v.seam.some(Boolean) ? "good" : "info"}>{v.seam.some(Boolean) ? `Light crosses the middle on row ${v.seam.map((x: boolean, i: number) => (x ? i + 1 : 0)).filter(Boolean).join(", ")}.` : left ? "Your light does not reach the middle yet." : "No light has crossed over to you yet."}</Note>
   </>;
 }
 const Edge = ({ n, S, on, kind }: { n: number; S: number; on(r: number): boolean; kind: "in" | "out" | "seam" }) => <View style={{ gap: 3 }}>{Array.from({ length: n }, (_, r) => <View key={r} style={{ width: 22, height: S, alignItems: "center", justifyContent: "center" }}>{kind === "seam" ? <T size={14} face="bold" color={on(r) ? C.lamp : C.dim}>{r + 1}</T> : on(r) ? <Icon name="right" size={20} color={C.lamp} /> : null}</View>)}</View>;
