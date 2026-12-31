@@ -14,5 +14,7 @@ export function words(english: string): string {
   const [, a, core, z] = /^(\s*)(.*?)(\s*)$/s.exec(english)!; out = bangla(core); if (out === core) out = banglaShape(core, isName) ?? core;
   if (known.size > 4000) known.clear(); known.set(english, (out = a + out + z)); return out;
 }
+/** Several short things for a screen reader, each in this player's language: "Plank 3, rotten". */
+export const labels = (...parts: (string | false | null | undefined)[]) => parts.filter((p): p is string => !!p).map(words).join(", ");
 /** The same for the game's own instructions, which are known to have one. */
 export const tell = (p: Phrase) => words(p);

@@ -1,4 +1,4 @@
-import { words } from "../../lib/words";
+import { labels, words } from "../../lib/words";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -13,7 +13,7 @@ const Wing = ({ up, done }: { up: boolean; done: boolean }) => <Svg width={44} h
 export function ChimeA({ v }: PanelProps) {
   return v.phase === "chime" ? <>
     <Say>Little wings are engraved around the lid. Up means a high note, down means a low one. The bells are in your partner's room.</Say>
-    <Row gap={6} wrap style={{ justifyContent: "center", padding: 12, borderRadius: 14, backgroundColor: "#6b4a26" }}>{v.pattern.map((p: number, i: number) => <View key={i} accessibilityLabel={words(`${i + 1}: ${p ? "wings up" : "wings down"}${i < v.played ? ", played" : ""}`)} style={{ alignItems: "center" }}><Wing up={!!p} done={i < v.played} /><T size={13} color="#f0d9a4">{i + 1}</T></View>)}</Row>
+    <Row gap={6} wrap style={{ justifyContent: "center", padding: 12, borderRadius: 14, backgroundColor: "#6b4a26" }}>{v.pattern.map((p: number, i: number) => <View key={i} accessibilityLabel={labels(`${i + 1}`, p ? "wings up" : "wings down", i < v.played && "played")} style={{ alignItems: "center" }}><Wing up={!!p} done={i < v.played} /><T size={13} color="#f0d9a4">{i + 1}</T></View>)}</Row>
     <Bar label="Notes the box has accepted" value={v.played} max={v.pattern.length} text={`${v.played} of ${v.pattern.length}`} tone={C.leaf} />
   </> : <>
     <Say>The latch is open. There is a key in its side, and only your partner can see the winding gauge.</Say>
@@ -69,7 +69,7 @@ export function GlyphsA({ v }: PanelProps) {
   const press = v.phase === "press";
   return <>
     <Say>{press ? "Four carvings, no labels. Your partner has a journal full of marks, and somewhere in it is the order to press these. Describe them." : "Three carvings light up above the door. The wheels that match them are downstairs."}</Say>
-    {press ? <Row wrap gap={short ? 7 : 12} style={{ justifyContent: "center" }}>{v.engraved.map((g: number, i: number) => <Tile key={g} a={{ type: "press", glyph: g }} label={`Carving ${i + 1}${v.pressed.includes(g) ? ", pressed" : ""}`} disabled={v.pressed.includes(g)} on={v.pressed.includes(g)} size={short ? 82 : 104} style={{ backgroundColor: "#565b5c" }}><Glyph id={g} size={short ? 60 : 76} color={v.pressed.includes(g) ? C.lamp : "#1d2323"} width={3.6} /></Tile>)}</Row>
+    {press ? <Row wrap gap={short ? 7 : 12} style={{ justifyContent: "center" }}>{v.engraved.map((g: number, i: number) => <Tile key={g} a={{ type: "press", glyph: g }} label={labels(`Carving ${i + 1}`, v.pressed.includes(g) && "pressed")} disabled={v.pressed.includes(g)} on={v.pressed.includes(g)} size={short ? 82 : 104} style={{ backgroundColor: "#565b5c" }}><Glyph id={g} size={short ? 60 : 76} color={v.pressed.includes(g) ? C.lamp : "#1d2323"} width={3.6} /></Tile>)}</Row>
       : <Row gap={14} style={{ justifyContent: "center" }}>{v.signs?.map((s: number, i: number) => <View key={i} style={{ alignItems: "center", gap: 4 }}><View accessibilityLabel={words(`Sign ${i + 1}: ${TIDE_NAMES[s]}`)} style={{ padding: 9, borderRadius: 12, backgroundColor: "#3b4445" }}><Tide id={s} size={72} color={C.lamp} width={3.4} /></View><T face="bold">{`Wheel ${i + 1}`}</T></View>)}</Row>}
   </>;
 }

@@ -608,4 +608,13 @@ export const banglaThings: Record<string, string> = {
   "chopping board": "কাটার তক্তা",
   "forward": "সামনে",
   "back": "পেছনে",
+  "driftwood": "ভেসে আসা কাঠ",
+  "filed": "রাখা হয়েছে",
+  "rotten": "পচা",
+  "boarded over": "তক্তা দেওয়া",
+  "you are here": "তুমি এখানে",
+  "played": "বাজানো হয়েছে",
+  "next": "এরপর",
+  "pressed": "চাপা হয়েছে",
+  "Nothing odd. I was on the quay mending nets by the harbour lamp, same as ever, until nine.": "অদ্ভুত কিছু না। বরাবরের মতো নটা পর্যন্ত ঘাটে বসে বন্দরের বাতির পাশে জাল সেলাই করছিলাম।",
 };

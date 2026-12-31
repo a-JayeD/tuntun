@@ -37,7 +37,7 @@ const SHAPES: Shape[] = Object.entries(banglaShapes).sort(([a], [b]) => letters(
     const before = en.slice(at, m.index), after = en.slice(m.index + m[0].length); names.push(m[1]); at = m.index + m[0].length;
     re += before.replace(/[.*+?^$()|[\]\\]/g, "\\$&") + (m[2] || COUNTED.test(after) || (n < 9 && / of $/.test(before)) ? "(\\d[\\d.,:]*)" : n < 5 ? "([^.!?…“”*]{0,44}?)" : "(.*?)");
   }
-  return { re: new RegExp(`^${re}${en.slice(at).replace(/[.*+?^$()|[\]\\]/g, "\\$&")}$`, "s"), names, bn, vague: n < 5 };
+  return { re: new RegExp(`^${re}${en.slice(at).replace(/[.*+?^$()|[\]\\]/g, "\\$&")}$`, "s"), names, bn, vague: n < 6 };
 });
 /** `keep` says which words are somebody's name and must stay as they are. */
 export function banglaShape(english: string, keep: (s: string) => boolean = () => false, deep = 0): string | null {
@@ -47,5 +47,18 @@ export function banglaShape(english: string, keep: (s: string) => boolean = () =
     if (vague && said.some((x, i) => x === m[i + 1] && /[a-z]/.test(x) && !keep(x))) continue;
     return names.reduce((s, n, i) => s.replaceAll(`{${n}}`, said[i]), bn);
   }
-  return null;
+  return pieces(english, keep);
+}
+const LOOKS = new Set(["red", "blue", "green", "gold", "white", "black", "yellow", "violet", "copper", "thick", "thin", "cracked", "striped", "plain"]);
+/** One short thing: "driftwood", "3 driftwood", "✓ Fire", "cracked blue boat". */
+function thing(s: string, keep: (s: string) => boolean): string | null {
+  if (!/[a-z]/.test(s) || keep(s)) return s;
+  const [, before, core, after] = /^((?:[✓·] ?|\d+ )?)(.*?)(\.?)$/s.exec(s)!, whole = bangla(core); if (whole !== core) return before + whole + (after && "।");
+  const all = core.split(" "); if (all.length < 2 || !all.slice(0, -1).every((w) => LOOKS.has(w.toLowerCase()))) return null;
+  const said = all.map(bangla); return said.some((w, i) => w === all[i]) ? null : before + said.join(" ") + (after && "।");
+}
+/** What the screens put together from short things: "3 driftwood, 1 flint", "blue, spiky leaves, dotted". Only when every one of them is known. */
+function pieces(english: string, keep: (s: string) => boolean): string | null {
+  const parts = english.split(/(, | {3})/), said = parts.map((p, i) => (i % 2 ? p : thing(p, keep)));
+  return said.includes(null) || said.every((p, i) => p === parts[i]) ? null : said.join("");
 }
