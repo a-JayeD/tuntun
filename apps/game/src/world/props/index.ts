@@ -9,6 +9,7 @@ import { ch2 } from "./ch2";
 import { ch3 } from "./ch3";
 import { ch4 } from "./ch4";
 import { ch5 } from "./ch5";
+import { story } from "./story";
 
 /** What a prop model may use while it is being built. */
 export interface Make {
@@ -23,7 +24,7 @@ export interface PropDef { r: number; h: number; make(m: Make): void }
 export type PropSet = Record<string, PropDef>;
 export interface BuiltProp { key: string; prop: Prop; object: THREE.Group; radius: number; height: number; usable: boolean; actor: Actor | null; actorId: string | null; update(l: Live): void }
 
-const SET: PropSet = { ...ch1, ...ch2, ...ch3, ...ch4, ...ch5 };
+const SET: PropSet = { ...ch1, ...ch2, ...ch3, ...ch4, ...ch5, ...story };
 export const PROP_KINDS = Object.keys(SET);
 export function buildProp(prop: Prop, q: Quality, key: string): BuiltProp {
   const def = SET[prop.kind] ?? SET.crate;

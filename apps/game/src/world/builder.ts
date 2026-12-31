@@ -26,6 +26,8 @@ export class Builder {
   readonly cues = new Map<string, () => void>();
   /** Creatures that belong to the place, by name, so that they can speak. */
   readonly actors = new Map<string, Creature>();
+  /** Those of them that are there in cutscenes too, so nobody has to stand in for them. */
+  readonly stays = new Set<string>();
   /** Where people stand in cutscenes: [x, z, heading]. Unset ones are arranged automatically. */
   marks: Marks = {};
   /** Puts a player somewhere the ground plane cannot express: on a rope, in a chamber that keeps changing. */

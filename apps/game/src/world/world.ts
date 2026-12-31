@@ -263,7 +263,7 @@ export class World {
     if (bird) { const a = this.actor("A")!, b = this.actor("B")!, by = a.object.visible ? a : b; const m = marks.tuntun; this.bird.target.set(m ? m[0] : by.object.position.x + 0.55, m ? m[2] : id === "c1-tuntun" ? 0 : 1.05, m ? m[1] : by.object.position.z + 0.25); this.bird.object.position.copy(this.bird.target); }
     let i = 0;
     for (const w of speakers) {
-      if (["A", "B", "tuntun", "narrator", "recording", "box"].includes(w)) continue;
+      if (["A", "B", "tuntun", "narrator", "recording", "box"].includes(w) || this.cur!.b.stays.has(w)) continue;
       const a = cast(w, this.q); if (!a) continue;
       this.extras.set(w, a); this.scene.add(a.object);
       const s = i % 2 ? 1 : -1; place(w, a, [s * (1.7 + Math.floor(i / 2) * 1.1), -0.5 - Math.floor(i / 2) * 0.5, s * -0.7]); i++;
@@ -366,7 +366,7 @@ export class World {
     const now = performance.now(), key = `${m.x.toFixed(2)},${m.z.toFixed(2)},${m.ry.toFixed(1)},${m.anim}`;
     if (now - this.sentAt > 100 && key !== this.sentKey && !locked) { this.sentAt = now; this.sentKey = key; this.hooks.moved?.({ x: m.x, z: m.z, ry: m.ry, anim: m.anim }); }
     /* What is in reach? */
-    let near: BuiltProp | null = null, nd = REACH;
+    let near: BuiltProp | null = null, nd = mine_ ? 99 : REACH;
     for (const p of this.props.values()) { if (!p.usable) continue; const d = Math.hypot(p.prop.x - m.x, p.prop.z - m.z) - (Math.cos(Math.atan2(p.prop.x - m.x, p.prop.z - m.z) - m.ry) > 0.3 ? 0.35 : 0); if (d < nd) { nd = d; near = p; } }
     this.setFocus(near?.prop.id ?? null);
     if (near) { this.marker.visible = true; this.marker.position.set(near.prop.x, 0, near.prop.z); this.marker.scale.setScalar((near.radius + 0.45) / 0.46 * (1 + Math.sin(this.live.t * 3.2) * 0.03)); } else this.marker.visible = false;
