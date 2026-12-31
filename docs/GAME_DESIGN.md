@@ -94,7 +94,7 @@ A worried, loyal, dented brass bird with one eye that lights slightly late. It r
 
 ## Two languages
 
-The story is written in English, and parts of it are told in Bangla with the English words people mix in anyway: what the two players' characters say, choices, objectives and hints. The narrator, the townspeople and everything a puzzle needs word for word (labels, documents, recordings, witnesses) stay in English, so that both players always read the same clue. Each player can turn the Bangla off under Settings → Reading. The lines are in `packages/content/src/bangla`, and a test fails if one is missing or no longer matches.
+The story is written in English, and parts of it are told in Bangla with the English words people mix in anyway: what the two players' characters say, choices, objectives and hints. The narrator, the townspeople and everything a puzzle needs word for word (labels, documents, recordings, witnesses) stay in English, so that both players always read the same clue. Each player can turn the Bangla off under Settings → Reading. The lines are in `packages/content/src/bangla`, the instructions inside each puzzle too, and a test fails if one is missing or no longer matches.
 
 ## Finding each other
 

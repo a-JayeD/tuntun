@@ -34,29 +34,20 @@ Voice needs a Cloudflare RealtimeKit app (10,000 minutes a month are included, w
 | Build the web app | `pnpm build:web` |
 | Publish the web app and Worker | `pnpm run deploy` |
 
-## Phones
+## Download or web
 
-The game is played with the phone held sideways.
+The site opens with two choices, and both are the same live game:
 
-- **Android:** download `tuntun.apk` from [the latest release](https://github.com/a-JayeD/tuntun/releases/latest), or use **Get the phone app** on the first page of the game. GitHub builds it, opens it on an emulator, and publishes it whenever a version tag is pushed:
+- **Download the game** (Android): `tuntun.apk`, about a quarter of a megabyte. It opens the live site full screen and sideways in the phone's own Chrome (a Trusted Web Activity), so it has the same 3D and voice, and every update of the site is in the app the next time it opens. The project is `apps/android`.
+- **Play on the web**: the game itself, at `/start`. On an iPhone, open it in Safari and use Share → **Add to Home Screen**.
 
-```bash
-git tag v0.2.1 && git push origin v0.2.1
-```
-
-- **iPhone:** open the game in Safari, tap Share, then **Add to Home Screen**. It opens full screen like an app. An app from Apple's store needs an Apple Developer account.
-
-To build with Expo instead, from `apps/game` (voice and 3D use native code, so Expo Go cannot run the game):
+Build the Android file again only when its name, icon or address changes. It needs Java, the Android SDK and your signing key ([how](docs/DEPLOYMENT.md#4-android-and-ios)):
 
 ```bash
-npx eas-cli build --platform android --profile preview
+./tools/android.sh
 ```
 
-```bash
-npx eas-cli build --platform ios --profile production
-```
-
-With Android Studio or Xcode installed you can also build locally with `npx expo run:android` or `npx expo run:ios`. A phone cannot reach `localhost`: set `EXPO_PUBLIC_API_URL` to your computer's address or to the published Worker.
+The game is played with the phone held sideways. `apps/game` can also be compiled as a fully native app with Expo, which a store release for iPhone would need.
 
 ## Tests
 

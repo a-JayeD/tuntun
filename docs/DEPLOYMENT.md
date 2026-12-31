@@ -104,16 +104,27 @@ npx tsx tools/live-check.ts https://tuntun.<your-subdomain>.workers.dev
 
 ### The Android download
 
-`.github/workflows/android.yml` builds the app on GitHub, with no other account. Pushing a tag such as `v0.2.1` builds it, opens it on an emulator, and publishes `tuntun.apk` on the Releases page only if it stayed open. The game's **Get the app** page always links to the newest one. Pushing a branch called `android/anything` builds and tries it without publishing.
+`apps/android` is a small app that opens the live site full screen in Chrome. Updating the site updates the app; nobody has to download it again. It lives at `/tuntun.apk`, inside `apps/game/public`.
 
-Two things to know:
+**The signing key** proves that a new file comes from you. It is not in this repository, and must never be: keep the folder `tuntun-signing` somewhere safe, with a second copy. If it is lost, people who have the app can never be given a new version of it.
 
-- **Where the app connects** is the repository variable `PUBLIC_URL` (Settings → Secrets and variables → Actions → Variables), or the address written in the workflow.
-- **The signature is not private.** The file is signed with the development key that comes with every React Native project. That is enough to install it and to update it, but anybody could sign a fake update with the same key, and the Play Store does not accept it. Before giving the app to people you do not know, make your own key, or use Expo's builds below, which keep one for you. Changing the key means uninstalling the old app first.
+To build a new file (only when the name, icon or address changes), put the key in `~/tuntun-signing`, raise `versionCode` in `apps/android/app/build.gradle.kts` by one, and run:
 
-### Store builds
+```bash
+./tools/android.sh
+```
 
-These run on Expo's servers, so a Mac is not needed. You do need an Expo account, and an Apple Developer account for iPhones.
+Then publish the site as usual. If the site moves to another address, change `site` in the same file before building.
+
+**Why there is no address bar:** `/.well-known/assetlinks.json` on the site names the app and the fingerprint of its key. If the two stop matching, the app still works but shows the address on top.
+
+**Checking it:** `.github/workflows/android.yml` installs the published file on an emulator with Chrome and plays to the first puzzle.
+
+A phone needs Google Chrome, or another browser that supports this kind of app. The Play Store accepts such apps too, for a developer account.
+
+### Fully native builds (Expo)
+
+Not needed for the download above. These run on Expo's servers, so a Mac is not needed. You do need an Expo account, and an Apple Developer account for iPhones.
 
 ```bash
 npx eas-cli login

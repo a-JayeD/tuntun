@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import Svg, { Circle, G, Line as SLine, Path, Text as SText } from "react-native-svg";
 import { sound } from "../../audio/sound";
+import { words } from "../../lib/words";
 import { Btn, type BtnProps, Row, T } from "../../ui/kit";
 import { C, useSkin } from "../../ui/theme";
 import { act } from "../live";
@@ -20,7 +21,8 @@ export function Tile({ a, onPress, label, children, on, tone = C.brass, disabled
       style={({ pressed, hovered, focused }: any) => [{ minWidth: size, minHeight: size, padding: 5, borderRadius: 12, borderWidth: on || focused ? 2 : 1, borderColor: focused ? "#ffe9b0" : on ? tone : s.line, backgroundColor: on ? `${tone}30` : pressed || hovered ? "#1c3a4b" : "#10222f", alignItems: "center", justifyContent: "center" }, (disabled || dim) && { opacity: 0.42 }, style]}>{children}</Pressable>
   );
 }
-export const Say = ({ children }: { children: ReactNode }) => <T size={16.5} color={C.mute}>{children}</T>;
+/** What to do here, in this player's mix of languages. `with` fills in {mate} and the like. */
+export const Say = ({ children, with: fill }: { children: string; with?: Record<string, string | number> }) => <T size={16.5} color={C.mute}>{Object.entries(fill ?? {}).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), words(children))}</T>;
 export const Head = ({ children }: { children: ReactNode }) => <T face="bold" size={16}>{children}</T>;
 export function Bar({ label, value, max = 100, tone = C.brass, text, mark }: { label: string; value: number; max?: number; tone?: string; text?: string; mark?: [number, number] }) {
   const k = Math.max(0, Math.min(1, value / max));

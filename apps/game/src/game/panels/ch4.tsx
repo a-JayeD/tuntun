@@ -1,3 +1,4 @@
+import { words } from "../../lib/words";
 import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -14,7 +15,7 @@ export function EvidenceA({ v, prop, mate }: PanelProps) {
   return <>
     {o ? <>{o.seen ? o.details.map((d: string) => <Row key={d} gap={9} style={{ alignItems: "flex-start" }}><Icon name="eye" size={17} color={C.lamp} /><T style={{ flex: 1 }}>{d}</T></Row>) : <Say>Looking closer.</Say>}
       <Do a={{ type: "photo", object: o.id }} kind="gold" title={o.photo ? "Photographed" : "Take a photograph"} disabled={!o.seen || o.photo} /></> : <Say>Walk up to something on the square and look at it.</Say>}
-    <Say>{`Photographs land on ${mate}'s board without a word of explanation. Tell them what you saw.`}</Say>
+    <Say with={{ mate }}>{"Photographs land on {mate}'s board without a word of explanation. Tell them what you saw."}</Say>
     <Head>{`Photographs, ${v.objects.filter((x: any) => x.photo).length} of ${v.total}`}</Head>
     {v.objects.filter((x: any) => x.photo).map((x: any) => <Row key={x.id} gap={9} style={{ justifyContent: "space-between" }}><T style={{ flex: 1 }}>{x.label}</T><T size={15} color={x.filedAs ? C.leaf : C.mute}>{x.filedAs ? `Filed as “${x.filedAs}”` : "Not filed"}</T></Row>)}
     <Seal v={v} mate={mate} me="A" />
@@ -23,7 +24,7 @@ export function EvidenceA({ v, prop, mate }: PanelProps) {
 export function EvidenceB({ v, mate }: PanelProps) {
   const [pick, setPick] = useState<string | null>(null);
   return <>
-    <Say>{`Photographs arrive with no labels. Ask ${mate} what each one was, then choose the card that explains it. There are more cards than photographs.`}</Say>
+    <Say with={{ mate }}>{"Photographs arrive with no labels. Ask {mate} what each one was, then choose the card that explains it. There are more cards than photographs."}</Say>
     <Row gap={9} wrap>{v.photos.length ? v.photos.map((p: any) => <Tile key={p.id} testID={`photo-${p.id}`} on={pick === p.id} label={`${p.label}${p.card ? ", filed" : ""}`} size={86} onPress={() => setPick(pick === p.id ? null : p.id)} style={{ backgroundColor: "#efe5cc" }}><Shot id={p.id} /><T size={13.5} color={C.ink}>{p.card ? "filed" : p.label.replace("Photograph", "No.")}</T></Tile>) : <T color={C.mute}>No photographs yet.</T>}</Row>
     <Head>{pick ? "Which card explains it?" : "Cards"}</Head>
     {v.cards.map((c: any) => { const by = v.photos.find((p: any) => p.card === c.id); return <Tile key={c.id} testID={`card-${c.id}`} label={`${c.title}. ${c.text}`} on={!!by} disabled={!pick} style={{ alignItems: "flex-start", backgroundColor: C.paper, paddingHorizontal: 12, opacity: 1 }} onPress={() => { if (pick) { void room.act({ type: "file", photo: pick, card: c.id }); setPick(null); } }}><T face="found" size={18} color={C.ink}>{`${c.title}${by ? ` (${by.label})` : ""}`}</T><T size={15.5} color={C.inkSoft}>{c.text}</T></Tile>; })}
@@ -38,14 +39,14 @@ const Seal = ({ v, mate, me }: { v: any; mate: string; me: "A" | "B" }) => <><Do
 export function WitnessA({ v, mate }: PanelProps) {
   return <>
     {v.at ? <><T face="foundItalic" size={17.5}>{v.at.intro}</T>{v.at.questions.map((q: any) => <Do key={q.id} small a={{ type: "ask", witness: v.at.id, question: q.id }} title={q.q} kind={q.asked ? "quiet" : "line"} icon={q.asked ? "check" : "chat"} style={{ justifyContent: "flex-start" }} />)}</> : <Say>Walk up to somebody on the square to talk to them.</Say>}
-    <Head>Your notebook</Head><Say>{`One statement at a time clashes with the town records in ${mate}'s drawers. Put the statement on the table while ${mate} puts down the record.`}</Say>
+    <Head>Your notebook</Head><Say with={{ mate }}>{"One statement at a time clashes with the town records in {mate}'s drawers. Put the statement on the table while {mate} puts down the record."}</Say>
     {v.notes.length ? v.notes.map((n: any) => <Tile key={n.id} a={{ type: "present", id: n.id }} on={v.mine === n.id} disabled={n.used} label={`${n.who} says: ${n.says}`} style={{ alignItems: "flex-start", backgroundColor: v.mine === n.id ? "#ecc773" : C.paper, paddingHorizontal: 12 }}><T size={14} face="bold" color={C.inkSoft}>{n.used ? `${n.who}, explained` : n.who}</T><T face="hand" size={16} color={C.ink}>{n.says}</T></Tile>) : <T color={C.mute}>Empty so far. Ask some questions.</T>}
     <Found v={v} mate={mate} />
   </>;
 }
 export function WitnessB({ v, mate }: PanelProps) {
   return <>
-    <Say>{`The town writes everything down. ${mate} is collecting what people say; find the record that proves one of them mistaken.`}</Say>
+    <Say with={{ mate }}>{"The town writes everything down. {mate} is collecting what people say; find the record that proves one of them mistaken."}</Say>
     {v.drawers.map((d: any) => <View key={d.name} style={{ gap: 7 }}>{d.open ? <Head>{d.name}</Head> : <Do a={{ type: "drawer", name: d.name }} title={`Open: ${d.name}`} icon="down" style={{ justifyContent: "flex-start" }} />}{d.records.map((r: any) => <Tile key={r.id} a={{ type: "present", id: r.id }} on={v.mine === r.id} label={`${r.title}. ${r.text}`} style={{ alignItems: "flex-start", backgroundColor: v.mine === r.id ? "#ecc773" : C.paper, paddingHorizontal: 12 }}><T face="found" size={17.5} color={C.ink}>{r.title}</T><T size={15.5} color={C.inkSoft}>{r.text}</T></Tile>)}</View>)}
     <Found v={v} mate={mate} />
   </>;
@@ -79,7 +80,7 @@ export function ReelB({ v }: PanelProps) {
   const listen = async (g: number) => { const me = ++run.current; for (let i = 0; i < v.groups[g].length; i++) { if (me !== run.current) return; setPlay([g, i]); sound.play(v.groups[g][i] === "1" ? "chirp-hi" : "chirp-lo"); await new Promise((r) => setTimeout(r, 420)); } if (me === run.current) setPlay(null); };
   return <>
     <Paper pad={13}><T face="hand" size={17.5} color={C.ink}>{`“Set the wheel to ${v.note.a}, then turn it back ${v.note.b}. If you are reading this, I was right about the clock.”`}</T></Paper>
-    <Say>{`${v.length} letters on the tape. Play each one, and tell your partner the tones: high or low, in order.`}</Say>
+    <Say with={{ n: v.length }}>{"{n} letters on the tape. Play each one, and tell your partner the tones: high or low, in order."}</Say>
     <Row wrap gap={8}>{v.groups.map((g: string, i: number) => <Tile key={i} testID={`listen-${i}`} label={`Play letter ${i + 1}: ${[...g].map((c) => (c === "1" ? "high" : "low")).join(", ")}`} on={play?.[0] === i} size={78} onPress={() => void listen(i)}><T size={14} color={C.mute}>{`Letter ${i + 1}`}</T><Tones code={g} on={play?.[0] === i ? play[1] : -1} /></Tile>)}</Row>
     <TextInput testID="word" accessibilityLabel="The decoded word" value={word} onChangeText={setWord} autoCapitalize="characters" autoCorrect={false} maxLength={v.length} placeholder={`${v.length} letters`} placeholderTextColor={C.dim} onSubmitEditing={() => void room.act({ type: "word", text: word })} style={{ minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: s.line, color: C.text, textAlign: "center", letterSpacing: 6, fontSize: 23 * s.scale, fontFamily: s.font("found") }} />
     <Btn kind="gold" testID="do-word" title="That is the word" disabled={word.trim().length !== v.length} onPress={() => void room.act({ type: "word", text: word.trim() })} />{v.tries ? <Note tone="bad">The tape hisses. That was not it.</Note> : null}
@@ -90,7 +91,7 @@ export function ReelB({ v }: PanelProps) {
 export function Theory({ v, mate }: PanelProps) {
   return <>
     <Head>What only you have noticed</Head>{v.clues.map((c: string) => <Row key={c} gap={9} style={{ alignItems: "flex-start" }}><Icon name="eye" size={17} color={C.lamp} /><T size={16.5} style={{ flex: 1 }}>{c}</T></Row>)}
-    <Say>{`Answer for yourself, then compare. You cannot see what ${mate} has chosen.`}</Say>
+    <Say with={{ mate }}>{"Answer for yourself, then compare. You cannot see what {mate} has chosen."}</Say>
     {v.questions.map((q: any) => <View key={q.id} style={{ gap: 6 }}><Row style={{ justifyContent: "space-between" }}><Head>{q.prompt}</Head>{q.agreed === null ? null : <T size={14.5} color={q.agreed ? C.leaf : C.coral}>{q.agreed ? "You agreed" : "You differed"}</T>}</Row>{q.options.map((o: any) => <Tile key={o.id} a={{ type: "think", question: q.id, option: o.id }} on={q.mine === o.id} label={o.label} style={{ alignItems: "flex-start", minHeight: 44, paddingHorizontal: 12 }}><T size={16.5}>{o.label}</T></Tile>)}</View>)}
     <Do a={{ type: "lock" }} kind="gold" title={v.locked ? "Your theory is locked in" : "Lock in my theory"} disabled={v.locked || v.questions.some((q: any) => !q.mine)} /><Both mine={v.locked} theirs={v.partnerLocked} mate={mate} done="Locked in" />{v.tries && !v.locked ? <Note tone="bad">Something in that does not hold together yet.</Note> : null}
   </>;
@@ -98,9 +99,9 @@ export function Theory({ v, mate }: PanelProps) {
 
 /* ---- 6. Under the clock */
 export function Clockwork({ v, mate }: PanelProps) {
-  if (v.phase === "hold") return <View style={{ alignItems: "center", gap: 14 }}><T size={19} center>The dials agree. Two keys, one on each side. Turn them together and hold.</T><Tile a={{ type: "key", on: !v.held }} testID="do-key" on={v.held} size={160} label={v.held ? "Let go of the key" : "Turn and hold the key"}><Icon name="key" size={84} color={v.held ? C.leaf : C.lamp} /><T face="bold" size={18}>{v.held ? "Holding" : "Turn and hold"}</T></Tile><Both mine={v.held} theirs={v.partnerHeld} mate={mate} done="Holding" /></View>;
+  if (v.phase === "hold") return <View style={{ alignItems: "center", gap: 14 }}><T size={19} center>{words("The dials agree. Two keys, one on each side. Turn them together and hold.")}</T><Tile a={{ type: "key", on: !v.held }} testID="do-key" on={v.held} size={160} label={v.held ? "Let go of the key" : "Turn and hold the key"}><Icon name="key" size={84} color={v.held ? C.leaf : C.lamp} /><T face="bold" size={18}>{v.held ? "Holding" : "Turn and hold"}</T></Tile><Both mine={v.held} theirs={v.partnerHeld} mate={mate} done="Holding" /></View>;
   return <>
-    <Say>{`Three dials, four levers. Some of the dials and brass plates face you, and the rest face ${mate}. The plate describing your lever is on the wrong side.`}</Say>
+    <Say with={{ mate }}>{"Three dials, four levers. Some of the dials and brass plates face you, and the rest face {mate}. The plate describing your lever is on the wrong side."}</Say>
     <Row gap={9} style={{ justifyContent: "center" }}>{[0, 1, 2].map((i) => <View key={i} style={{ alignItems: "center", gap: 3 }}><Dial value={v.dials[i]} target={v.target[i]} /><T size={14.5} face="bold">{`Dial ${["I", "II", "III"][i]}`}</T><T size={13.5} color={C.mute}>{v.dials[i] !== null ? `shows ${v.dials[i]}` : `should be ${v.target[i]}`}</T></View>)}</Row>
     <Head>Your levers</Head><Row gap={10}>{v.mine.map((l: number) => <View key={l} style={{ flex: 1, gap: 7, borderRadius: 12, padding: 10, backgroundColor: "#10222f" }}><T face="bold" center>{`Lever ${l + 1}`}</T><Row gap={7}><Do small a={{ type: "pull", lever: l, dir: 1 }} title="Up" icon="up" style={{ flex: 1 }} /><Do small a={{ type: "pull", lever: l, dir: -1 }} title="Down" icon="down" style={{ flex: 1 }} /></Row></View>)}</Row>
     <Head>Plates you can read</Head>{v.plates.map((p: any, l: number) => p ? <Paper key={l} pad={10}><T face="found" size={17.5} color={C.ink}>{`Lever ${l + 1}, up: ${plate(p)}`}</T></Paper> : null)}

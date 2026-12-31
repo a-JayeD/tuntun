@@ -1,3 +1,4 @@
+import { words } from "../../lib/words";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import Svg, { Circle, G, Path, Rect } from "react-native-svg";
@@ -26,7 +27,7 @@ export function ChimeB({ v }: PanelProps) {
     <Say>Two bells on the wall, connected to something upstairs. The order is written where you cannot see it.</Say>
     <Row gap={16} style={{ justifyContent: "center" }}>{([1, 0] as const).map((n) => <Tile key={n} a={{ type: "ring", note: n }} label={n ? "Ring the high bell" : "Ring the low bell"} size={132}><Svg width={n ? 62 : 84} height={86} viewBox="0 0 84 86"><Path d="M42 8v8M16 62q8-8 8-24 0-20 18-20t18 20q0 16 8 24ZM36 68a6 6 0 0 0 12 0" fill="#c9953c" stroke="#f5d48c" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" /></Svg><T face="bold">{n ? "High" : "Low"}</T></Tile>)}</Row>
     <Row gap={6} style={{ justifyContent: "center" }}>{Array.from({ length: v.length }, (_, i) => <View key={i} style={{ width: 15, height: 15, borderRadius: 8, backgroundColor: i < v.played ? C.leaf : "#22394a" }} />)}</Row>
-    <Say>{v.played ? `${v.played} right so far. A wrong note starts it over.` : "A wrong note starts it over."}</Say>
+    <Say with={{ n: v.played }}>{v.played ? "{n} right so far. A wrong note starts it over." : "A wrong note starts it over."}</Say>
   </>;
 }
 
@@ -117,7 +118,7 @@ export function BeaconA({ v, mate }: PanelProps) {
   const p = (r: number, d: number) => [110 + Math.sin((d * Math.PI) / 180) * r, 110 - Math.cos((d * Math.PI) / 180) * r], [bx, by] = p(98, v.angle), [l0, l1] = p(98, v.angle - 13), [r0, r1] = p(98, v.angle + 13);
   return <>
     <View style={{ alignItems: "center" }}><Svg width={250} height={250} viewBox="0 0 220 220" accessibilityLabel={`${v.isles.filter((i: any) => i.lit).length} of ${v.isles.length} islands lit`}><Circle cx={110} cy={110} r={102} fill="#0b2230" stroke={C.brass} strokeWidth={4} /><Circle cx={110} cy={110} r={66} stroke="#1d4254" strokeWidth={1.5} fill="none" /><Path d={`M110 110L${l0} ${l1}A98 98 0 0 1 ${r0} ${r1}Z`} fill="#ffe29a" opacity={0.75} /><Path d={`M110 110L${bx} ${by}`} stroke="#fff6da" strokeWidth={2} />{v.isles.map((i: any, k: number) => { const [x, y] = p(80, i.bearing); return <G key={k}><Path d={`M${x - 13} ${y + 7}q13-24 26 0Z`} fill={i.lit ? "#ffd58a" : "#38586a"} stroke={i.lit ? "#fff3d2" : "#6f93a5"} strokeWidth={2} />{i.lit ? <Circle cx={x} cy={y - 11} r={4} fill="#fff" /> : null}</G>; })}<Circle cx={110} cy={110} r={9} fill={C.lamp} /></Svg></View>
-    <View accessibilityLiveRegion="polite" style={{ borderRadius: 13, padding: 11, alignItems: "center", backgroundColor: v.strobe === "good" ? "rgba(127,199,138,0.2)" : "rgba(226,122,97,0.18)" }}><T face="heavy" size={20} color={v.strobe === "good" ? C.leaf : C.coral}>{v.strobe === "good" ? "Steady. Hold that speed." : v.strobe === "slow" ? "Too slow. Tell your partner: faster." : "Too fast. Tell your partner: slower."}</T></View>
+    <View accessibilityLiveRegion="polite" style={{ borderRadius: 13, padding: 11, alignItems: "center", backgroundColor: v.strobe === "good" ? "rgba(127,199,138,0.2)" : "rgba(226,122,97,0.18)" }}><T face="heavy" size={20} color={v.strobe === "good" ? C.leaf : C.coral}>{v.strobe === "good" ? "Steady. Hold that speed." : v.strobe === "slow" ? words("Too slow. Tell your partner: faster.") : words("Too fast. Tell your partner: slower.")}</T></View>
     <Do a={{ type: "flash" }} kind="gold" title="Flash the shutter" icon="sun" /><Say>Flash as the beam crosses an island that is still dark. It only carries when the light is steady.</Say>
   </>;
 }
@@ -126,5 +127,5 @@ export function BeaconB({ v, mate }: PanelProps) {
   return <><View style={{ alignItems: "center" }}><Gauge value={v.rpm} min={0} max={18} ticks={9} size={190} label="Turbine speed" /></View><Say>The right speed keeps changing, and only your partner can see it. Listen for faster, slower and steady.</Say><Row gap={12}><Do a={{ type: "stoke" }} kind="gold" title="Stoke, faster" style={{ flex: 1 }} /><Do a={{ type: "vent" }} title="Vent, slower" style={{ flex: 1 }} /></Row><T center>{`${v.lit} of ${v.of} islands have answered`}</T></>;
 }
 function Lever({ v, mate }: { v: any; mate: string }) {
-  return <View style={{ alignItems: "center", gap: 14 }}><T size={19} center>Two levers, one moment. Count it down out loud and pull together.</T><Tile a={{ type: "lever" }} label="Pull the lever" size={170} on={v.pulled}><Svg width={110} height={130} viewBox="0 0 110 130"><Rect x={30} y={96} width={50} height={26} rx={6} fill="#5a4326" /><G rotation={v.pulled ? 38 : -28} origin="55,104"><Path d="M55 104V28" stroke={C.brass} strokeWidth={9} strokeLinecap="round" /><Circle cx={55} cy={22} r={15} fill={C.coral} /></G></Svg><T face="bold" size={19}>{v.pulled ? "Pulled" : "Pull"}</T></Tile><Both mine={v.pulled} theirs={v.partnerPulled} mate={mate} done="Pulled" /></View>;
+  return <View style={{ alignItems: "center", gap: 14 }}><T size={19} center>{words("Two levers, one moment. Count it down out loud and pull together.")}</T><Tile a={{ type: "lever" }} label="Pull the lever" size={170} on={v.pulled}><Svg width={110} height={130} viewBox="0 0 110 130"><Rect x={30} y={96} width={50} height={26} rx={6} fill="#5a4326" /><G rotation={v.pulled ? 38 : -28} origin="55,104"><Path d="M55 104V28" stroke={C.brass} strokeWidth={9} strokeLinecap="round" /><Circle cx={55} cy={22} r={15} fill={C.coral} /></G></Svg><T face="bold" size={19}>{v.pulled ? "Pulled" : "Pull"}</T></Tile><Both mine={v.pulled} theirs={v.partnerPulled} mate={mate} done="Pulled" /></View>;
 }

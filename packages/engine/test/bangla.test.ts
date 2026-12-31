@@ -14,12 +14,17 @@ describe("the Bangla parts of the story", () => {
     expect(Object.keys(BANGLA).filter((k) => !written.has(k) && !code.includes(k))).toEqual([]);
   });
   it("keep the players' names, and are really in Bangla", () => {
-    const marks = (s: string) => (s.match(/\{[AB]\}/g) ?? []).sort().join();
+    const marks = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
     for (const [en, bn] of Object.entries(BANGLA)) { expect(marks(bn), en).toBe(marks(en)); expect(isBangla(bn), en).toBe(true); }
   });
   it("cover every instruction and every hint", () => {
     const told = stages.flatMap((s) => [...Object.values(s.objective), ...Object.values(s.hints).flat()]);
     expect([...new Set(told)].filter((t) => bangla(t) === t)).toEqual([]);
+  });
+  it("cover what every puzzle panel tells you to do", () => {
+    const panels = [...read("../../../apps/game/src/game/panels").matchAll(/<Say[^>]*>(.*?)<\/Say>/gs)].flatMap(([, x]) => (x.startsWith("{") ? [...x.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replaceAll('\\"', '"')) : [x]));
+    expect(panels.length).toBeGreaterThan(60);
+    expect([...new Set(panels)].filter((t) => t.includes(" ") && bangla(t) === t)).toEqual([]);
   });
   it("cover every choice and every line the two characters say", () => {
     const said = CHAPTERS.flatMap((c) => c.beats).flatMap((b) => (b.type === "cutscene" ? [...b.lines.filter((l) => l.who === "A" || l.who === "B").map((l) => l.text), ...(b.choice ? [b.choice.prompt, ...b.choice.options.map((o) => o.label)] : [])] : []));

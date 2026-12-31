@@ -28,6 +28,12 @@
 
 The last row matters most. `project()` in each mechanic builds a separate view for each player, so looking at network traffic shows only what is already on your screen.
 
+## Three front doors, one game
+
+- **`/`** is a light page (`apps/game/public/welcome.html`) with the two choices. It loads none of the game.
+- **`/start`** and every other page address is the game (`apps/server/src/site.ts` hands out `app.html`).
+- **The Android app** (`apps/android`) opens `/start` full screen in the phone's Chrome. There is no second copy of the game to keep up to date.
+
 ## The engine
 
 `packages/engine` is a reducer: `state + action → state + effects`. It has no clock, no network and seeded randomness, so the same code runs in the room, in simulations and in tests.
