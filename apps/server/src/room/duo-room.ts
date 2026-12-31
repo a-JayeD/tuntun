@@ -8,7 +8,7 @@ import { randomToken, sha256 } from "../crypto";
 import type { Env } from "../env";
 import type { CampaignCore } from "../repo/duos";
 import { runJob, type Job } from "./persist";
-import { resultOf } from "./rewards";
+import { onwards, resultOf } from "./rewards";
 
 const engine = createEngine({ chapters: CHAPTERS, mechanics: MECHANICS });
 const SEATS: Seat[] = ["p1", "p2"];
@@ -447,7 +447,7 @@ export class DuoRoom extends DurableObject<Env> {
     if (!c.completed.includes(s.chapter)) c.completed.push(s.chapter);
     c.achievements.push(...result.achievements);
     c.journal = s.journal;
-    this.lobby = { ...this.lobby, phase: "complete", chapter: result.unlocked ?? s.chapter };
+    this.lobby = { ...this.lobby, phase: "complete", chapter: onwards(s.chapter, c.unlocked) };
     this.ready = { p1: false, p2: false };
     this.enqueue({ k: "complete", id: this.game!.sessionId, duoId: this.meta!.duoId, campaignId: c.id, chapter: s.chapter, unlock: result.unlocked, achievements: result.achievements, outfits: result.outfits, players: this.players(), state: s, at: Date.now() });
     this.event(null, "CHAPTER_COMPLETED", { chapter: s.chapter, ms: result.ms, mistakes: result.mistakes, contributions: result.contributions });

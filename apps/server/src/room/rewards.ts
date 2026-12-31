@@ -2,6 +2,8 @@ import { CHAPTERS, CHAPTER_REGISTRY, KEEPSAKES } from "@tuntun/content";
 import type { GameState } from "@tuntun/engine";
 import { OUTFITS, type ChapterResult } from "@tuntun/protocol";
 
+/** Where the story goes from here: the next chapter if it is open, whether it opened just now or long ago. */
+export function onwards(chapter: number, unlocked: number[]): number { const next = CHAPTER_REGISTRY.find((c) => c.number === chapter + 1); return next?.status === "playable" && unlocked.includes(next.number) ? next.number : chapter; }
 /** What finishing a chapter earns. Decided here, from the authoritative state, and nowhere else. */
 export function resultOf(s: GameState, already: { achievements: string[]; unlocked: number[] }): ChapterResult {
   const def = CHAPTERS.find((c) => c.number === s.chapter)!;

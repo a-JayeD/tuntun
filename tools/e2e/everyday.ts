@@ -4,7 +4,7 @@
  *   tsx tools/e2e/everyday.ts --base http://…
  */
 import { bangla, banglaShape } from "@tuntun/content";
-import { begin, pairAt, playThrough, playwright, Seat, sleep } from "./pair";
+import { begin, pairAt, playThrough, playwright, Seat, sleep, unlock } from "./pair";
 const arg = (k: string, d = "") => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; };
 const base = arg("base", "http://127.0.0.1:8791"), db = arg("db", `postgres://dev:dev@localhost:${Number(new URL(base).port) - 3000}/tuntun`), only = arg("only");
 let bad = 0; const check = (what: string, ok: boolean, more: unknown = "") => { if (!ok) bad++; console.log(`${ok ? "pass" : "FAIL"}  ${what}${more === "" ? "" : `  (${typeof more === "string" ? more : JSON.stringify(more)})`}`); };
@@ -71,6 +71,14 @@ await part("touch", async () => {
   check("the joystick walks", far(a0, a1) > 0.8, { metres: +far(a0, a1).toFixed(2) }); await sleep(500); check("and lets go", far(a1, await at(p1, "p1")) < 0.15);
   await p1.page.touchscreen.tap(330, 250); await sleep(1800); const a2 = await at(p1, "p1"); check("tapping the ground walks there", far(a1, a2) > 0.3, { metres: +far(a1, a2).toFixed(2) });
   check("the partner sees it happen", far(await at(p2, "p1"), a2) < 0.4); check("no errors", !p1.errors.length && !p2.errors.length, [...p1.errors, ...p2.errors].slice(0, 4));
+});
+
+await part("open", async () => {
+  // The whole story was opened for them beforehand. Finishing a chapter still leads on to the next.
+  const { p1, p2 } = await pairAt(browser, base, db, 1, "beacon", "phone", "low", ["Mira", "Ash"], { lobby: async (p) => { await unlock(db, p, 18); await p.page.reload(); await p.id("ready").waitFor(); await sleep(1200); } }); await playThrough(p1, p2, { limitMs: 150_000 });
+  await until(() => p1.has("complete"), 20_000); const label = (await p1.id("to-lobby").innerText()).trim(); check("with every chapter open, the button still leads to the next", label === bn("On to the next chapter"), label); if (arg("shots")) await p1.shot(`${arg("shots")}/onwards.png`, 2);
+  await p1.tap("to-lobby"); check("and the lobby is ready for Chapter 2", await until(async () => /The Island That Breathes|যে দ্বীপ শ্বাস নেয়/.test((await p1.id("lobby").innerText()).normalize("NFC")) , 15_000), (await p1.id("lobby").innerText()).replace(/\s+/g, " ").slice(0, 120)); if (arg("shots")) await p1.shot(`${arg("shots")}/onwards-lobby.png`, 2);
+  await begin(p1, p2); check("which then starts", await until(async () => (await p1.view())?.view?.chapter === 2, 20_000)); check("no errors", !p1.errors.length && !p2.errors.length, [...p1.errors, ...p2.errors].slice(0, 4));
 });
 
 await part("finish", async () => {

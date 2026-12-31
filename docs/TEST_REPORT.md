@@ -102,7 +102,7 @@ Read this part first.
 | Each of the 53 new stages alone, in two phone-sized browsers | 53 passed |
 | Chapter 1 on a small phone held sideways (667×320), and over a slow line | Passed, before this update |
 | Every screen at two phone sizes (`tools/e2e/screens.ts`) | Nothing found |
-| Everyday actions, joining by number, turning the phone (`tools/e2e/everyday.ts`) | 44 checks passed |
+| Everyday actions, joining by number, turning the phone (`tools/e2e/everyday.ts`) | 48 checks passed |
 | Voice through the stand-in (`tools/e2e/voice.ts --stand-in`) | 11 checks passed |
 | Published game: Chapter 1 as two guests (`tools/live-check.ts`) | 7 checks passed |
 | Published game: joining by number, and who can reach the voice room (`tools/live-check.ts --no-chapter`) | 8 checks passed |
