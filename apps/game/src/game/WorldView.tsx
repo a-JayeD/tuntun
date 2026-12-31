@@ -29,7 +29,7 @@ export function WorldView({ spots, onFail }: { spots: SharedValue<number[]>; onF
     w.sync(s.view);
   }, []);
   useEffect(feed, [view, lobby, feed]);
-  useEffect(() => { const w = live.world; if (!w) return; w.prefs = { reduceMotion: access.reduceMotion, shake: graphics.shake }; w.frozen = paused; w.inset = panel ? (sp.w > sp.h ? { x: Math.min(560, sp.w * 0.48) / sp.w, y: 0 } : { x: 0, y: 0.52 }) : { x: 0, y: 0 }; });
+  useEffect(() => { const w = live.world; if (!w) return; w.prefs = { reduceMotion: access.reduceMotion, shake: graphics.shake, blur: graphics.blur !== false }; w.frozen = paused; w.inset = panel ? (sp.w > sp.h ? { x: Math.min(560, sp.w * 0.48) / sp.w, y: 0 } : { x: 0, y: 0.52 }) : { x: 0, y: 0 }; });
   const ready = useCallback((w: World) => {
     live.world = w;
     w.hooks = {

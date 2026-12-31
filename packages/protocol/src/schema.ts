@@ -41,7 +41,7 @@ export const look = z.object({
 export const settings = z.object({
   audio: z.object({ music: unit, effects: unit, voice: unit, ambient: unit }),
   voice: z.object({ mode: z.enum(["open", "ptt"]), key: z.string().max(24), autoJoin: z.boolean(), echoCancellation: z.boolean(), noiseSuppression: z.boolean(), partnerVolume: z.number().min(0).max(2) }),
-  graphics: z.object({ quality: z.enum(["auto", "low", "medium", "high"]), shake: z.boolean() }),
+  graphics: z.object({ quality: z.enum(["auto", "low", "medium", "high"]), shake: z.boolean(), blur: z.boolean().default(true) }),
   controls: z.object({ stick: z.enum(["left", "right"]), stickSize: z.number().min(0.7).max(1.5), tapToWalk: z.boolean(), haptics: z.boolean() }),
   access: z.object({ textScale: z.number().min(0.85).max(1.6), reduceMotion: z.boolean(), highContrast: z.boolean(), dyslexic: z.boolean(), subtitles: z.boolean(), textSpeed: z.number().min(0.5).max(3), bangla: z.boolean().default(true) }),
 }) satisfies z.ZodType<Settings>;

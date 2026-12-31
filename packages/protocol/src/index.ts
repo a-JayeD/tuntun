@@ -13,14 +13,14 @@ export const MOVE_HZ = 10;
 export interface Settings {
   audio: { music: number; effects: number; voice: number; ambient: number };
   voice: { mode: "open" | "ptt"; key: string; autoJoin: boolean; echoCancellation: boolean; noiseSuppression: boolean; partnerVolume: number };
-  graphics: { quality: "auto" | "low" | "medium" | "high"; shake: boolean };
+  graphics: { quality: "auto" | "low" | "medium" | "high"; shake: boolean; blur: boolean };
   controls: { stick: "left" | "right"; stickSize: number; tapToWalk: boolean; haptics: boolean };
   access: { textScale: number; reduceMotion: boolean; highContrast: boolean; dyslexic: boolean; subtitles: boolean; textSpeed: number; /** Parts of the story and the instructions in Bangla. */ bangla: boolean };
 }
 export const DEFAULT_SETTINGS: Settings = {
   audio: { music: 0.6, effects: 0.8, voice: 1, ambient: 0.6 },
   voice: { mode: "open", key: "KeyV", autoJoin: true, echoCancellation: true, noiseSuppression: true, partnerVolume: 1 },
-  graphics: { quality: "auto", shake: true },
+  graphics: { quality: "auto", shake: true, blur: true },
   controls: { stick: "left", stickSize: 1, tapToWalk: true, haptics: true },
   access: { textScale: 1, reduceMotion: false, highContrast: false, dyslexic: false, subtitles: true, textSpeed: 1, bangla: true },
 };

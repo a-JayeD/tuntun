@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import type { Quality } from "./materials";
 
 /** Anything a canvas can show. */
-export interface Stage3D { resize(w: number, h: number): void; update(dt: number): void; render(): void; free(): void }
+export interface Stage3D { resize(w: number, h: number): void; update(dt: number): void; render(): void; free(): void; /** Told when the machine cannot keep up, and again when it can. */ ease?(tired: boolean): void }
 export type MakeStage<T extends Stage3D> = (gl: THREE.WebGLRenderer, q: Quality) => T;
 export interface CanvasProps<T extends Stage3D> { make: MakeStage<T>; quality: "auto" | Quality; /** False while another screen covers this one: keeps the scene, stops drawing it. */ active?: boolean; onReady?(s: T): void; /** After every drawn frame. */ onFrame?(s: T, dt: number): void; onFail?(): void }
 /** Watches how long frames take and trades sharpness for smoothness, a step at a time. */

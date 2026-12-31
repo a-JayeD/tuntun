@@ -55,7 +55,7 @@ export class Studio {
     this.bird.target.set(this.pair ? 0 : 0.86, (this.pair ? 1.62 : 1.05) + Math.sin(t * 1.8) * 0.05, this.pair ? -0.25 : 0.25); this.bird.update(dt);
     this.thread.visible = this.pair && this.taut > 0.02;
     if (this.thread.visible) { const a = new THREE.Vector3(-0.72, 0.86, 0.24), b = new THREE.Vector3(0.72, 0.86, 0.24), sag = 0.34 * (1.15 - this.taut); this.thread.geometry.dispose(); this.thread.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, new THREE.Vector3(0, 0.86 - sag * 2 + Math.sin(t * 5) * 0.012, 0.42), b), 24, 0.009, 5); (this.thread.material as THREE.MeshBasicMaterial).opacity = this.taut; }
-    const tall = this.aspect < 0.85, dist = (this.pair ? 6.4 : 5.4) * (tall ? (this.pair ? 1.95 : 1.35) : 1) * (1 - this.near * (tall ? 0.28 : 0.48)), y = 0.86 + this.near * 0.5, c = this.camera;
+    const tall = this.aspect < 0.85, dist = (this.pair ? 6.4 : 5.4) * (tall ? (this.pair ? 1.95 : 1.35) : 1) * (1 - this.near * (tall ? 0.4 : 0.64)), y = 0.88 + this.near * 0.66, c = this.camera;
     c.position.set(Math.sin(t * 0.12) * 0.12, y + 0.42, dist); c.lookAt(0, y, 0);
     c.setViewOffset(1000 * this.aspect, 1000, 500 * this.aspect * this.inset.x, 500 * this.inset.y, 1000 * this.aspect, 1000); c.updateProjectionMatrix();
   }

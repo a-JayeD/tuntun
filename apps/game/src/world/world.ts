@@ -7,6 +7,7 @@ import { type Creature, Tuntun } from "./actors/creatures";
 import { type Anim, type Face, Person } from "./actors/person";
 import { Builder, type Collider, type Env, type Live, type SceneDef } from "./builder";
 import { Bursts } from "./effects";
+import { Film, type Runner } from "./film";
 import { detail, dispose } from "./kit";
 import { type Quality, blob, glow, uniforms } from "./materials";
 import { type BuiltProp, buildProp } from "./props/index";
@@ -24,7 +25,7 @@ export interface Hooks {
   arrive?(p: Prop): void;
   step?(run: boolean): void;
 }
-export interface Prefs { reduceMotion: boolean; shake: boolean }
+export interface Prefs { reduceMotion: boolean; shake: boolean; /** Smear what moves, as a film camera does. */ blur?: boolean }
 interface Loaded { id: string; b: Builder; env: Env; w: number; d: number; used: number }
 const SIZE = new Map(CHAPTERS.flatMap((c) => Object.entries(c.scenes)));
 /** Cutscenes in which the pair are apart: who is actually in each room. Everyone else is only a voice. */
@@ -70,11 +71,17 @@ export class World {
   private stepT = 0;
   private shakeP = 0;
   yaw = 0; private tilt = 0; private zoom = 1;
-  private look = new THREE.Vector3(); private eye = new THREE.Vector3(); private snap = true;
+  private look = new THREE.Vector3(); private lookV = new THREE.Vector3(); private eye = new THREE.Vector3(); private snap = true;
   private shot = { key: "", t: 0, n: 0, eye: new THREE.Vector3(), at: new THREE.Vector3(), drift: new THREE.Vector3(), fov: 34 };
   private pinned: Anim | null = null; private pinT = 0;
   hooks: Hooks = {};
-  prefs: Prefs = { reduceMotion: false, shake: true };
+  prefs: Prefs = { reduceMotion: false, shake: true, blur: true };
+  /** The machine is struggling: leave out what can be left out. */
+  tired = false;
+  private film: Film | null = null; private runners: Runner[] = []; private step = 1 / 60;
+  /** Where the other player has been lately, so that they can be shown gliding along that line instead of hopping between messages. */
+  private trail: (Position & { t: number })[] = [];
+  private vel = { x: 0, z: 0 };
   mode: "play" | "scene" | "title" = "title";
   /** How much of the screen is covered by a panel, from the right and from the bottom (0..1), so the view can centre on what is left. */
   inset = { x: 0, y: 0 }; private room = { x: 0, y: 0 };
@@ -141,7 +148,7 @@ export class World {
     const c = this.key.shadow.camera, r = Math.min(17, Math.max(l.w, l.d) * 0.62); c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 0.5; c.far = 60; c.updateProjectionMatrix();
     uniforms.uRim.value.set(e.rim?.[0] ?? "#8fb4cf"); uniforms.uRimPower.value = e.rim?.[1] ?? 0.35;
     this.gl.toneMappingExposure = e.exposure ?? 1.1;
-    this.clearProps(); this.clearExtras(); this.path = null; this.setFocus(null); this.yaw = 0; this.tilt = 0; this.snap = true; this.shot.key = "";
+    this.clearProps(); this.clearExtras(); this.path = null; this.setFocus(null); this.yaw = 0; this.tilt = 0; this.snap = true; this.shot.key = ""; this.film?.cut(); this.vel.x = this.vel.z = 0;
   }
   private clearProps() { for (const p of this.props.values()) { this.scene.remove(p.object); dispose(p.object); } this.props.clear(); }
   private clearExtras() { for (const a of this.extras.values()) { this.scene.remove(a.object); a.free(); } this.extras.clear(); }
@@ -171,7 +178,7 @@ export class World {
     live.kind = st.kind; live.view = st.view; live.solved = st.solved;
     if (entering) {
       this.clearExtras(); live.cue = null;
-      const p = v.pos[v.seat]; Object.assign(this.me, { x: p.x, z: p.z, ry: p.ry || Math.PI, anim: "idle", scene: p.scene }); this.path = null; this.snap = true;
+      const p = v.pos[v.seat]; Object.assign(this.me, { x: p.x, z: p.z, ry: p.ry || Math.PI, anim: "idle", scene: p.scene }); this.path = null; this.snap = true; this.trail = []; this.vel.x = this.vel.z = 0;
       this.mate = { ...v.pos[v.seat === "p1" ? "p2" : "p1"] };
       const m = this.people.get(v.seat === "p1" ? "p2" : "p1"); m?.object.position.set(this.mate.x, 0, this.mate.z);
       this.bird.object.position.set(p.x + 0.8, 1, p.z);
@@ -217,15 +224,23 @@ export class World {
   groundAt(nx: number, ny: number) { ray.setFromCamera(new THREE.Vector2(nx, ny), this.camera); return ray.ray.intersectPlane(GROUND, V) ? { x: V.x, z: V.z } : null; }
   /** The server disagreed about where we are. */
   correct(p: Position) { this.me.x = p.x; this.me.z = p.z; this.path = null; }
-  partnerMoved(p: Position) { this.mate = p; }
+  partnerMoved(p: Position) { this.mate = p; if (this.trail.length && this.trail[0].scene !== p.scene) this.trail = []; this.trail.push({ ...p, t: performance.now() }); if (this.trail.length > 12) this.trail.shift(); }
+  /** The other player a moment ago, between two places we know they were. */
+  private glide(): Position | null {
+    const T = this.trail, at = performance.now() - 130; if (T.length < 2 || !this.mate) return this.mate;
+    const last = T[T.length - 1]; if (at >= last.t) return last; let i = T.length - 2; while (i > 0 && T[i].t > at) i--;
+    const a = T[i], b = T[i + 1], u = Math.max(0, Math.min(1, (at - a.t) / Math.max(1, b.t - a.t))); if (Math.hypot(b.x - a.x, b.z - a.z) > 4) return b;
+    return { ...b, x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, ry: a.ry + Math.atan2(Math.sin(b.ry - a.ry), Math.cos(b.ry - a.ry)) * u, anim: u > 0.5 ? b.anim : a.anim };
+  }
   note(s: string) { this.live.note = s; }
   /** Hold an animation (cranking, pumping) for a moment after an action. */
   act(anim: Anim, seconds = 0.6) { this.pinned = anim; this.pinT = seconds; }
   emote(seat: Seat, id: string) { const p = this.people.get(seat); if (!p) return; if (id === "sit") p.play("sit", 6); else p.play(id as Anim, id === "dance" ? 4 : 2); }
   pingAt(seat: Seat, x: number, z: number) { this.ping[seat].position.set(x, 0, z); this.pingT[seat] = 4; }
+  ease(tired: boolean) { this.tired = tired; }
   shake(p: number) { if (this.prefs.shake && !this.prefs.reduceMotion) this.shakeP = Math.max(this.shakeP, p); }
   fx(f: Fx) {
-    if (f.t === "shake") this.shake(f.power);
+    if (f.t === "shake") { this.shake(f.power); if (!this.prefs.reduceMotion) for (const p of this.people.values()) p.jolt(f.power); }
     else if (f.t === "burst") { const near = this.mode === "play" ? V.set(f.x ?? this.me.x, 1.1, f.z ?? this.me.z) : V.copy(this.shot.at); this.bursts.spawn(f.kind, near.x, near.y, near.z, this.q === "low" ? 12 : 26); }
     else if (f.t === "bubble") this.actor(f.who)?.say(Math.min(4, 0.8 + f.text.length * 0.04));
   }
@@ -271,16 +286,16 @@ export class World {
   }
   /** Compose a shot. Cuts between shots, drifts within them. */
   private frame(kind: "wide" | "close" | "listen" | "cue", a?: Actor | Person | Creature) {
-    const s = this.shot, l = this.cur!; s.t = 0;
+    const s = this.shot, l = this.cur!; s.t = 0; this.film?.cut();
     const n = s.n, side = n % 2 ? 1 : -1, tall = this.aspect < 1;
     const custom = l.b.marks[`cam-${this.live.cue ?? ""}`] ?? null;
     if (kind === "cue" && l.b.cues.has(this.live.cue ?? "")) { const m = l.b.marks[`eye-${this.live.cue}`], at = l.b.marks[`at-${this.live.cue}`]; if (m && at) { s.eye.set(m[0], m[2], m[1]); s.at.set(at[0], at[2], at[1]); s.drift.set(side * 0.12, 0.03, -0.1); s.fov = 42; return; } }
     void custom;
     if ((kind === "close" || kind === "listen") && a) {
       const p = a.object.position, h = "height" in a ? a.height : 1.5, bird = a === this.bird;
-      const face = a.object.rotation.y + side * (bird ? 0.35 : 0.42), dist = (bird ? 1.7 : h < 0.9 ? 2.2 : 2.35) * (tall ? 1.35 : 1) * (kind === "listen" ? 1.25 : 1);
-      s.at.set(p.x, p.y + h * (bird ? 0.62 : 0.8), p.z);
-      s.eye.set(p.x + Math.sin(face) * dist, p.y + h * (bird ? 0.8 : 0.93), p.z + Math.cos(face) * dist);
+      const face = a.object.rotation.y + side * (bird ? 0.35 : 0.42), dist = (bird ? 1.7 : h < 0.9 ? 2.2 : 2.05) * (tall ? 1.35 : 1) * (kind === "listen" ? 1.25 : 1);
+      s.at.set(p.x, p.y + h * (bird ? 0.62 : 0.87), p.z);
+      s.eye.set(p.x + Math.sin(face) * dist, p.y + h * (bird ? 0.8 : 0.96), p.z + Math.cos(face) * dist);
       // Leave space on the side they are looking towards.
       const right = V.set(Math.cos(face), 0, -Math.sin(face)); if (!tall) s.at.addScaledVector(right, side * 0.32);
       s.drift.set(-Math.sin(face) * 0.09, 0, -Math.cos(face) * 0.09); s.fov = 34;
@@ -294,7 +309,8 @@ export class World {
 
   /* ------------------------------------------------------------ Every frame */
   update(dt: number) {
-    dt = Math.min(0.05, dt);
+    // Frames never take exactly equal time; movement that pretends they nearly do looks far steadier.
+    dt = Math.min(0.05, dt); this.step += (dt - this.step) * (Math.abs(dt - this.step) > 0.012 ? 0.6 : 0.16); dt = this.step;
     const l = this.live; l.t += dt; l.dt = dt; l.cueT += dt; l.calm = this.prefs.reduceMotion;
     uniforms.uTime.value = l.t;
     if (this.mode === "play") this.play(dt); else if (this.mode === "scene") this.scenePlay(dt);
@@ -324,21 +340,23 @@ export class World {
         else { const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; speed = d > 1.2 || target ? RUN : WALK; }
       }
     }
+    // Nobody goes from standing to running in no time at all.
+    { const e = 1 - Math.exp(-(speed ? 13 : 22) * dt); this.vel.x += (dx * speed - this.vel.x) * e; this.vel.z += (dz * speed - this.vel.z) * e; }
     if (speed) {
-      const ox = m.x, oz = m.z; m.x += dx * speed * dt; m.z += dz * speed * dt;
+      const ox = m.x, oz = m.z, way = this.path ? 1 : 0; m.x += (way ? dx * speed : this.vel.x) * dt; m.z += (way ? dz * speed : this.vel.z) * dt;
       this.collide(m, this.solids());
       m.x = Math.max(-r.w / 2 + 0.45, Math.min(r.w / 2 - 0.45, m.x)); m.z = Math.max(-r.d / 2 + 0.45, Math.min(r.d / 2 - 0.45, m.z));
       if (this.path) this.path.stuck = Math.hypot(m.x - ox, m.z - oz) < speed * dt * 0.3 ? this.path.stuck + dt : 0;
       m.ry = turn(m.ry, Math.atan2(dx, dz), 14, dt); m.anim = speed === RUN ? "run" : "walk";
       this.stepT -= dt; if (this.stepT <= 0) { this.stepT = speed === RUN ? 0.29 : 0.46; this.hooks.step?.(speed === RUN); }
-    } else m.anim = "idle";
+    } else { m.anim = "idle"; if (!locked && Math.hypot(this.vel.x, this.vel.z) > 0.25) { m.x += this.vel.x * dt; m.z += this.vel.z * dt; this.collide(m, this.solids()); m.x = Math.max(-r.w / 2 + 0.45, Math.min(r.w / 2 - 0.45, m.x)); m.z = Math.max(-r.d / 2 + 0.45, Math.min(r.d / 2 - 0.45, m.z)); } }
     this.pinT -= dt; if (speed || this.pinT <= 0) this.pinned = null;
     const mine_ = r.b.pose?.(this.live, v.role) ?? null, theirs = r.b.pose?.(this.live, v.role === "A" ? "B" : "A") ?? null;
     if (me) { const o = me.object; o.visible = true; if (mine_) { m.x = mine_.x; m.z = mine_.z; m.ry = mine_.ry; o.position.set(mine_.x, mine_.y, mine_.z); me.anim = this.pinned ?? (mine_.anim as Anim); } else { o.position.set(m.x, 0, m.z); me.anim = this.pinned ?? m.anim; } o.rotation.y = m.ry; }
     if (mate) {
-      const p = theirs ? { ...this.mate!, x: theirs.x, z: theirs.z, ry: theirs.ry, anim: theirs.anim } : this.mate!, here = p.scene === v.pos[v.seat].scene;
+      const p = theirs ? { ...this.mate!, x: theirs.x, z: theirs.z, ry: theirs.ry, anim: theirs.anim } : this.glide()!, here = p.scene === v.pos[v.seat].scene;
       mate.object.visible = here;
-      if (here) { const o = mate.object.position, gap = Math.hypot(p.x - o.x, p.z - o.z); if (gap > 5) o.set(p.x, 0, p.z); else { o.x = damp(o.x, p.x, 11, dt); o.z = damp(o.z, p.z, 11, dt); } mate.object.rotation.y = turn(mate.object.rotation.y, p.ry, 12, dt); o.y = theirs?.y ?? 0; mate.anim = gap > 0.12 && p.anim === "idle" ? "walk" : (p.anim as Anim); this.live.mate = this.live.mate ?? new THREE.Vector3(); this.live.mate.set(o.x, 0, o.z); } else this.live.mate = null;
+      if (here) { const o = mate.object.position, gap = Math.hypot(p.x - o.x, p.z - o.z); if (gap > 5) o.set(p.x, 0, p.z); else { const k = theirs ? 11 : 24; o.x = damp(o.x, p.x, k, dt); o.z = damp(o.z, p.z, k, dt); } mate.object.rotation.y = turn(mate.object.rotation.y, p.ry, 12, dt); o.y = theirs?.y ?? 0; mate.anim = gap > 0.12 && p.anim === "idle" ? "walk" : (p.anim as Anim); this.live.mate = this.live.mate ?? new THREE.Vector3(); this.live.mate.set(o.x, 0, o.z); } else this.live.mate = null;
     }
     // Tuntun keeps whichever of the pair it has chosen company.
     const mine = v.tuntun.near === v.role, seen = v.chapter > 1 || v.stage!.id !== "chime", with_ = mine ? me : mate;
@@ -377,12 +395,12 @@ export class World {
     const cam = this.camera, l = this.cur; if (!l) return;
     const c = l.env.cam ?? {}, tall = this.aspect < 1;
     if (this.mode === "play") {
-      const dist = (c.dist ?? 8.6) * this.zoom * (tall ? 1.22 : 1), pitch = (c.pitch ?? 0.52) + this.tilt + (tall ? 0.14 : 0);
+      const dist = (c.dist ?? 8.6) * 0.9 * this.zoom * (tall ? 1.22 : 1), pitch = (c.pitch ?? 0.52) + this.tilt + (tall ? 0.14 : 0);
       // Keep the room in frame: look a little ahead of the player towards its middle.
-      V.set(this.me.x * 0.86, c.y ?? 1.05, this.me.z * 0.8 - 0.35);
-      if (this.snap) this.look.copy(V); else { this.look.x = damp(this.look.x, V.x, 5, dt); this.look.y = damp(this.look.y, V.y, 5, dt); this.look.z = damp(this.look.z, V.z, 5, dt); }
+      const fast = this.prefs.reduceMotion ? 0 : Math.hypot(this.vel.x, this.vel.z) / RUN; V.set(this.me.x * 0.86 + this.vel.x * 0.16, c.y ?? 1.05, this.me.z * 0.8 - 0.35 + this.vel.z * 0.1);
+      if (this.snap) { this.look.copy(V); this.lookV.set(0, 0, 0); } else { const n = 2, h = dt / n, w = 6.2; for (let i = 0; i < n; i++) { V2.copy(V).sub(this.look).multiplyScalar(w * w).addScaledVector(this.lookV, -2 * w); this.lookV.addScaledVector(V2, h); this.look.addScaledVector(this.lookV, h); } }
       this.eye.set(this.look.x + Math.sin(this.yaw) * Math.cos(pitch) * dist, this.look.y + Math.sin(pitch) * dist, this.look.z + Math.cos(this.yaw) * Math.cos(pitch) * dist);
-      cam.fov = damp(cam.fov, (c.fov ?? 38) * (tall ? 1.18 : 1), 6, dt); if (this.snap) cam.fov = (c.fov ?? 38) * (tall ? 1.18 : 1);
+      cam.fov = damp(cam.fov, ((c.fov ?? 38) + fast * 2.6) * (tall ? 1.18 : 1), 3.2, dt); if (this.snap) cam.fov = (c.fov ?? 38) * (tall ? 1.18 : 1);
       cam.position.copy(this.eye); cam.lookAt(this.look);
       this.snap = false;
     } else if (this.mode === "scene") {
@@ -400,7 +418,13 @@ export class World {
     if (l.b.skyMesh) l.b.skyMesh.position.copy(cam.position);
     this.fill.position.copy(cam.position); this.fill.target.position.copy(this.mode === "play" ? this.look : this.shot.at); this.fill.intensity = this.mode === "scene" ? 1.05 : this.mode === "play" ? 0.4 : 0;
   }
-  render() { this.gl.render(this.scene, this.camera); }
+  render() {
+    if (this.prefs.blur === false || this.prefs.reduceMotion || this.q === "low" || this.tired) { if (this.film) { this.film.free(); this.film = null; } this.gl.render(this.scene, this.camera); return; }
+    this.film ??= new Film(this.gl, this.q);
+    const list = [...this.people.values(), this.bird, ...this.extras.values()].filter((a) => a.object.visible);
+    list.forEach((a, i) => { const r = (this.runners[i] ??= { now: new THREE.Vector3(), was: new THREE.Vector3(), r: 0.6, h: 2 }); r.was.copy(r.now); r.now.copy(a.object.position); if (r.was.distanceToSquared(r.now) > 1) r.was.copy(r.now); r.r = a === this.bird ? 0.3 : 0.62; r.h = a === this.bird ? 0.8 : 2; });
+    this.film.render(this.scene, this.camera, this.runners.slice(0, Math.min(4, list.length)), this.step);
+  }
   /** Screen position (0..1) of something in the world, for labels and speech bubbles. */
   screen(p: THREE.Vector3): { x: number; y: number; behind: boolean } { V2.copy(p).project(this.camera); return { x: V2.x * 0.5 + 0.5, y: -V2.y * 0.5 + 0.5, behind: V2.z > 1 }; }
   anchor(who: string): { x: number; y: number; behind: boolean } | null {
@@ -409,7 +433,7 @@ export class World {
     return this.screen(a instanceof Person ? a.top(V) : V.copy(a.object.position).setY(a.object.position.y + a.height + 0.2));
   }
   stats() { return { calls: this.gl.info.render.calls, tris: this.gl.info.render.triangles, geometries: this.gl.info.memory.geometries }; }
-  free() { for (const l of this.loaded.values()) dispose(l.b.root); this.loaded.clear(); this.clearProps(); this.clearExtras(); for (const p of this.people.values()) p.free(); this.bird.free(); }
+  free() { this.film?.free(); for (const l of this.loaded.values()) dispose(l.b.root); this.loaded.clear(); this.clearProps(); this.clearExtras(); for (const p of this.people.values()) p.free(); this.bird.free(); }
 }
 const l2 = (t: number) => t * 2.1;
 void blob;

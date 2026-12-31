@@ -25,6 +25,7 @@ export function SettingsBody({ start = "sound" }: { start?: Tab }) {
         <Pick label="Detail" value={s.graphics.quality} onChange={(quality) => set("graphics", { quality })} options={[{ value: "auto", label: "Auto" }, { value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }]} />
         <T size={15}>Auto chooses for this device, and lowers sharpness before it lets the picture stutter.</T>
         <Toggle label="Camera shake" value={s.graphics.shake} onChange={(shake) => set("graphics", { shake })} />
+        <Toggle label="Motion blur" value={s.graphics.blur !== false} onChange={(blur) => set("graphics", { blur })} />
       </> : null}
       {tab === "controls" ? <>
         {TOUCH ? <><Pick label="Joystick side" value={s.controls.stick} onChange={(stick) => set("controls", { stick })} options={[{ value: "left", label: "Left thumb" }, { value: "right", label: "Right thumb" }]} />

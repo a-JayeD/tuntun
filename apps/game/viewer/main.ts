@@ -44,6 +44,7 @@ else {
     if (q.has("yaw")) world.yaw = Number(q.get("yaw"));
     w.view = v;
   }
+  if (q.has("blur")) world.prefs.blur = q.get("blur") !== "0"; if (q.has("steer")) { let n = 0; const [a, b] = q.get("steer")!.split(",").map(Number); step = (dt) => { if (n++ > 10) world.steer(a, b); world.update(dt * 0.5); world.render(); w.info = world.stats(); }; } else
   step = (dt) => { world.update(dt); world.render(); w.info = world.stats(); };
 }
 function lineup(kind: string) {
@@ -63,6 +64,15 @@ function lineup(kind: string) {
     ["receptionist", "musician", "clerk", "captain", "cook", "cat", "merchant"].forEach((n, i) => put(cast(n, quality)!, (i - 3) * 1.1, -2.2, 0));
     put(crab(quality), -3.4, 1.2); put(gull(quality), 3.6, 1).object.position.y = 1.2;
     cam.position.set(0, 2.3, 12); cam.lookAt(0, 0.9, -0.6);
+  } else if (kind === "faces") {
+    const from = Number(q.get("n") ?? 0), yaw = Number(q.get("ry") ?? 0.35);
+    for (let i = 0; i < 4; i++) { const j = i + from, p = new Person({ look: { ...DEFAULT_LOOK, skin: (j * 3 + 1) % SKINS.length, hair: j % HAIR_STYLES.length, hairColour: j % 6, face: j % 4, outfit: OUTFITS[j % OUTFITS.length].id, accent: j % ACCENTS.length, extra: j % 6 === 1 ? 1 : 0 } }, quality); p.face = (["calm", "happy", "surprised", "sad"] as const)[i]; put(p, (i - 1.5) * 0.46, 0, i % 2 ? -yaw : yaw); }
+    cam.fov = 20; cam.position.set(0, 1.62, 3.1); cam.lookAt(0, 1.53, 0); cam.updateProjectionMatrix();
+  } else if (kind === "move") {
+    // The same runner at eight moments of a stride, and the poses.
+    const a = (q.get("a") ?? "run") as Anim, sp = a === "run" ? 5.1 : a === "walk" ? 2.4 : 1;
+    for (let i = 0; i < 6; i++) { const p = new Person({ look: { ...DEFAULT_LOOK, hair: 3, outfit: OUTFITS[i % 4].id, skin: i } }, quality); p.anim = a; const o = p.object; o.rotation.y = 0.9; for (let k = 0; k < 40 + i * 3; k++) { o.position.x += Math.sin(0.9) * sp * 0.03; o.position.z += Math.cos(0.9) * sp * 0.03; p.update(0.03); } o.position.set((i - 2.5) * 1.15, 0, 0); scene.add(o); }
+    cam.position.set(0, 1.3, 7.2); cam.lookAt(0, 0.95, 0); cam.fov = 26; cam.updateProjectionMatrix();
   } else {
     const anims: Anim[] = ["idle", "run", "use", "carry", "wave", "cheer", "shrug", "crouch", "sit", "point"], faces: Face[] = ["calm", "happy", "worried", "surprised", "sad"];
     for (let i = 0; i < 10; i++) {
