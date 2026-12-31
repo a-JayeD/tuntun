@@ -98,6 +98,7 @@ export const SFX: Record<string, number> = {
   "desk-bell": require("../../assets/audio/sfx/desk-bell.mp3"),
   "bell": require("../../assets/audio/sfx/bell.mp3"),
   "clock-stop": require("../../assets/audio/sfx/clock-stop.mp3"),
+  "honk": require("../../assets/audio/sfx/honk.mp3"),
   "cluck": require("../../assets/audio/sfx/cluck.mp3"),
   "purr": require("../../assets/audio/sfx/purr.mp3"),
   "whistle": require("../../assets/audio/sfx/whistle.mp3"),

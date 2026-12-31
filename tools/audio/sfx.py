@@ -128,6 +128,7 @@ S = {
     "bell": lambda: mix((0, bell(hz("G4"), 3.2), 0.8), (0, bell(hz("G3"), 3.2), 0.5)),
     "clock-stop": lambda: mix(*[(i * (0.3 + 0.07 * i), block(700 if i % 2 else 900), 0.7) for i in range(5)], (2.6, hit(0.8, 74, 0.25), 1.1)),
     # creatures
+    "honk": lambda: mix(*[(a, np.tanh(reed(f, d, "clarinet") * 3.2) * env(N(d), 0.01, None, 0.05), g) for a, f, d, g in [(0, 392, 0.2, 0.8), (0.24, 466, 0.32, 1.0)]]),
     "cluck": lambda: mix(*[(a, np.tanh(sweep(f, f * 0.62, d, 0.6) * 2.4) * env(N(d), 0.004, None, 0.03), g) for a, f, d, g in [(0, 820, 0.07, 0.7), (0.13, 860, 0.07, 0.7), (0.25, 840, 0.06, 0.6), (0.36, 980, 0.24, 1.0)]]),
     "purr": lambda: lp(noise(N(1.7)), 260) * (0.5 + 0.5 * np.maximum(0, np.sin(2 * np.pi * 23 * t(1.7)))) * env(N(1.7), 0.25, None, 0.4) * 3,
     "whistle": lambda: sum(reed(f, 1.15, "accordion") * g for f, g in [(466, 0.5), (554, 0.5), (698, 0.4)]) * env(N(1.15), 0.06, None, 0.35) + hp(noise(N(1.15)), 3000) * env(N(1.15), 0.05, 0.6, 0.3) * 0.12,

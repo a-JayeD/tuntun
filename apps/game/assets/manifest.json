@@ -1073,6 +1073,15 @@
    "sha256": "bf9548470601c3b8815f159283303283f62ac4ca6a315e4c21d8fc4215f88bf4"
   },
   {
+   "id": "sfx/honk",
+   "kind": "sfx",
+   "path": "apps/game/assets/audio/sfx/honk.mp3",
+   "source": "Synthesised by tools/audio, written for this game. No samples.",
+   "licence": "Original to Tuntun. All rights reserved by the project owner.",
+   "bytes": 4581,
+   "sha256": "42e816a5fe51231fba99fa280b138141cce725338ec4f9473a1c7764df3c8478"
+  },
+  {
    "id": "sfx/join",
    "kind": "sfx",
    "path": "apps/game/assets/audio/sfx/join.mp3",
@@ -1645,8 +1654,8 @@
    "path": "apps/game/src/world/actors/creatures.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 33089,
-   "sha256": "c6e6b6e299190e950cc517e11e5944562a099a7e2e429d1ee0ca6c64877d89a2"
+   "bytes": 33329,
+   "sha256": "b1dc92a2436391c9ec6b6ad3ef5f3d9efd7806c8bf316e218bb523756d9fa34a"
   },
   {
    "id": "model/actors/flesh",
@@ -1834,8 +1843,8 @@
    "path": "apps/game/src/world/scenes/story2.ts",
    "source": "Geometry, materials, textures and movement written as code for this game.",
    "licence": "Original to Tuntun. All rights reserved by the project owner.",
-   "bytes": 56127,
-   "sha256": "cefb891c1a717b60cb2db3f9abc357e72c6dc6ecf69cbc83b4cf4805be75cebd"
+   "bytes": 56377,
+   "sha256": "8df631a05b23d77511461603750c71c15350691fca19ffaa7bfe6dd84342221d"
   },
   {
    "id": "model/scenes/story3",

@@ -600,4 +600,12 @@ export const banglaThings: Record<string, string> = {
   "Listener's coat": "শ্রোতার কোট",
   "For somebody who heard, and answered.": "যে শুনেছিল, আর উত্তর দিয়েছিল, তার জন্য।",
   "Bun": "খোঁপা",
+  "glowing": "জ্বলছে",
+  "dusty": "ধুলোমাখা",
+  "still warm": "এখনো গরম",
+  "Up": "উপরে",
+  "burnt": "পোড়া",
+  "chopping board": "কাটার তক্তা",
+  "forward": "সামনে",
+  "back": "পেছনে",
 };

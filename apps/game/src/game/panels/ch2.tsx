@@ -19,7 +19,7 @@ export function CampStrip({ v, role }: PanelProps) {
       {role === "A" && look?.colour ? <View style={{ backgroundColor: C.paper, borderRadius: 10, paddingVertical: 7, paddingHorizontal: 14 }}><T size={16.5} color={C.ink} center><T face="bold" size={16.5} color={C.ink}>Up close: </T>{`${look.colour}, ${look.leaf}, ${look.mark}`}</T></View> : null}
       <View style={{ alignSelf: "stretch", borderRadius: 13, padding: 10, gap: 6, backgroundColor: "rgba(9,20,31,0.82)" }}>
         <Row style={{ justifyContent: "space-between" }}><T size={14.5} face="bold">{`${hour}${v.nights ? `, night ${v.nights} behind you` : ""}`}</T><T size={14.5}>{todo.map(([k, n]) => `${v[k] ? "✓" : "·"} ${n}`).join("   ")}</T></Row>
-        {role === "A" ? <><Bar label={v.humming ? "Strength (humming)" : "Strength"} value={v.stamina} tone={v.stamina < 25 ? C.coral : C.leaf} /><T size={14.5}>{v.carry.length ? `In your arms: ${v.carry.map((c: string) => NEED[c] ?? c).join(", ")} (${v.carry.length} of ${v.max})` : "Your arms are empty."}</T>{!v.inCamp && !v.shelter ? <T size={14.5} color={C.lamp}>{`Every palm leans towards ${v.landmarks[v.lean]}.`}</T> : null}</> : v.crab === "stolen" ? <T size={15} color={C.lamp}>A crab has the hatchet. The field guide knows where it lives.</T> : null}
+        {role === "A" ? <><Bar label={v.humming ? "Strength (humming)" : "Strength"} value={v.stamina} tone={v.stamina < 25 ? C.coral : C.leaf} /><T size={14.5}>{v.carry.length ? `In your arms: ${v.carry.map((c: string) => words(NEED[c] ?? c)).join(", ")} (${v.carry.length} of ${v.max})` : "Your arms are empty."}</T>{!v.inCamp && !v.shelter ? <T size={14.5} color={C.lamp}>{`Every palm leans towards ${v.landmarks[v.lean]}.`}</T> : null}</> : v.crab === "stolen" ? <T size={15} color={C.lamp}>A crab has the hatchet. The field guide knows where it lives.</T> : null}
       </View>
     </View>
   );
@@ -34,7 +34,7 @@ function Guide({ v }: PanelProps) {
     {(["fire", "still"] as const).map((w) => <Craft key={w} v={v} w={w} />)}
   </>;
 }
-const Craft = ({ v, w }: { v: any; w: "fire" | "still" }) => <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: "#10222f" }}><Row style={{ justifyContent: "space-between" }}><Head>{w === "fire" ? "Campfire" : "Water still"}</Head><T size={15.5} color={C.mute}>{Object.entries(v.recipes[w]).map(([k, n]) => `${n} ${NEED[k]}`).join(", ")}</T></Row><Do small a={{ type: "craft", what: w }} kind="gold" title={v[w] ? "Built" : w === "fire" ? "Light a fire" : "Set up the still"} disabled={v[w]} /></View>;
+const Craft = ({ v, w }: { v: any; w: "fire" | "still" }) => <View style={{ gap: 6, padding: 12, borderRadius: 12, backgroundColor: "#10222f" }}><Row style={{ justifyContent: "space-between" }}><Head>{w === "fire" ? "Campfire" : "Water still"}</Head><T size={15.5} color={C.mute}>{Object.entries(v.recipes[w]).map(([k, n]) => `${n} ${words(NEED[k])}`).join(", ")}</T></Row><Do small a={{ type: "craft", what: w }} kind="gold" title={v[w] ? "Built" : w === "fire" ? "Light a fire" : "Set up the still"} disabled={v[w]} /></View>;
 function Shelter({ v }: PanelProps) {
   const [holes, setHoles] = useState<number[]>([]), flip = (h: number) => setHoles((x) => (x.includes(h) ? x.filter((y) => y !== h) : [...x, h].slice(-3)));
   if (v.shelter) return <Note tone="good">The roof is up, and it is staying up.</Note>;
@@ -43,13 +43,13 @@ function Shelter({ v }: PanelProps) {
     <Paper pad={13}><T face="found" size={18} color={C.ink}>One post by the landmark the palms lean towards. One by the next landmark, going round with the sun. One opposite the first.</T></Paper>
     <Say>Only your partner has been out among the palms. Ask which way they lean.</Say>
     <View style={{ alignItems: "center" }}><View style={{ width: 264, height: 264 }}><Svg width={264} height={264} viewBox="0 0 264 264" style={{ position: "absolute" }}><Circle cx={132} cy={132} r={92} fill="#24382f" stroke="#4d6a4c" strokeWidth={3} strokeDasharray="7 7" /><Path d="M132 116a16 16 0 1 0 .1 0" fill="#d9742b" /></Svg>{v.landmarks.map((l: string, i: number) => { const a = (i / 6) * Math.PI * 2; return <Pressable key={l} testID={`hole-${i}`} accessibilityRole="checkbox" accessibilityLabel={words(`Hole at ${l}`)} accessibilityState={{ checked: holes.includes(i) }} onPress={() => flip(i)} style={{ position: "absolute", left: 132 + Math.sin(a) * 92 - 44, top: 132 - Math.cos(a) * 100 - 26, width: 88, height: 52, alignItems: "center", justifyContent: "center" }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: holes.includes(i) ? C.brass : "#0c1a22", borderWidth: 2, borderColor: C.lamp }} /><T size={13.5} face="bold" center>{l.replace("the ", "")}</T></Pressable>; })}</View></View>
-    <T size={15.5} color={C.mute}>{`Needs ${Object.entries(v.recipes.shelter).map(([k, n]) => `${n} ${NEED[k]}`).join(", ")}.`}</T>
+    <T size={15.5} color={C.mute}>{`Needs ${Object.entries(v.recipes.shelter).map(([k, n]) => `${n} ${words(NEED[k])}`).join(", ")}.`}</T>
     <Do a={{ type: "raise", holes }} testID="do-raise" kind="gold" title={holes.length < 3 ? `Choose ${3 - holes.length} more` : "Raise the shelter"} disabled={holes.length < 3} />
   </>;
 }
 
 /* ---- 2. The ravine */
-export function Ravine({ v, mate }: PanelProps) {
+export function Ravine({ v, mate, brief }: PanelProps) {
   const plank = (n: number) => { const here = n === v.step, bad = v.rotten?.includes(n), board = v.boards.includes(n); return (
     <Pressable key={n} testID={v.crossing ? undefined : `do-board-${n}`} disabled={v.crossing} accessibilityRole={v.crossing ? "text" : "button"} accessibilityLabel={words(`Plank ${n}${bad ? ", rotten" : ""}${board ? ", boarded over" : ""}${here ? `, ${v.crossing ? "you are" : `${mate} is`} here` : ""}`)} onPress={() => void room.act({ type: "board", plank: n })} style={{ flex: 1, height: 74, borderRadius: 4, borderWidth: 1, borderColor: here ? C.lamp : "#2a1d10", backgroundColor: board ? "#d6b071" : bad ? "#4f3a2c" : "#8a6238", alignItems: "center", justifyContent: "flex-end", paddingBottom: 4 }}>
       {here ? <View style={{ position: "absolute", top: 6, width: 16, height: 16, borderRadius: 8, backgroundColor: C.lamp }} /> : null}{bad && !board ? <Svg width={18} height={26} viewBox="0 0 18 26"><Path d="M9 2 5 11l6 3-4 10" stroke={C.coral} strokeWidth={3} fill="none" strokeLinejoin="round" /></Svg> : null}<T size={13} face="bold" color={board ? "#3a2a12" : "#f1e2c6"}>{n}</T>
@@ -59,11 +59,11 @@ export function Ravine({ v, mate }: PanelProps) {
     <Row gap={3}>{Array.from({ length: v.of }, (_, i) => plank(i + 1))}</Row>
     {v.dangling > 0 ? v.crossing ? <Note tone="bad">{`You are hanging on by both hands. ${mate} has to haul you up.`}</Note> : <Do a={{ type: "haul" }} kind="gold" title={`Haul ${mate} up (${v.dangling} more)`} /> : null}
     {v.crossing ? <>
-      <Say>Cracked planks need a board before you stand on them. Call out their numbers. You will not see the wind coming, but your partner will.</Say>
+      {brief ? <T size={14.5} color={C.mute}>{brief}</T> : <Say>Cracked planks need a board before you stand on them. Call out their numbers. You will not see the wind coming, but your partner will.</Say>}
       <Note tone={v.feel === "firm" ? "good" : "bad"}>{v.feel === "firm" ? "The rope feels firm underfoot." : v.feel === "slack" ? "The rope is slack and swinging. Ask for it to be tightened." : "The rope is humming, far too tight. Ask for slack."}</Note>
       <Row gap={10}><Do a={{ type: "step" }} kind="gold" title="Step" style={{ flex: 1 }} disabled={v.dangling > 0 || v.bracing} /><Do a={{ type: "brace", on: !v.bracing }} testID="do-brace" title={v.bracing ? "Let go of the rope" : "Hold on tight"} style={{ flex: 1 }} disabled={v.dangling > 0} /></Row>
     </> : <>
-      {v.gust ? <Note tone="bad">{`A gust from the ${v.gust.dir < 0 ? "left" : "right"}, in ${Math.max(1, Math.ceil(v.gust.inMs / 1000))}. Tell them to hold on!`}</Note> : <Say>You can see the wind coming across the valley. Tap a plank to lay a board over it; you only have a few.</Say>}
+      {v.gust ? <Note tone="bad">{brief ? `A tunnel, in ${Math.max(1, Math.ceil(v.gust.inMs / 1000))}. Tell them to hold on!` : `A gust from the ${v.gust.dir < 0 ? "left" : "right"}, in ${Math.max(1, Math.ceil(v.gust.inMs / 1000))}. Tell them to hold on!`}</Note> : brief ? <T size={14.5} color={C.mute}>{brief}</T> : <Say>You can see the wind coming across the valley. Tap a plank to lay a board over it; you only have a few.</Say>}
       <Bar label="Rope tension" value={v.tension} mark={[30, 90]} tone={v.tension < 30 || v.tension > 90 ? C.coral : C.brass} />
       <Row gap={10}><Do a={{ type: "tension", dir: 1 }} kind="gold" title="Wind tighter" style={{ flex: 1 }} /><Do a={{ type: "tension", dir: -1 }} title="Give slack" style={{ flex: 1 }} /></Row>
     </>}

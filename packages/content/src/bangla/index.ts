@@ -43,8 +43,8 @@ const SHAPES: Shape[] = Object.entries(banglaShapes).sort(([a], [b]) => letters(
 export function banglaShape(english: string, keep: (s: string) => boolean = () => false, deep = 0): string | null {
   for (const { re, names, bn, vague } of SHAPES) {
     const m = re.exec(english); if (!m) continue;
-    const said = m.slice(1).map((x) => { if (keep(x) || !/[a-z]/i.test(x)) return x; const y = bangla(x); return y !== x || deep > 1 ? y : banglaShape(x, keep, deep + 1) ?? x; });
-    if (vague && said.some((x, i) => x === m[i + 1] && /[a-z]/i.test(x) && !keep(x))) continue;
+    const said = m.slice(1).map((x) => { if (keep(x) || !/[a-z]/.test(x)) return x; const y = bangla(x); return y !== x || deep > 1 ? y : banglaShape(x, keep, deep + 1) ?? x; });
+    if (vague && said.some((x, i) => x === m[i + 1] && /[a-z]/.test(x) && !keep(x))) continue;
     return names.reduce((s, n, i) => s.replaceAll(`{${n}}`, said[i]), bn);
   }
   return null;

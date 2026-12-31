@@ -61,7 +61,7 @@ async function press(s: Seat, a: any, v: ClientView): Promise<boolean> {
   switch (a.type) {
     case "continue": return click("continue");
     case "place": return st.kind === "fuses" ? (await click(`fuse-${a.fuse}`)) && click(`slot-${a.slot}`) : (await click(`mine-${a.card}`)) && click(`time-${a.slot}`);
-    case "aim": if (a.bearing === undefined) break; return (await steps("bearing", ((a.bearing - view.bearing + 540) % 360) - 180, [5, 30, 90])) && (await steps("elevation", a.elevation - view.elevation, [2, 10])) && (await sleep(450), true); // the wheel is sent once it stops turning
+    case "aim": if (a.bearing === undefined) return (!a.dx || (await click(`do-aim-${a.dx}-0`))) && (!a.dy || (await click(`do-aim-0-${a.dy}`))); return (await steps("bearing", ((a.bearing - view.bearing + 540) % 360) - 180, [5, 30, 90])) && (await steps("elevation", a.elevation - view.elevation, [2, 10])) && (await sleep(450), true); // the wheel is sent once it stops turning
     case "connect": return (await click(`wire-${a.wire}`)) && click(`terminal-${a.terminal}`);
     case "volt": return steps("volt", a.value - view.volt, [1, 3]);
     case "power": if (a.value === undefined) break; { let left = a.value - view.power; for (const z of [10, 3]) while (Math.abs(left) >= z) { if (!(await click(`power${left > 0 ? z : -z}`))) return false; left -= Math.sign(left) * z; } return true; }

@@ -39,7 +39,8 @@ The last row matters most. `project()` in each mechanic builds a separate view f
 `packages/engine` is a reducer: `state + action → state + effects`. It has no clock, no network and seeded randomness, so the same code runs in the room, in simulations and in tests.
 
 - A **chapter** is a list of **beats**: cutscenes and stages.
-- A **stage** names a **mechanic** and its settings. There are 28 mechanics; `service` is used three times.
+- A **stage** names a **mechanic** and its settings. There are 48 mechanics. Several come back in another costume: a waltz is also a way to carry a piano, and a restaurant is also a bakery. `terms` gives the words a stage uses for its buttons, and which costume it wears.
+- A **cutscene** may have a `when`: it plays only if a choice went that way. The three endings of chapter 18 are three such scenes.
 - A mechanic provides `init`, `act`, `tick` and `project`.
 - A stage is finished only when it is solved **and** both roles have contributed. That check is in the engine, so no mechanic can forget it.
 - **Seats** (`p1`, `p2`) are people. **Roles** (`A`, `B`) are jobs. Stages can swap them.
@@ -94,6 +95,8 @@ The last row matters most. `project()` in each mechanic builds a separate view f
 
 The world is real-time 3D with three.js: WebGL in browsers, `expo-gl` on phones. Everything is modelled in code, with baked-in shading, toon lighting and shared materials so that a scene stays within a phone's budget. A pace-keeper lowers resolution when frames run long, and *Settings → Graphics* can fix the quality.
 
+People are one skinned mesh each. Every joint is a damped spring, so heads, arms and hands arrive a little after the body does; feet are planted. Motion blur (`film.ts`) draws the picture once, then smears each pixel along the way the camera and the people have moved. It is off on the lowest quality, when somebody asks for less movement, and on a device that is already struggling.
+
 One rule: **the world never decides anything**. It draws the view it was given and reports what was touched.
 
 ## Adding a chapter
@@ -101,6 +104,7 @@ One rule: **the world never decides anything**. It draws the view it was given a
 1. In `packages/content/src/registry.ts`, find its entry. The number, title and premise are already there.
 2. Write any new mechanic in `packages/engine/src/mechanics/`, and a bot for it in `packages/testkit`.
 3. Write the chapter in `packages/content/src/chapters/chNN.ts`: roles, scenes, cutscenes, stages, hints.
-4. Build its places in `apps/game/src/world/scenes/`, and a close-up per role in `apps/game/src/game/panels/`.
-5. Add its music in `tools/audio`, then run `pnpm audio:build` and `pnpm assets`.
-6. Mark it `playable`. `pnpm test` now plays it hundreds of times with bots, and fails if any stage can be finished by one person.
+4. Write each line for the players in both languages: `t("English", "বাংলা")`.
+5. Build its places in `apps/game/src/world/scenes/`, and a close-up per role in `apps/game/src/game/panels/`.
+6. Choose its music in `apps/game/src/audio/mix.ts`, or add a tune in `tools/audio`, then run `pnpm audio:build` and `pnpm assets`.
+7. Mark it `playable`. `pnpm test` now plays it hundreds of times with bots, and fails if any stage can be finished by one person.

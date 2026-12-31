@@ -39,11 +39,11 @@ Code libraries are listed in `pnpm-lock.yaml`. The main ones are Expo, React Nat
 
 ## How the score works
 
-Each chapter has one piece in several layers. The game fades layers in and out for exploring, puzzling, danger, mystery, tenderness and victory. When either player speaks, music and ambience drop until they have finished. Music, effects, ambience and voice each have their own slider.
+There are eleven pieces and the title theme, each in six layers; the eighteen chapters share them by mood (`TRACK` in `apps/game/src/audio/mix.ts`). The game fades layers in and out for exploring, puzzling, danger, mystery, tenderness and victory. When either player speaks, music and ambience drop until they have finished. Music, effects, ambience and voice each have their own slider.
 
 ## Budget
 
-Sound is about 16 MB, and only the current chapter's music is fetched. Models are code, so they cost kilobytes. If later chapters outgrow this, enable R2, bind a bucket as `MEDIA` in `wrangler.jsonc`, and serve large files from `/api/media/…`.
+Sound is about 27 MB, and only the current chapter's music is fetched. Models are code, so they cost kilobytes. If later chapters outgrow this, enable R2, bind a bucket as `MEDIA` in `wrangler.jsonc`, and serve large files from `/api/media/…`.
 
 ## Adding something
 

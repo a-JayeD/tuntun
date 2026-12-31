@@ -223,6 +223,7 @@ export const banglaUi: Record<string, string> = {
   "A gust of wind": "দমকা বাতাস",
   "A chicken, with opinions": "একটা মুরগি, মতামত সহ",
   "Purring, from everywhere at once": "সবদিক থেকে গরগর শব্দ",
+  "Geese": "রাজহাঁস",
   "A train whistle": "ট্রেনের হুইসেল",
   "A very deep, very gentle voice": "খুব গভীর, খুব নরম একটা গলা",
   "A goat, close by": "কাছেই একটা ছাগল",
@@ -355,6 +356,7 @@ export const banglaUi: Record<string, string> = {
   "The rope feels firm underfoot.": "পায়ের নিচে দড়ি শক্ত আছে।",
   "The rope is slack and swinging. Ask for it to be tightened.": "দড়ি ঢিলা, দুলছে। টানটান করতে বলো।",
   "The rope is humming, far too tight. Ask for slack.": "দড়ি বেশি টানটান, গুনগুন করছে। একটু ঢিলা করতে বলো।",
+  "You.": "তুমি।",
   "Part of the recipe": "রেসিপির ধাপ",
   "Step": "পা ফেলো",
   "Let go of the rope": "দড়ি ছাড়ো",
@@ -1325,6 +1327,8 @@ export const banglaUi: Record<string, string> = {
 
 /** Sentences with something in the middle. What fills a gap is translated too, if it is known. */
 export const banglaShapes: Record<string, string> = {
+  "{a}, place {b#}": "{a}, জায়গা {b}",
+  "A tunnel, in {a}. Tell them to hold on!": "{a} পরে টানেল। ধরে থাকতে বলো!",
   "You and {a}": "তুমি আর {a}",
   "{a} mistakes": "{a}টা ভুল",
   ". Played {a} times": "। {a} বার খেলা হয়েছে",
