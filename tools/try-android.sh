@@ -1,55 +1,65 @@
 #!/usr/bin/env bash
-# On a running emulator: install the app, open it, tap through the first screens as a person would, and make sure it
-# stays open. With SIGN_IN=true it goes on to the map and makes an invitation; a pretend partner (tools/partner.ts) joins, and
-# they play as far as the first puzzle. That leaves two guests on the server.
+# On a running emulator: install the app, open it, and tap through the first screens as a person would. The app has to
+# stay open. With SIGN_IN=true it goes on: a pretend partner (tools/partner.ts) sends an invitation, the phone types the
+# number, and the two of them play as far as the first puzzle. That leaves two guests on the server.
 set -uo pipefail
-app=app.tuntun.game; n=0; mkdir -p screens
-picture() { n=$((n + 1)); adb exec-out screencap -p > "screens/$n-$1.png"; echo "picture $n: $1"; }
-# Find a button or a box by what a screen reader would call it, and tap the middle of it. A busy emulator sometimes cannot
-# say what is on its screen; then tap where the thing is known to be, given as parts of the width and height.
+app=app.tuntun.game n=0 ok=0 blind=0 pid="" partner=""
+# A phone of modest size, held sideways: 800 by 360. That is also less for the emulator to draw.
+W=1600 H=720
+mkdir -p screens
+note() { echo "[$SECONDS s] $*"; }
+picture() { n=$((n + 1)); timeout 30 adb exec-out screencap -p > "screens/$(printf %02d $n)-$1.png"; note "picture $1"; }
+finish() {
+  [ -n "$partner" ] && { kill $partner 2>/dev/null; cat partner.log; }
+  [ -n "$pid" ] && [ "$(timeout 20 adb shell pidof $app)" = "$pid" ] || { note "The app closed at some point."; ok=1; }
+  timeout 60 adb logcat -d > screens/log.txt
+  grep -E "Process: $app" -B1 -A14 screens/log.txt | cut -c1-300 | head -60; grep -E "ReactNativeJS: " screens/log.txt | cut -c1-300 | tail -15
+  # Small copies in the log, so that they can be looked at without downloading anything.
+  for f in screens/*.png; do echo "BEGIN $(basename "$f" .png)"; python3 -c "import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((900,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=55); print(base64.b64encode(b.getvalue()).decode())" "$f"; echo "END"; done
+  exit $ok
+}
+trap finish EXIT; trap 'note "out of time"; ok=1; exit 1' TERM
+
+# tap "what a screen reader calls it" x y. A busy emulator cannot always say what is on its screen; then tap where the
+# thing sits on a phone of this size, given as parts of the width and height.
 tap() {
-  for try in 1 2 3 4 5 6 7 8; do
-    rm -f screens/ui.xml; adb shell rm -f /sdcard/ui.xml; timeout 40 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml screens/ui.xml >/dev/null 2>&1
-    if at=$(python3 - "$1" 2>/dev/null <<'P'
+  local at=""
+  if [ $blind = 0 ]; then for _ in 1 2; do
+    rm -f screens/ui.xml; timeout 20 adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" >/dev/null 2>&1; timeout 10 adb pull -q /sdcard/ui.xml screens/ui.xml >/dev/null 2>&1
+    [ -s screens/ui.xml ] || continue
+    at=$(python3 - "$1" <<'P'
 import re, sys, xml.etree.ElementTree as X
 want = sys.argv[1].lower()
 # A box and its caption have the same name: prefer the box.
 for e in sorted(X.parse("screens/ui.xml").iter("node"), key=lambda e: "EditText" not in e.get("class", "")):
-    if want in (e.get("content-desc", "") + "|" + e.get("text", "") + "|" + e.get("resource-id", "") + "|" + e.get("hint", "")).lower():
+    if want in (e.get("content-desc", "") + "|" + e.get("text", "") + "|" + e.get("hint", "")).lower():
         a, b, c, d = map(int, re.findall(r"\d+", e.get("bounds")))
-        if c > a and d > b: print((a + c) // 2, (b + d) // 2); sys.exit(0)
-sys.exit(1)
+        if c > a and d > b: print((a + c) // 2, (b + d) // 2); break
 P
-    ); then adb shell input tap $at; echo "tapped $1 at $at"; return 0; fi
-    if [ $try = 4 ] && [ -n "${2:-}" ]; then at=$(python3 -c "print(int($W*$2), int($H*$3))"); adb shell input tap $at; echo "tapped where $1 should be, at $at"; return 0; fi
-    sleep 4
-  done
-  echo "could not find $1"; [ -f screens/ui.xml ] && grep -oE '(text|content-desc)="[^"]+"' screens/ui.xml | sort -u | head -20; return 1
+    ); [ -n "$at" ] && break; sleep 3
+  done; [ -s screens/ui.xml ] || { blind=1; note "tapping by position from here on"; }; fi
+  if [ -n "$at" ]; then note "tap $1 at $at"; else at=$(python3 -c "print(int($W*$2), int($H*$3))"); note "tap where $1 should be, $at"; fi
+  timeout 20 adb shell input tap $at; sleep "${4:-4}"
 }
-# A phone of modest size: 800 by 360, which is also less for the emulator to draw. No messages about other apps being slow.
-W=1600 H=720
-adb shell wm size 720x1600; adb shell wm density 320; adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0
-adb install -r emulator.apk || exit 1
-adb logcat -c
+type() { timeout 20 adb shell input text "$1"; sleep 1; timeout 20 adb shell input keyevent 66; sleep 2; }
+
+if [ "${SIGN_IN:-false}" = true ]; then npx tsx tools/partner.ts "$PUBLIC_URL" host 800 > partner.log 2>&1 & partner=$!; fi
+adb shell wm size 720x1600; adb shell wm density 320; adb shell settings put global hide_error_dialogs 1
+adb install -r emulator.apk || { ok=1; exit 1; }
+sleep 15; adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 >/dev/null
-sleep 25; pid=$(adb shell pidof $app); picture opening; adb shell dumpsys window displays | grep -m1 -oE "cur=[0-9]+x[0-9]+"
-ok=0
-tap "Skip the opening" 0.9 0.13 && sleep 5 && picture landing && tap "Begin the journey" 0.78 0.42 && sleep 5 && picture name || ok=1
-if [ "${SIGN_IN:-false}" = true ] && [ $ok = 0 ]; then
-  tap "Your name" && adb shell input text TestPhone && sleep 1 && adb shell input keyevent 4 && sleep 1 && tap "Start playing" && sleep 9 && picture look \
-    && tap "That's me" && sleep 10 && picture map && tap "Invite someone" && sleep 9 && picture number || ok=1
-  number=$(grep -oE 'Your number is [0-9] [0-9]' screens/ui.xml | grep -oE '[0-9]' | tr -d '\n'); [ -n "$number" ] || { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml screens/ui.xml; number=$(grep -oE 'Your number is [0-9] [0-9]' screens/ui.xml | grep -oE '[0-9]' | tr -d '\n'); }
-  if [ $ok = 0 ] && [ -n "$number" ]; then
-    # Somebody else joins, and the two of them go as far as the first puzzle.
-    echo "number $number"; npx tsx tools/partner.ts "$PUBLIC_URL" "$number" 420 & partner=$!
-    sleep 6; picture knock; tap "Let them in" && sleep 6 && tap "Back to the map" && sleep 5 && picture map-together && tap "Meet in the lobby" && sleep 7 && picture lobby && tap "I'm ready" && sleep 4 \
-      && tap "Begin the chapter" && sleep 9 && picture intro && tap "Begin" && sleep 7 && picture scene && tap "Skip scene" && sleep 6 && picture choice && tap "Coat" && sleep 7 && tap "Skip scene" && sleep 10 && picture puzzle || ok=1
-    kill $partner 2>/dev/null
-  else ok=1; fi
+sleep 25; pid=$(adb shell pidof $app); adb shell dumpsys window displays | grep -m1 -oE "cur=[0-9]+x[0-9]+"; picture opening
+tap "Skip the opening" 0.896 0.094; picture landing
+tap "Begin the journey" 0.777 0.332; picture name
+if [ "${SIGN_IN:-false}" = true ]; then
+  tap "Your name" 0.5 0.503 2; picture typing; type TestPhone; sleep 9; picture look
+  tap "That's me" 0.75 0.844 12; picture map
+  number=$(grep -oE 'number [0-9]{2}' partner.log | grep -oE '[0-9]{2}'); note "the number is $number"
+  tap "Have a number" 0.691 0.734 2; type "$number"; sleep 5; picture invited
+  tap "Knock on the door" 0.5 0.624 2; picture knocking; sleep 14; picture lobby
+  tap "I'm ready" 0.74 0.858 5; tap "Begin the chapter" 0.74 0.858 12; picture intro
+  tap "Begin" 0.256 0.82 8; picture scene
+  tap "Skip scene" 0.803 0.092 7; picture choice
+  tap "Coat" 0.5 0.608 8; tap "Skip scene" 0.803 0.092 14; picture puzzle
+  grep -q "stage chime" partner.log || { note "They did not get to the first puzzle."; ok=1; }
 fi
-adb logcat -d > screens/log.txt
-grep -E "Process: $app" -B1 -A14 screens/log.txt | cut -c1-300 | head -60; grep -E "ReactNativeJS: " screens/log.txt | cut -c1-300 | tail -15
-[ -n "$pid" ] && [ "$(adb shell pidof $app)" = "$pid" ] || { echo "The app closed at some point."; ok=1; }
-# Small copies in the log, so that they can be looked at without downloading anything.
-for f in screens/*.png; do echo "BEGIN $(basename "$f" .png)"; python3 -c "import sys,io,base64; from PIL import Image; i=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((900,900)); b=io.BytesIO(); i.save(b,'JPEG',quality=55); print(base64.b64encode(b.getvalue()).decode())" "$f"; echo "END"; done
-exit $ok
