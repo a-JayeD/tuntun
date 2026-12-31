@@ -22,7 +22,7 @@ export function Canvas3D<T extends Stage3D>({ make, quality, active = true, onRe
     size(); let first = true; const ro = new ResizeObserver(() => { if (first) { first = false; return; } size(); stage.render(); }); ro.observe(canvas.parentElement!);
     cb.current.onReady?.(stage);
     let raf = 0, last = performance.now(), lost = false;
-    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost || !awake.current) { last = now; return; } const dt = (now - last) / 1000; last = now; /* Resizing wipes the picture, so it always comes before the drawing. */ const wiped = pace.frame(dt); if (wiped) { size(); if (stage.ease) stage.ease(pace.ratio < pace.max * 0.7); } stage.update(dt); if (!TEST || wiped || drawNow()) stage.render(); cb.current.onFrame?.(stage, dt); };
+    const frame = (now: number) => { raf = requestAnimationFrame(frame); if (lost || !awake.current) { last = now; return; } const dt = Math.max(0, (now - last) / 1000); last = now; /* Resizing wipes the picture, so it always comes before the drawing. */ const wiped = pace.frame(dt); if (wiped) { size(); if (stage.ease) stage.ease(pace.ratio < pace.max * 0.7); } stage.update(dt); if (!TEST || wiped || drawNow()) stage.render(); cb.current.onFrame?.(stage, dt); };
     raf = requestAnimationFrame(frame);
     const onLost = (e: Event) => { e.preventDefault(); lost = true; }, onBack = () => { lost = false; size(); };
     canvas.addEventListener("webglcontextlost", onLost); canvas.addEventListener("webglcontextrestored", onBack);

@@ -317,7 +317,8 @@ export class World {
   /* ------------------------------------------------------------ Every frame */
   update(dt: number) {
     // Frames never take exactly equal time; movement that pretends they nearly do looks far steadier.
-    dt = Math.min(0.05, dt); this.step += (dt - this.step) * (Math.abs(dt - this.step) > 0.012 ? 0.6 : 0.16); dt = this.step;
+    // On a busy device the first frame can even be stamped earlier than the clock says. Time never runs backwards here: the springs would fly apart.
+    dt = Math.max(0, Math.min(0.05, dt || 0)); this.step += (dt - this.step) * (Math.abs(dt - this.step) > 0.012 ? 0.6 : 0.16); dt = this.step;
     const l = this.live; l.t += dt; l.dt = dt; l.cueT += dt; l.calm = this.prefs.reduceMotion;
     uniforms.uTime.value = l.t;
     if (this.mode === "play") this.play(dt); else if (this.mode === "scene") this.scenePlay(dt);

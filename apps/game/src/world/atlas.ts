@@ -96,7 +96,7 @@ export class Atlas {
   labels(): Label[] { const v = new THREE.Vector3(); return [...this.stops].map(([number, s]) => { v.copy(s.g.position); v.z += 1.5; v.y = 0.1; v.project(this.camera); return { number, x: v.x * 0.5 + 0.5, y: -v.y * 0.5 + 0.5, behind: v.z > 1 }; }); }
   resize(w: number, h: number) { this.aspect = w / Math.max(1, h); this.camera.aspect = this.aspect; }
   update(dt: number) {
-    dt = Math.min(dt, 0.05); this.t += dt; uniforms.uTime.value = this.t; const t = this.still ? 0 : this.t, k = 1 - Math.exp(-dt * 3.5);
+    dt = Math.max(0, Math.min(dt || 0, 0.05)); this.t += dt; uniforms.uTime.value = this.t; const t = this.still ? 0 : this.t, k = 1 - Math.exp(-dt * 3.5);
     this.look.lerp(this.want, k);
     const tall = this.aspect < 1, dist = (tall ? 25 : 19) * this.zoom, c = this.camera;
     c.position.set(this.look.x, dist * 0.8, this.look.z + dist * 0.72); c.lookAt(this.look.x, 0, this.look.z - 0.6);

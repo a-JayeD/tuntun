@@ -167,7 +167,7 @@ export class Person {
   shine(color: string | null) { if (this.halo) { this.object.remove(this.halo); this.halo.geometry.dispose(); (this.halo.material as THREE.Material).dispose(); this.halo = null; } if (color) { this.halo = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); this.object.add(this.halo); } }
 
   update(dt: number) {
-    const p = this.object.position, P = this.pose; dt = Math.min(dt, 0.06); this.clock += dt; const now = this.clock;
+    const p = this.object.position, P = this.pose; dt = Math.max(0, Math.min(dt || 0, 0.06)); this.clock += dt; const now = this.clock;
     /* How we are really moving: the joints feel changes of speed and direction. */
     let kick = 0, side = 0;
     if (!Number.isNaN(this.last.x) && dt > 0) {
@@ -228,7 +228,7 @@ export class Person {
     P.armL.z += Math.abs(spin) * 0.075; P.armR.z -= Math.abs(spin) * 0.075; P.chest.y -= spin * 0.035; P.head.y += spin * 0.04; P.chest.z -= spin * 0.018; P.hair.z += spin * 0.05;
     /* Every joint is a small spring. */
     const steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps;
-    for (const b of SPRUNG) { const r = this.bones[b].rotation, v = V[b], a = P[b], [k, l] = HANG[b]!; for (let i = 0; i < steps; i++) { v.x += ((a.x - r.x) * k - v.x * l) * h; v.y += ((a.y - r.y) * k - v.y * l) * h; v.z += ((a.z - r.z) * k - v.z * l) * h; r.x += v.x * h; r.y += v.y * h; r.z += v.z * h; } }
+    for (const b of SPRUNG) { const r = this.bones[b].rotation, v = V[b], a = P[b], [k, l] = HANG[b]!; for (let i = 0; i < steps; i++) { v.x += ((a.x - r.x) * k - v.x * l) * h; v.y += ((a.y - r.y) * k - v.y * l) * h; v.z += ((a.z - r.z) * k - v.z * l) * h; r.x += v.x * h; r.y += v.y * h; r.z += v.z * h; } if (!(Math.abs(r.x) + Math.abs(r.y) + Math.abs(r.z) < 11)) { r.set(a.x, a.y, a.z); v.set(0, 0, 0); } /* whatever happened there, begin again */ }
     this.bones.shinL.rotation.x = Math.max(0.01, this.bones.shinL.rotation.x); this.bones.shinR.rotation.x = Math.max(0.01, this.bones.shinR.rotation.x);
     /* Stand on whichever foot is lowest. */
     const reach = (a: Bone, k: Bone, ft: Bone) => { const u = this.bones[a].rotation.x + this.bones.hips.rotation.x, v = u + this.bones[k].rotation.x, tilt = v + this.bones[ft].rotation.x; return Math.cos(u) * L1 + Math.cos(v) * L2 + SOLE * Math.cos(tilt) + Math.max(0, Math.sin(tilt)) * 0.14 + Math.max(0, -Math.sin(tilt)) * 0.06; };

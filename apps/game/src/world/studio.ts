@@ -49,7 +49,7 @@ export class Studio {
   turn(dx: number) { this.spin += dx * 5; this.vel = dx * 60; }
   resize(w: number, h: number) { this.aspect = w / Math.max(1, h); this.camera.aspect = this.aspect; }
   update(dt: number) {
-    dt = Math.min(dt, 0.05); this.t += dt; uniforms.uTime.value = this.t; const t = this.still ? 0 : this.t;
+    dt = Math.max(0, Math.min(dt || 0, 0.05)); this.t += dt; uniforms.uTime.value = this.t; const t = this.still ? 0 : this.t;
     this.vel *= Math.exp(-dt * 4); this.spin += this.vel * dt * 0.08; this.near += (this.close - this.near) * (1 - Math.exp(-dt * 5)); this.taut += (this.wantTaut - this.taut) * (1 - Math.exp(-dt * 2.5));
     this.people.forEach((p, i) => { if (!p) return; const x = this.pair ? (i ? 0.72 : -0.72) : 0; p.object.position.set(x, 0.05, 0); p.object.rotation.y = this.pair ? (i ? -0.32 : 0.32) : this.spin; p.update(dt); });
     this.bird.target.set(this.pair ? 0 : 0.86, (this.pair ? 1.62 : 1.05) + Math.sin(t * 1.8) * 0.05, this.pair ? -0.25 : 0.25); this.bird.update(dt);
