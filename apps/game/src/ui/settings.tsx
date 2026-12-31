@@ -35,7 +35,7 @@ export function SettingsBody({ start = "sound" }: { start?: Tab }) {
         <Toggle label="Tap the ground to walk there" value={s.controls.tapToWalk} onChange={(tapToWalk) => set("controls", { tapToWalk })} />
       </> : null}
       {tab === "reading" ? <>
-        <Toggle label="Partly in Bangla" help="What the two of you say, the instructions and the hints. Your partner chooses for themselves." value={s.access.bangla} onChange={(bangla) => set("access", { bangla })} />
+        <Toggle label="In Bangla" help="Every button, instruction and hint, and what the two of you say. The storyteller and the people you meet speak English. Your partner chooses for themselves." value={s.access.bangla} onChange={(bangla) => set("access", { bangla })} />
         <Slider label="Text size" value={s.access.textScale} min={0.85} max={1.5} step={0.05} onChange={(textScale) => set("access", { textScale })} />
         <Pick label="Dialogue speed" value={s.access.textSpeed} onChange={(textSpeed) => set("access", { textSpeed })} options={[{ value: 0.6, label: "Slow" }, { value: 1, label: "Normal" }, { value: 1.6, label: "Fast" }, { value: 3, label: "At once" }]} />
         <Toggle label="Plainer letters" help="Swaps decorative typefaces for a clear one." value={s.access.dyslexic} onChange={(dyslexic) => set("access", { dyslexic })} />
