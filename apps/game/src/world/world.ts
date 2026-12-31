@@ -258,14 +258,15 @@ export class World {
     const only = APART[id]?.[sceneId];
     const speakers = beat.type === "cutscene" ? [...new Set(beat.lines.map((l) => l.who))] : [];
     const marks = this.cur!.b.marks;
-    const place = (who: string, a: Actor | Person | Tuntun, fallback: [number, number, number]) => { const [x, z, ry] = marks[who] ?? fallback; a.object.position.set(x, 0, z); a.object.rotation.y = ry; a.object.visible = true; };
+    const place = (who: string, a: Actor | Person | Tuntun, fallback: [number, number, number]) => { const [x, z, ry] = marks[who] ?? fallback; a.object.position.set(x, 0, z); a.object.rotation.y = ry; a.object.visible = true; if (who === "housecat" && sceneId === "tin_attic") { a.object.scale.setScalar(0.15); a.object.userData.k = 0.15; } /* once they have grown again, it is only a cat */ };
     for (const r of ["A", "B"] as Role[]) { const p = this.people.get(this.seatOf(r)); if (!p) continue; p.anim = "idle"; p.face = "calm"; place(r, p, r === "A" ? [-0.75, 0.6, 0.5] : [0.75, 0.6, -0.5]); p.object.visible = !only || only.includes(r); }
     const bird = (v.chapter > 1 || id !== "c1-arrival" && id !== "c1-wave") && (!only || only.includes("tuntun"));
     this.bird.object.visible = bird;
     if (bird) { const a = this.actor("A")!, b = this.actor("B")!, by = a.object.visible ? a : b; const m = marks.tuntun; this.bird.target.set(m ? m[0] : by.object.position.x + 0.55, m ? m[2] : id === "c1-tuntun" ? 0 : 1.05, m ? m[1] : by.object.position.z + 0.25); this.bird.object.position.copy(this.bird.target); }
     let i = 0;
     for (const w of speakers) {
-      if (["A", "B", "tuntun", "narrator", "recording", "box"].includes(w) || this.cur!.b.stays.has(w)) continue;
+      if (["A", "B", "tuntun", "narrator", "recording", "box"].includes(w)) continue;
+      if (this.cur!.b.stays.has(w)) { const own = this.cur!.b.actors.get(w); if (own && marks[w]) place(w, own as Actor, [0, 0, 0]); continue; }
       const a = cast(w, this.q); if (!a) continue;
       this.extras.set(w, a); this.scene.add(a.object);
       const s = i % 2 ? 1 : -1; place(w, a, [s * (1.7 + Math.floor(i / 2) * 1.1), -0.5 - Math.floor(i / 2) * 0.5, s * -0.7]); i++;
@@ -276,6 +277,8 @@ export class World {
     for (const p of this.people.values()) p.face = "calm";
     if (tt) this.bird.mood = tt;
     if (cue) { this.live.cue = cue; this.live.cueT = 0; this.cur!.b.cues.get(cue)?.(); }
+    // The last flight, and the way back.
+    if (cue === "fly") this.bird.target.set(3.4, 6.2, -13); if (cue === "home") { const p = this.actor("A")?.object.position; if (p) this.bird.target.set(p.x + 0.24, 1.62, p.z + 0.05); }
     const a = this.actor(who);
     const heard = a && a.object.visible;
     if (a instanceof Person) { a.face = face ?? "calm"; if (!face && /!/.test(text)) a.face = /\?!/.test(text) || this.live.mood === "danger" ? "surprised" : "happy"; if (heard) { a.say(secs); if (face === "happy") a.play("cheer", 1.1); else if (text.endsWith("?")) a.play("shrug", 1.3); } }
@@ -294,8 +297,8 @@ export class World {
     if (kind === "cue" && l.b.cues.has(this.live.cue ?? "")) { const m = l.b.marks[`eye-${this.live.cue}`], at = l.b.marks[`at-${this.live.cue}`]; if (m && at) { s.eye.set(m[0], m[2], m[1]); s.at.set(at[0], at[2], at[1]); s.drift.set(side * 0.12, 0.03, -0.1); s.fov = 42; return; } }
     void custom;
     if ((kind === "close" || kind === "listen") && a) {
-      const p = a.object.position, h = "height" in a ? a.height : 1.5, bird = a === this.bird;
-      const face = a.object.rotation.y + side * (bird ? 0.35 : 0.42), dist = (bird ? 1.7 : h < 0.9 ? 2.2 : 2.05) * (tall ? 1.35 : 1) * (kind === "listen" ? 1.25 : 1);
+      const p = a.object.position, h = ("height" in a ? a.height : 1.5) * ((a.object.userData.k as number | undefined) ?? 1), bird = a === this.bird;
+      const face = a.object.rotation.y + side * (bird ? 0.35 : 0.42), dist = (bird ? 1.7 : h > 4 ? h * 2.8 : h > 2.2 ? h * 1.9 : h < 0.9 ? 2.2 : 2.05) * (tall ? 1.35 : 1) * (kind === "listen" ? 1.25 : 1);
       s.at.set(p.x, p.y + h * (bird ? 0.62 : 0.87), p.z);
       s.eye.set(p.x + Math.sin(face) * dist, p.y + h * (bird ? 0.8 : 0.96), p.z + Math.cos(face) * dist);
       // Leave space on the side they are looking towards.

@@ -34,7 +34,7 @@ else {
     const memory = {}; let pace = Number(q.get("wait") ?? 0);
     const when = (def.beats.find((b) => b.id === want) as { when?: { flag: string; is: string } } | undefined)?.when;
     for (let g = 0; g < 9000 && state.status === "playing" && (def.beats[state.beat].id !== want || pace-- > 0); g++) {
-      if (when && def.beats[state.beat].type === "cutscene") (state.flags as Record<string, unknown>)[when.flag] = when.is; // an ending the bots would not choose
+if (when && def.beats[state.beat].type === "cutscene" && (def.beats[state.beat] as { choice?: unknown }).choice && def.beats[state.beat].id !== want && state.beat >= def.beats.findIndex((b) => (b as { when?: unknown }).when) - 1) { state = { ...state, beat: def.beats.findIndex((b) => b.id === want) }; break; } // an ending the bots would not choose
       const d = decide(engine.project(state, "p1"), engine.project(state, "p2"), memory);
       try { if (d.kind === "move") engine.move(state, engine.seatOf(state, d.role), { x: d.x, z: d.z, ry: 0, anim: "run" }, 1500); else if (d.kind !== "wait") state = (d.kind === "travel" ? engine.travel(state, engine.seatOf(state, d.role), d.prop) : engine.dispatch(state, engine.seatOf(state, d.role), d.action)).state; } catch {}
       state = engine.tick(state, d.kind === "wait" ? 500 : 250).state;

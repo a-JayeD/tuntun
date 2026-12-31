@@ -31,8 +31,8 @@ const CAST: Record<string, PersonSpec> = {
   joss: { look: l({ skin: 1, hair: 4, hairColour: 3, build: 2, height: 2, outfit: "jumper" }), npc: { top: "#4f6f66", bottom: "#5a4636", trim: "#c9973f" } },
   child: { look: l({ skin: 4, hair: 2, hairColour: 2, build: 0, height: 0, outfit: "jumper", accent: 2 }), npc: { child: true, top: "#d9a441", trim: "#8a3f34" } },
   rowan: { look: l({ skin: 2, hair: 3, hairColour: 2, build: 1, height: 2, outfit: "coat", extra: 3 }), npc: { hat: "cap", top: "#5f6b45", bottom: "#4a4a36", trim: "#8a8a5a" } },
-  mira: { look: l({ skin: 3, hair: 2, hairColour: 6, build: 0, height: 1, outfit: "smock", extra: 1, accent: 0 }), npc: { ghost: true, top: "#e0b878", bottom: "#a9824a", trim: "#fff1cc", apron: "#f2dcae" } },
-  elian: { look: l({ skin: 3, hair: 0, hairColour: 6, build: 1, height: 2, outfit: "waistcoat" }), npc: { ghost: true, beard: "#f4e6c8", top: "#cfa05c", bottom: "#94713f", trim: "#fff1cc" } },
+  mira: { look: l({ skin: 3, hair: 2, hairColour: 6, build: 0, height: 1, outfit: "smock", extra: 1, accent: 0 }), npc: { ghost: "gold", top: "#e0b878", bottom: "#a9824a", trim: "#fff1cc", apron: "#f2dcae" } },
+  elian: { look: l({ skin: 3, hair: 0, hairColour: 6, build: 1, height: 2, outfit: "waistcoat" }), npc: { ghost: "gold", beard: "#f4e6c8", top: "#cfa05c", bottom: "#94713f", trim: "#fff1cc" } },
   cook: { look: l({ skin: 0, hair: 1, hairColour: 6, build: 2, outfit: "smock" }), npc: { ghost: true, hat: "chef", apron: "#e4f3ec", top: "#8cc3bb", bottom: "#5f9593" } },
 };
 export type Actor = Person | Creature;

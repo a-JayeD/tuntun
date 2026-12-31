@@ -13,7 +13,7 @@ const N = Object.fromEntries(BONES.map((b, i) => [b, i])) as Record<Bone, number
 export type Anim = "idle" | "walk" | "run" | "use" | "carry" | "sit" | "crank" | "brace" | "wave" | "point" | "cheer" | "shrug" | "dance" | "talk" | "fall" | "crouch" | "sneak" | "swim" | "float" | "drive";
 export type Face = "calm" | "happy" | "worried" | "surprised" | "shy" | "sad" | "cross";
 export type Hat = "cap" | "sou" | "kerchief" | "chef" | "captain" | "conductor" | "straw" | "hood";
-export interface PersonSpec { look: Look; /** Things only townsfolk wear. */ npc?: { apron?: string; beard?: string; hat?: Hat; shawl?: string; child?: boolean; ghost?: boolean; top?: string; bottom?: string; trim?: string } }
+export interface PersonSpec { look: Look; /** Things only townsfolk wear. */ npc?: { apron?: string; beard?: string; hat?: Hat; shawl?: string; child?: boolean; ghost?: boolean | "gold"; top?: string; bottom?: string; trim?: string } }
 
 /**
  * How each joint hangs: pull towards the pose, and how much of its swing it loses on the way. Little loss means it
@@ -54,7 +54,7 @@ export class Person {
   constructor(readonly spec: PersonSpec, q: Quality) {
     const l = spec.look, n = spec.npc ?? {}, k = new Kit(l.skin * 31 + l.hair * 7 + 3), b = new Flesh();
     const o = OUTFITS.find((x) => x.id === l.outfit) ?? OUTFITS[0], c = { top: n.top ?? o.top, bottom: n.bottom ?? o.bottom, trim: n.trim ?? o.trim, boots: o.boots };
-    const skin = n.ghost ? "#a9d8d3" : SKINS[l.skin] ?? SKINS[0], hair = n.ghost ? "#d5f0ea" : HAIR_COLOURS[l.hairColour] ?? HAIR_COLOURS[0], accent = ACCENTS[l.accent] ?? ACCENTS[0], w = [0.92, 1, 1.12][l.build] ?? 1, scale = (n.child ? 0.7 : 1) * 0.975 * ([0.94, 1, 1.06][l.height] ?? 1);
+    const skin = n.ghost === "gold" ? "#f2d2a0" : n.ghost ? "#a9d8d3" : SKINS[l.skin] ?? SKINS[0], hair = n.ghost === "gold" ? "#fff0cc" : n.ghost ? "#d5f0ea" : HAIR_COLOURS[l.hairColour] ?? HAIR_COLOURS[0], accent = ACCENTS[l.accent] ?? ACCENTS[0], w = [0.92, 1, 1.12][l.build] ?? 1, scale = (n.child ? 0.7 : 1) * 0.975 * ([0.94, 1, 1.06][l.height] ?? 1);
     this.height = 1.72 * scale;
     const { x: hx, y: hy, z: hz } = HEAD, at: Record<Bone, [number, number, number]> = {
       root: [0, 0, 0], hips: [0, 0.94, 0], spine: [0, 1.04, -0.004], chest: [0, 1.18, -0.01], neck: [0, 1.425, -0.018], head: [0, 1.5, -0.006], jaw: [0, hy - 0.022, hz + 0.004], smileL: [0.0215, hy - 0.061, hz + 0.082], smileR: [-0.0215, hy - 0.061, hz + 0.082],
@@ -67,7 +67,7 @@ export class Person {
     const on = (x: Bone, f: () => void) => { k.bone = N[x]; f(); }, S = { l: "skin" as const, j: 0, g: 0.12 }, T = (s: string) => new THREE.Color(s);
     this.dress(b, k, on, S, { c, skin, accent, w, cut: o.cut, extra: l.extra, n });
 
-    faceOf(b, { head: N.head, jaw: N.jaw, smileL: N.smileL, smileR: N.smileR, eyeL: N.eyeL, eyeR: N.eyeR, lidL: N.lidL, lidR: N.lidR, browL: N.browL, browR: N.browR, hair: N.hair, chest: N.chest, neck: N.neck }, skin, FACE[l.face] ?? FACE[0], { iris: n.ghost ? "#3f9c9a" : ["#5a3a22", "#3f6f8a", "#5d7a45", "#6d5a3a", "#3a2a20"][(l.skin * 2 + l.hairColour + l.face) % 5], ghost: n.ghost, child: n.child, brow: mix(hair, "#1b1412", 0.4), freckles: l.face === 2 && l.skin < 4 });
+    faceOf(b, { head: N.head, jaw: N.jaw, smileL: N.smileL, smileR: N.smileR, eyeL: N.eyeL, eyeR: N.eyeR, lidL: N.lidL, lidR: N.lidR, browL: N.browL, browR: N.browR, hair: N.hair, chest: N.chest, neck: N.neck }, skin, FACE[l.face] ?? FACE[0], { iris: n.ghost ? "#3f9c9a" : ["#5a3a22", "#3f6f8a", "#5d7a45", "#6d5a3a", "#3a2a20"][(l.skin * 2 + l.hairColour + l.face) % 5], ghost: !!n.ghost, child: n.child, brow: mix(hair, "#1b1412", 0.4), freckles: l.face === 2 && l.skin < 4 });
     const B2 = { head: N.head, jaw: N.jaw, smileL: 0, smileR: 0, eyeL: 0, eyeR: 0, lidL: 0, lidR: 0, browL: 0, browR: 0, hair: N.hair, chest: N.chest, neck: N.neck }, covered = n.hat && n.hat !== "cap" && l.hair !== 3 && l.hair !== 2;
     hairOf(b, B2, covered && l.hair !== 6 ? 0 : l.hair, hair, accent, skin, () => k.rand()); if (n.beard) beard(b, B2, n.beard, () => k.rand());
     /* Hats, glasses and flowers */
@@ -89,7 +89,7 @@ export class Person {
     this.object.add(this.bones.root);
     this.meshes = [b.mesh(q, this.skeleton), ...k.rig(q, this.skeleton)];
     for (const m of this.meshes) {
-      if (n.ghost) { const old = m.material as THREE.MeshPhongMaterial, mat = old.clone(); mat.onBeforeCompile = old.onBeforeCompile; mat.customProgramCacheKey = old.customProgramCacheKey; mat.transparent = true; mat.opacity = 0.62; if (mat.emissive) { mat.emissive.set("#2f7f86"); mat.emissiveIntensity = 0.7; } m.material = mat; m.castShadow = false; }
+      if (n.ghost) { const old = m.material as THREE.MeshPhongMaterial, mat = old.clone(); mat.onBeforeCompile = old.onBeforeCompile; mat.customProgramCacheKey = old.customProgramCacheKey; mat.transparent = true; mat.opacity = 0.62; if (mat.emissive) { mat.emissive.set(n.ghost === "gold" ? "#a8742a" : "#2f7f86"); mat.emissiveIntensity = n.ghost === "gold" ? 0.55 : 0.7; } m.material = mat; m.castShadow = false; }
       this.object.add(m);
     }
     // A little larger than life, so that faces read on a small screen.

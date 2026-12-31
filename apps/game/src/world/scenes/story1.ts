@@ -97,7 +97,7 @@ const attic: SceneDef = {
     bunting(k, [-9, 4, -5.6], [9, 4, -5.6], ["#e6b83f", "#5b9bd1", "#f4e0c0", "#6fb27a"], 15, 0.9); hanging(k, 0, 3.2, 0.6, 4.6); b.lamp(0, 3.4, 0.6, "#ffd09a", { i: 16, r: 10, glow: 1.6 }); b.lamp(2.6, 1.4, -1.4, "#ff8a6a", { i: 5, r: 4, glow: 1 }); b.beam("#fff0cc", 7, 0.7, 1.7, 0.2, { x: -4.6, y: 3.2, z: -5.6, rx: PI / 2 + 0.55 }); b.weather("dust", [17, 4, 11], 1);
     // They do not get smaller; as far as anyone can tell, the house gets bigger.
     let size = 1, goal = 1; b.on("shrink", () => { goal = 7; }); b.on("reset", () => { goal = size = 1; }); b.every(({ dt }) => { size += (goal - size) * Math.min(1, dt * 1.3); b.root.scale.setScalar(size); b.root.position.set(-0.2 * (size - 1), 0, -0.6 * (size - 1)); });
-    b.marks = { A: [-0.4, 1.0, 0.5], B: [1.0, 1.2, -0.6], tuntun: [0.30, 0.55, 1.25], "eye-shrink": [2.4, 5.4, 0.8], "at-shrink": [0.2, 0.6, 1.4] };
+    b.marks = { housecat: [2.6, 1.6, -0.6], A: [-0.4, 1.0, 0.5], B: [1.0, 1.2, -0.6], tuntun: [0.30, 0.55, 1.25], "eye-shrink": [2.4, 5.4, 0.8], "at-shrink": [0.2, 0.6, 1.4] };
   },
 };
 const tabletop: SceneDef = {
@@ -237,7 +237,7 @@ const sub: SceneDef = {
     for (let i = 0; i < 5; i++) { const x = -w / 2 + 1.9 + i * 2.1; k.cyl(0.98, 0.98, 0.2, BRASS, { x, y: 1.75, z: -4.05, rx: PI / 2 - 0.1, n: 28 }); k.cyl(0.8, 0.8, 0.22, "#1a6a8a", { l: "glow", x, y: 1.75, z: -4.06, rx: PI / 2 - 0.1, n: 28, j: 0 }); for (let j = 0; j < 10; j++) k.ball(0.04, IRON, { x: x + Math.cos(j * 0.628) * 0.89, y: 1.75 + Math.sin(j * 0.628) * 0.89, z: -3.83, n: 6 }); if (i < 4) k.box(0.5, 3, 0.1, "#b57a2a", { x: x + 1.05, y: 0.2, z: -4.1 }); }
     stream(b, 10, 24, ({ view, kind }) => (kind === "pilot" && view.ready && view.partnerReady ? 4.6 : 0.9), (kk, i) => { if (i % 2) { for (let j = 0; j < 3; j++) kk.cyl(0.24 - j * 0.05, 0.02, 0.9 - j * 0.2, "#0f4a5f", { l: "glow", x: j * 0.3 - 0.3, n: 6 }); } else { kk.ball(0.12, "#ffd98a", { l: "glow", sx: 1.6, n: 8 }); kk.cut([[0, 0], [0.16, 0.1], [0.16, -0.1]], 0.02, "#ffd98a", { l: "glow", x: 0.14 }); } }, (i) => ({ y: 1.2 + ((i * 3) % 5) * 0.22, z: -3.9 }));
     k.at({ x: -5, z: 1.4, ry: PI / 2 }, () => shelf(k, 1.6, 1.9, { wood: "#5c3f29", jars: true })); b.solid(-5.2, 1.4, 0.6, 1.8); k.at({ x: 4.9, z: 1.6 }, () => barrel(k, 0.9, "#8a5c3c")); b.round(4.9, 1.6, 0.45); for (const x of [-2.4, 2.4]) hanging(k, x, 2.7, -0.6, 4); b.lamp(-2.4, 2.8, -0.6, "#ffc27a", { i: 13, r: 8, glow: 1.3 }); b.lamp(2.4, 2.8, -0.6, "#ffc27a", { i: 13, r: 8, glow: 1.3 }); b.lamp(0, 1.7, -3.3, "#4fc0e8", { i: 10, r: 7, glow: 0.4 }); for (const y of [3.2, 3.45]) k.pipe([[-5.6, y, -3.2], [-1, y + 0.1, -3.3], [2, y, -3.3], [5.6, y, -3.2]], 0.05, COPPER);
-    b.weather("dust", [11, 3, 8], 0.4); b.every(({ t, calm, view, kind }) => { if (!calm) b.root.rotation.z = Math.sin(t * 0.8) * 0.014 + (kind === "pilot" ? ((view.lane ?? 2) - 2) * -0.02 : 0); });
+    b.weather("dust", [11, 3, 8], 0.4); b.marks = { A: [-0.9, 1.4, 0.5], B: [0.9, 1.5, -0.5], tuntun: [0.0, 0.95, 1.25], deepling: [3, -15, 0] }; b.every(({ t, calm, view, kind }) => { if (!calm) b.root.rotation.z = Math.sin(t * 0.8) * 0.014 + (kind === "pilot" ? ((view.lane ?? 2) - 2) * -0.02 : 0); });
   },
 };
 const archive: SceneDef = {
