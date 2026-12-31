@@ -2,7 +2,7 @@
 # pretend partner. Runs when the app changes, and by hand. It leaves two guests on the server.
 name: Android download
 on:
-  push: { branches: [main], paths: ["apps/android/**", "apps/game/public/tuntun.apk", "apps/game/public/.well-known/**"] }
+  push: { branches: [main], paths: ["apps/android/**", "apps/game/public/tuntun.apk", "apps/game/public/.well-known/**", "tools/try-android.sh", ".github/workflows/android.yml"] }
   workflow_dispatch: {}
 permissions: { contents: read }
 concurrency: { group: android-download, cancel-in-progress: true }

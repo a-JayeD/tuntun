@@ -28,6 +28,8 @@ adb shell wm size 360x800; adb shell wm density 160
 adb shell settings put secure immersive_mode_confirmations confirmed
 # Chrome's own welcome pages, which a phone in use has long since been through.
 adb shell "echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
+# The phone lets Chrome use the microphone; Chrome still asks about this site, and the script says yes below.
+adb shell pm grant com.android.chrome android.permission.RECORD_AUDIO
 adb shell dumpsys package com.android.chrome | grep -m1 versionName
 adb install -r tuntun.apk || { ok=1; exit 1; }
 sleep 12; adb shell pm get-app-links $app | head -8; adb logcat -c
@@ -40,6 +42,7 @@ tap "That's me" 0.75 0.844 14; picture map
 number=$(grep -oE 'number [0-9]{2}' partner.log | grep -oE '[0-9]{2}'); note "the number is $number"
 tap "Have a number" 0.691 0.734 3; type "$number"; sleep 8; picture invited
 tap "Knock on the door" 0.5 0.624 3; picture knocking; sleep 18; picture lobby
+tap "Allow the microphone" 0.745 0.604 8; picture voice
 tap "I'm ready" 0.74 0.858 6; tap "Begin the chapter" 0.74 0.858 14; picture intro
 tap "Begin" 0.256 0.82 10; picture scene
 tap "Skip scene" 0.803 0.092 9; picture choice
